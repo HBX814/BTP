@@ -32,3 +32,30 @@ def test_build_dataset_writes_output_file(tmp_path):
     assert output_path.exists()
     reloaded = pd.read_csv(output_path)
     assert len(reloaded) == 5
+
+
+# The raw_extracted_specimens.csv schema has no heat_input_kJ_mm column, so this
+# scenario (a specimen row with a pre-populated heat_input_kJ_mm value) cannot be
+# exercised through the committed data file. We use a custom temporary CSV here to
+# test that the overwrite guard correctly preserves reported values.
+def test_build_dataset_does_not_overwrite_reported_heat_input(tmp_path):
+    custom_raw_csv = tmp_path / "custom_raw.csv"
+    custom_raw_csv.write_text(
+        "paper_id,alloy_family,base_alloy,tig_variant,current_A,voltage_V,"
+        "travel_speed_mm_min,gas_flow_L_min,electrode,filler,thickness_mm,"
+        "bevel_angle_deg,root_gap_mm,n_passes,haz_width_mm,repair_condition,"
+        "E_GPa,poisson_ratio,density_kg_m3,yield_MPa,uts_MPa,elongation_pct,"
+        "fracture_strain_pct,hardness_HV,has_curve,curve_file,source_paper,"
+        "heat_input_kJ_mm\n"
+        "custom_row,SS304,SUS304,standard,300,18,180,,,,,,,,,none,,,,,,,,,"
+        "false,,x,2.5\n"
+    )
+    output_path = tmp_path / "dataset.csv"
+
+    df = build_dataset(str(custom_raw_csv), REF_PATH, str(output_path))
+
+    row = df[df["paper_id"] == "custom_row"].iloc[0]
+    # Formula would compute (0.6*18*300*60)/(180*1000) = 1.08, but the raw
+    # data already reports 2.5 kJ/mm directly -- that reported value must win.
+    assert row["heat_input_kJ_mm"] == pytest.approx(2.5)
+    assert "heat_input_kJ_mm" not in row["imputed_fields"]
