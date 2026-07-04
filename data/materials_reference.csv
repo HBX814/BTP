@@ -1,0 +1,19 @@
+alloy_family,E_GPa,poisson_ratio,density_kg_m3,source_note
+maraging_18Ni300,190,0.30,8080,ASM Handbook typical value for aged 18Ni-300 maraging steel; note one low-temperature elastic-property study (Springer, Metall. Trans. A) reports 142.5 GPa for a specific aged condition - flagged as an outlier vs. handbook value
+SS304,193,0.29,8000,MatWeb typical value for AISI 304 austenitic stainless steel
+SS304H,193,0.29,8000,Same base alloy family as SS304 (H = high-carbon grade for creep strength; elastic properties unchanged)
+SS316,193,0.29,8000,MatWeb typical value for AISI 316 austenitic stainless steel
+duplex_2205,200,0.30,7700,Web-verified 2026-07-04 (Rolled Alloys / MatWeb datasheets for UNS S31803/S32205)
+P92,191,0.28,7850,Web-verified 2026-07-04 (ASTM A335 P92 datasheet aggregation)
+AISI_4130,205,0.29,7850,MatWeb typical value for AISI 4130 low-alloy steel
+Al5083,71,0.33,2660,MatWeb typical value for 5083 aluminum alloy
+Al6061,68.9,0.33,2700,MatWeb typical value for 6061-T6 aluminum alloy
+Al6082,70,0.33,2700,MatWeb typical value for 6082 aluminum alloy (6xxx series, close to 6061)
+Al2219,73.1,0.33,2840,MatWeb typical value for 2219-T8/T87 aluminum alloy
+Inconel600,207,0.29,8470,Special Metals datasheet typical value
+Inconel625,207.5,0.31,8440,Special Metals datasheet typical value
+Inconel690,211,0.29,8190,Special Metals datasheet typical value
+Inconel718,200,0.294,8190,Special Metals datasheet typical value
+Monel400,182,0.32,8800,Web-verified 2026-07-04 (Special Metals / metalspiping.com datasheets)
+Ti6Al4V,113.8,0.342,4430,MatWeb typical value for Ti-6Al-4V (Grade 5)
+HEA_CoCrFeMnNi,150,0.26,8000,Web-verified 2026-07-04 (Cantor alloy elastic-property studies report 140-160 GPa for polycrystalline equiatomic CoCrFeMnNi depending on processing state; 150 GPa is the midpoint; density is a typical literature value for the equiatomic composition)
