@@ -1,0 +1,7 @@
+pandas>=2.0
+numpy>=1.24
+pydantic>=2.0
+pymupdf>=1.23
+opencv-python>=4.8
+pillow>=10.0
+pytest>=7.4
