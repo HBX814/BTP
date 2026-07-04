@@ -1,0 +1,6 @@
+paper_id,alloy_family,base_alloy,tig_variant,current_A,voltage_V,travel_speed_mm_min,gas_flow_L_min,electrode,filler,thickness_mm,bevel_angle_deg,root_gap_mm,n_passes,haz_width_mm,repair_condition,E_GPa,poisson_ratio,density_kg_m3,yield_MPa,uts_MPa,elongation_pct,fracture_strain_pct,hardness_HV,has_curve,curve_file,source_paper
+wan2024_2219T8_weldI,Al2219,2219-T8,hybrid,287.5,18,233.3,12,,ER2325,10,,,3,,none,,,,,309.6,4.8,,,true,wan2024_fig7b.csv,"Wan et al. 2024, Mater. Des. 245:113274"
+wan2024_2219T8_weldII,Al2219,2219-T8,hybrid,330,18,116.7,12.5,,ER2325,10,,,3,,none,,,,,320.7,4.5,,,true,wan2024_fig8b.csv,"Wan et al. 2024, Mater. Des. 245:113274"
+minh2024_sus304_sample7,SS304,SUS304,pulsed,,,,10,,,1.5,,,1,0.130,none,,,,,597,,,,false,,"Minh et al. 2024, Metals 14(1):5"
+minh2024_sus304_sample9,SS304,SUS304,pulsed,,,,10,,,1.5,,,1,,none,,,,,629,,,,false,,"Minh et al. 2024, Metals 14(1):5"
+minh2024_sus304_sample22,SS304,SUS304,pulsed,,,,10,,,1.5,,,1,,none,,,,,53,,,,false,,"Minh et al. 2024, Metals 14(1):5"
