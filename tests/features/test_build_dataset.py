@@ -1,3 +1,5 @@
+import json
+
 import pandas as pd
 import pytest
 
@@ -34,10 +36,23 @@ def test_build_dataset_writes_output_file(tmp_path):
     assert len(reloaded) == 171
 
 
-# The raw_extracted_specimens.csv schema has no heat_input_kJ_mm column, so this
-# scenario (a specimen row with a pre-populated heat_input_kJ_mm value) cannot be
-# exercised through the committed data file. We use a custom temporary CSV here to
-# test that the overwrite guard correctly preserves reported values.
+def test_build_dataset_persists_imputed_fields_as_json(tmp_path):
+    output_path = tmp_path / "dataset.csv"
+    df = build_dataset(RAW_PATH, REF_PATH, str(output_path))
+
+    wan_row = df[df["paper_id"] == "wan2024_2219T8_weldI"].iloc[0]
+    assert isinstance(wan_row["imputed_fields"], list)  # in-memory: still a real list
+
+    reloaded = pd.read_csv(output_path)
+    reloaded_row = reloaded[reloaded["paper_id"] == "wan2024_2219T8_weldI"].iloc[0]
+    parsed = json.loads(reloaded_row["imputed_fields"])  # on-disk: must be valid JSON
+    assert "E_GPa" in parsed
+    assert "poisson_ratio" in parsed
+
+
+# A custom temporary CSV isolates this behavior (rather than relying on a specific
+# row in the committed data file) so the overwrite-guard test doesn't depend on
+# which rows happen to carry a reported heat_input_kJ_mm value.
 def test_build_dataset_does_not_overwrite_reported_heat_input(tmp_path):
     custom_raw_csv = tmp_path / "custom_raw.csv"
     custom_raw_csv.write_text(

@@ -32,9 +32,9 @@ Row count: 171
 - base_alloy: 0.0%
 - tig_variant: 0.0%
 - current_A: 58.5%
-- voltage_V: 77.8%
+- voltage_V: 70.8%
 - travel_speed_mm_min: 17.0%
-- heat_input_kJ_mm: 84.2%
+- heat_input_kJ_mm: 38.6%
 - gas_flow_L_min: 38.0%
 - electrode: 80.1%
 - filler: 55.6%

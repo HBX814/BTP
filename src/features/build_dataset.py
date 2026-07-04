@@ -1,3 +1,5 @@
+import json
+
 import pandas as pd
 
 from src.extraction.load_specimens import load_raw_specimens
@@ -33,5 +35,13 @@ def build_dataset(raw_csv_path: str, materials_ref_path: str, output_path: str) 
         processed.append(row)
 
     df = pd.DataFrame(processed)
-    df.to_csv(output_path, index=False)
+
+    # imputed_fields holds real Python lists for in-memory consumers; pandas'
+    # default CSV serialization of a list is its Python repr, which is not
+    # machine-readable on reload. Write JSON arrays instead, without
+    # mutating the returned DataFrame's own column.
+    csv_df = df.copy()
+    csv_df["imputed_fields"] = csv_df["imputed_fields"].apply(json.dumps)
+    csv_df.to_csv(output_path, index=False)
+
     return df
