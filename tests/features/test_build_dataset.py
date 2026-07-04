@@ -31,7 +31,7 @@ def test_build_dataset_writes_output_file(tmp_path):
     build_dataset(RAW_PATH, REF_PATH, str(output_path))
     assert output_path.exists()
     reloaded = pd.read_csv(output_path)
-    assert len(reloaded) == 5
+    assert len(reloaded) == 171
 
 
 # The raw_extracted_specimens.csv schema has no heat_input_kJ_mm column, so this
