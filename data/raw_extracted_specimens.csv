@@ -7,10 +7,10 @@ minh2024_sus304_sample22,SS304,SUS304,pulsed,,,,10,,,1.5,,,1,,none,,,,,53,,,,fal
 nascimento2011_4130_or,AISI_4130,AISI 4130,standard,40,12,180,5,,,0.89,,,1,3.01,none,,,,671,778,3.81,,,false,,"Nascimento et al. 2011, J. Mater. Process. Technol. 211:1126-1135",
 nascimento2011_4130_1r,AISI_4130,AISI 4130,standard,,,,,,,0.89,,,2,4.72,R1,,,,,,,,,false,,"Nascimento et al. 2011, J. Mater. Process. Technol. 211:1126-1135",
 nascimento2011_4130_2r,AISI_4130,AISI 4130,standard,,,,,,,0.89,,,3,5.02,R2,,,,,,,,,false,,"Nascimento et al. 2011, J. Mater. Process. Technol. 211:1126-1135",
-dak2022_p92_304l_vgroove_aw,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.96,none,,,,291,660,35.89,,,false,,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",3.158
-dak2022_p92_304l_vgroove_pwht,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.96,none,,,,301,643,36.96,,,false,,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",3.158
-dak2022_p92_304l_narrowgroove_aw,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.29,none,,,,266,640,43.08,,,false,,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",2.754
-dak2022_p92_304l_narrowgroove_pwht,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.29,none,,,,237,609,32.8,,,false,,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",2.754
+dak2022_p92_304l_vgroove_aw,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.96,none,,,,291,660,35.89,,,true,dak2022_fig23c_vgroove_aw.csv,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",3.158
+dak2022_p92_304l_vgroove_pwht,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.96,none,,,,301,643,36.96,,,true,dak2022_fig23c_vgroove_pwht.csv,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",3.158
+dak2022_p92_304l_narrowgroove_aw,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.29,none,,,,266,640,43.08,,,true,dak2022_fig23c_narrowgroove_aw.csv,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",2.754
+dak2022_p92_304l_narrowgroove_pwht,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.29,none,,,,237,609,32.8,,,true,dak2022_fig23c_narrowgroove_pwht.csv,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",2.754
 mahajan2021_304_er308l,SS304,SS304,standard,170,,,,,ER308L,6,60,2.4,2,,none,,,,,602,,,,false,,"Mahajan et al. 2021, Mater. Today Proc. 56:3073-3077",
 mahajan2021_304_er316l,SS304,SS304,standard,170,,,,,ER316L,6,60,2.4,2,,none,,,,,580,,,,false,,"Mahajan et al. 2021, Mater. Today Proc. 56:3073-3077",
 mahajan2021_304_er310,SS304,SS304,standard,170,,,,,ER310,6,60,2.4,2,,none,,,,,503,,,,false,,"Mahajan et al. 2021, Mater. Today Proc. 56:3073-3077",
