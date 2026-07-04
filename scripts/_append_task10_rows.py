@@ -351,6 +351,16 @@ for r in rows:
 
 print(f"Prepared {len(rows)} rows")
 
+_already_appended_ids = set()
+with open("data/raw_extracted_specimens.csv", newline="", encoding="utf-8") as f:
+    _already_appended_ids = {r["paper_id"] for r in csv.DictReader(f)}
+_dupes = [r["paper_id"] for r in rows if r["paper_id"] in _already_appended_ids]
+if _dupes:
+    raise SystemExit(
+        f"Refusing to append: {len(_dupes)} paper_id(s) already present in "
+        f"the CSV (this script has already been run once) -- {_dupes[:5]}..."
+    )
+
 with open("data/raw_extracted_specimens.csv", "a", newline="", encoding="utf-8") as f:
     writer = csv.DictWriter(f, fieldnames=COLS)
     for r in rows:
