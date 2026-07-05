@@ -155,7 +155,7 @@ han2024_in690_in718_joint1,Inconel690,Inconel 690,hybrid,52,,100,15,,,,,0,,,none
 han2024_in690_in718_joint2,Inconel690,Inconel 690,hybrid,52,,100,15,,IN718 strip 0.5mm,,,0.5,,,none,,,,,598,31.25,,,false,,"Han et al. 2024, Materials 17(12):2857",
 han2024_in690_in718_joint3,Inconel690,Inconel 690,hybrid,52,,100,15,,IN718 strip 1.0mm,,,1.0,,,none,,,,,627,35.4,,,false,,"Han et al. 2024, Materials 17(12):2857",
 han2024_in690_in718_joint4,Inconel690,Inconel 690,hybrid,52,,100,15,,IN718 strip 1.25mm,,,1.25,,,none,,,,,624,33.5,,,false,,"Han et al. 2024, Materials 17(12):2857",
-cheng2025_ti6al4v_weld,Ti6Al4V,TC4 (Ti-6Al-4V),hybrid,,12,,15,tungsten 3.2mm,TC4 wire 1.6mm,16,,,,0.5,none,,,,,870,17.1,,,false,,"Cheng et al. 2025, Materials 18:2937",
+cheng2025_ti6al4v_weld,Ti6Al4V,TC4 (Ti-6Al-4V),hybrid,,12,,15,tungsten 3.2mm,TC4 wire 1.6mm,16,,,,0.5,none,,,,,870,17.1,,,true,cheng2025_fig15_weld.csv,"Cheng et al. 2025, Materials 18:2937",
 fei2019_armor500_test1,Armour500,500-grade armour steel,autogenous,450,16.41,342,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,1116,6.47,,,false,,"Fei et al. 2019, Metals 9(12):1327",0.778
 fei2019_armor500_test3,Armour500,500-grade armour steel,autogenous,480,16.69,342,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,1072.7,7.65,,,false,,"Fei et al. 2019, Metals 9(12):1327",0.842
 fei2019_armor500_test4,Armour500,500-grade armour steel,autogenous,510,17.11,342,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,1081,10.82,,,false,,"Fei et al. 2019, Metals 9(12):1327",0.918
