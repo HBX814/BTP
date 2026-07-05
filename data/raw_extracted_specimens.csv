@@ -121,10 +121,10 @@ jamrozik2021_inconel718_c1,Inconel718,Inconel718,autogenous,35,9.8,180,12,WT20 2
 jamrozik2021_inconel718_c2,Inconel718,Inconel718,autogenous,40,10.2,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,282,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0812
 jamrozik2021_inconel718_c3,Inconel718,Inconel718,autogenous,30,9.2,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,254,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0552
 jamrozik2021_inconel718_c4,Inconel718,Inconel718,autogenous,25,9.0,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,255,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.045
-pan2023b_6061_100a,Al6061,6061-T6,standard,100,20,180,,,ER4043,2,,,,,none,,,,139.5,239.2,,,,false,,"Pan et al. 2023, Materials 16(13):4864",
-pan2023b_6061_140a,Al6061,6061-T6,standard,140,20,180,,,ER4043,2,,,,,none,,,,100.5,242.3,,,,false,,"Pan et al. 2023, Materials 16(13):4864",
-pan2023b_6061_170a,Al6061,6061-T6,standard,170,20,180,,,ER4043,2,,,,,none,,,,97.5,233.8,,,,false,,"Pan et al. 2023, Materials 16(13):4864",
-pan2023b_6061_220a,Al6061,6061-T6,standard,220,20,180,,,ER4043,2,,,,,none,,,,112.5,235.5,,,,false,,"Pan et al. 2023, Materials 16(13):4864",
+pan2023b_6061_100a,Al6061,6061-T6,standard,100,20,180,,,ER4043,2,,,,,none,,,,139.5,239.2,,,,true,pan2023b_fig8a_100a.csv,"Pan et al. 2023, Materials 16(13):4864",
+pan2023b_6061_140a,Al6061,6061-T6,standard,140,20,180,,,ER4043,2,,,,,none,,,,100.5,242.3,,,,true,pan2023b_fig8a_140a.csv,"Pan et al. 2023, Materials 16(13):4864",
+pan2023b_6061_170a,Al6061,6061-T6,standard,170,20,180,,,ER4043,2,,,,,none,,,,97.5,233.8,,,,true,pan2023b_fig8a_170a.csv,"Pan et al. 2023, Materials 16(13):4864",
+pan2023b_6061_220a,Al6061,6061-T6,standard,220,20,180,,,ER4043,2,,,,,none,,,,112.5,235.5,,,,true,pan2023b_fig8a_220a.csv,"Pan et al. 2023, Materials 16(13):4864",
 generoso2023_duplex_adj04_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,759.12,14,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
 generoso2023_duplex_adj04_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,744.69,10,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
 generoso2023_duplex_adj07_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,753.15,13,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
