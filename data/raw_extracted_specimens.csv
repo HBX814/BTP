@@ -102,9 +102,9 @@ saha2025_ss304h_run47,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm
 saha2025_ss304h_run48,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,628.02,26.568,,,false,,"Saha et al. 2025, Crystals 15:529",1.458
 saha2025_ss304h_run49,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,386.793,14.782,,,false,,"Saha et al. 2025, Crystals 15:529",1.458
 saha2025_ss304h_run50,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,621.462,23.843,,,false,,"Saha et al. 2025, Crystals 15:529",1.458
-alzahrani2025_6082_er5356,Al6082,EN AW-6082,standard,120,14,150,12,tungsten EWTh-2 2.4mm,ER5356,6,30,2,,,none,,,,219,278,10.5,,,false,,"Alzahrani et al. 2025, J. Manuf. Mater. Process. 9(1):21",
-alzahrani2025_6082_er4043,Al6082,EN AW-6082,standard,120,14,150,12,tungsten EWTh-2 2.4mm,ER4043,6,30,2,,,none,,,,186,239,7.5,,,false,,"Alzahrani et al. 2025, J. Manuf. Mater. Process. 9(1):21",
-alzahrani2025_6082_er4047,Al6082,EN AW-6082,standard,120,14,150,12,tungsten EWTh-2 2.4mm,ER4047,6,30,2,,,none,,,,159,204,5.2,,,false,,"Alzahrani et al. 2025, J. Manuf. Mater. Process. 9(1):21",
+alzahrani2025_6082_er5356,Al6082,EN AW-6082,standard,120,14,150,12,tungsten EWTh-2 2.4mm,ER5356,6,30,2,,,none,,,,219,278,10.5,,,true,alzahrani2025_fig11a.csv,"Alzahrani et al. 2025, J. Manuf. Mater. Process. 9(1):21",
+alzahrani2025_6082_er4043,Al6082,EN AW-6082,standard,120,14,150,12,tungsten EWTh-2 2.4mm,ER4043,6,30,2,,,none,,,,186,239,7.5,,,true,alzahrani2025_fig11c.csv,"Alzahrani et al. 2025, J. Manuf. Mater. Process. 9(1):21",
+alzahrani2025_6082_er4047,Al6082,EN AW-6082,standard,120,14,150,12,tungsten EWTh-2 2.4mm,ER4047,6,30,2,,,none,,,,159,204,5.2,,,true,alzahrani2025_fig11e.csv,"Alzahrani et al. 2025, J. Manuf. Mater. Process. 9(1):21",
 jamrozik2021_inconel600_a1,Inconel600,Inconel600,autogenous,35,9.8,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,160,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.06858
 jamrozik2021_inconel600_a2,Inconel600,Inconel600,autogenous,40,10.2,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,153,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0816
 jamrozik2021_inconel600_a3,Inconel600,Inconel600,autogenous,30,9.2,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,162,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0552
