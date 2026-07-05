@@ -50,8 +50,8 @@ yelamasetti2024_sdss_ss316l_cc_ht,SDSS2507_SS316L_dissimilar,SDSS2507/AISI316L d
 yelamasetti2024_sdss_ss316l_pc_ht,SDSS2507_SS316L_dissimilar,SDSS2507/AISI316L dissimilar,pulsed,,,,,,ER2205,6,30,,2,,none,,,,253,475,21,,,true,yelamasetti2024_fig7b_pc_ht.csv,"Yelamasetti et al. 2024, High Temp. Mater. Process. 43:20240003",
 shridhar2025_304_1018_gtaw_aw,SS304_AISI1018_dissimilar,AISI304/AISI1018 dissimilar,standard,,,,,,ER309L,8,30,,3,,none,,,,438,605,,,,false,,"Shridhar et al. 2025, Sci. Rep. 15:27052",
 shridhar2025_304_1018_gtaw_pwht,SS304_AISI1018_dissimilar,AISI304/AISI1018 dissimilar,standard,,,,,,ER309L,8,30,,3,,none,,,,425,574,,,,false,,"Shridhar et al. 2025, Sci. Rep. 15:27052",
-dewangan2024_ti6al4v_platea,Ti6Al4V,Ti-6Al-4V,standard,190,24,,,tungsten 2mm,Ti-6Al-4V wire,3,,,,,none,,,,350,420,,,,false,,"Dewangan et al. 2024, Mater. Des. Process. Commun. 2024:3444959",
-dewangan2024_ti6al4v_plateb,Ti6Al4V,Ti-6Al-4V,standard,230,20,,,tungsten 2mm,Ti-6Al-4V wire,3,,,,,none,,,,370,430,,,,false,,"Dewangan et al. 2024, Mater. Des. Process. Commun. 2024:3444959",
+dewangan2024_ti6al4v_platea,Ti6Al4V,Ti-6Al-4V,standard,190,24,,,tungsten 2mm,Ti-6Al-4V wire,3,,,,,none,,,,350,420,,,,true,dewangan2024_fig10_platea.csv,"Dewangan et al. 2024, Mater. Des. Process. Commun. 2024:3444959",
+dewangan2024_ti6al4v_plateb,Ti6Al4V,Ti-6Al-4V,standard,230,20,,,tungsten 2mm,Ti-6Al-4V wire,3,,,,,none,,,,370,430,,,,true,dewangan2024_fig10_plateb.csv,"Dewangan et al. 2024, Mater. Des. Process. Commun. 2024:3444959",
 saha2025_ss304h_run01,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,1,,none,,,,,284.32,3.96,,,false,,"Saha et al. 2025, Crystals 15:529",0.768
 saha2025_ss304h_run02,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,1,,none,,,,,274.86,3.61,,,false,,"Saha et al. 2025, Crystals 15:529",0.768
 saha2025_ss304h_run03,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,1,,none,,,,,212.62,1.62,,,false,,"Saha et al. 2025, Crystals 15:529",0.768
