@@ -53,13 +53,13 @@ Row count: 171
 - fracture_strain_pct: 98.8%
 - hardness_HV: 89.5%
 - has_curve: 0.0%
-- curve_file: 98.8%
+- curve_file: 74.9%
 - source_paper: 0.0%
 - imputed_fields: 0.0%
 
 ## Target summary statistics
 - E_GPa: min=68.9, max=211.0, mean=171.9, n=140
 - yield_MPa: min=38.0, max=2113.0, mean=312.4, n=39
-- uts_MPa: min=50.0, max=2159.0, mean=523.5, n=153
+- uts_MPa: min=50.0, max=2159.0, mean=523.6, n=153
 - elongation_pct: min=1.6, max=43.1, mean=17.1, n=116
 - hardness_HV: min=153.0, max=561.0, mean=246.3, n=18
