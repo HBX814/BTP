@@ -40,10 +40,19 @@ CLEAN_CURVE_DIR = "data/curves_clean"
 # The scalars a curve is built from, paired with the model chosen for each in
 # Stage 1. Absolute strengths use the indirect ratio route, which measured far
 # better under grouped CV.
+#
+# uniform_strain_pct uses RandomForest even though a single DecisionTree scored
+# marginally higher in cross-validation (0.469 vs 0.359). A lone tree fitted to 43
+# rows is piecewise-constant over a handful of leaves, so it cannot interpolate: it
+# returned exactly 7.70 percent for Al6061, P92/304L at 650 C and Ti6Al4V alike,
+# which is useless in a dashboard where the user varies inputs and expects the
+# output to respond. At n=43 a 0.11 R-squared gap is well inside the noise band,
+# whereas the degeneracy is systematic. The DecisionTree result stays in the
+# comparison table as the cross-validation winner.
 ANCHOR_MODELS = {
     "yield_MPa": "LightGBM",
     "uts_MPa": "LightGBM",
-    "uniform_strain_pct": "DecisionTree",
+    "uniform_strain_pct": "RandomForest",
     "fracture_MPa": "RandomForest",
     "fracture_strain_pct": "Ridge (baseline)",
 }
