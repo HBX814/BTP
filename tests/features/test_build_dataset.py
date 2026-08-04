@@ -33,7 +33,7 @@ def test_build_dataset_writes_output_file(tmp_path):
     build_dataset(RAW_PATH, REF_PATH, str(output_path))
     assert output_path.exists()
     reloaded = pd.read_csv(output_path)
-    assert len(reloaded) == 196
+    assert len(reloaded) == 227
 
 
 def test_build_dataset_persists_imputed_fields_as_json(tmp_path):

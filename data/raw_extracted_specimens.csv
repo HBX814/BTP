@@ -195,3 +195,34 @@ sakai2015_maraging300_gtaw_r1,maraging_18Ni300,18Ni-300 maraging steel (Böhler 
 sakai2015_maraging300_gtaw_r2,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R2,,,,1765,1966,9.9,,556.1,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5
 sakai2015_maraging300_gtaw_adj1r,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R1,,,,1621,1839,8.4,,540.3,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5
 sakai2015_maraging300_gtaw_adj2r,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R2,,,,1781,1841,9.2,,544.7,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5
+sauraw2021_p91_p22_aw_1,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,420,619,27,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",
+sauraw2021_p91_p22_aw_2,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,415,611,27,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",
+sauraw2021_p91_p22_aw_3,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,410,615,26,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",
+sauraw2021_p91_p22_pwht_1,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,384,505,27,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",
+sauraw2021_p91_p22_pwht_2,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,376,490,29,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",
+sauraw2021_p91_p22_pwht_3,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,385,484,30,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",
+moradi2025_inconel600_cctig,Inconel600,Inconel 600 (UNS N06600),autogenous,120,20,180,12,ceriated tungsten EWCe-2 2.4mm,,3,,,,,none,,,,320,641,15.2,,,false,,"Moradi et al. 2025, J. Manuf. Mater. Process. 9(6):177",1.2
+yelamasetti2024b_al5083_7075_run1,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,230,,,,,ER4043,6,60,2.0,,,none,,,,122,182,5.10,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
+yelamasetti2024b_al5083_7075_run2,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,210,,,,,ER4043,6,60,1.0,,,none,,,,130,205,5.06,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
+yelamasetti2024b_al5083_7075_run3,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,220,,,,,ER4043,6,60,2.0,,,none,,,,126,199,4.68,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
+yelamasetti2024b_al5083_7075_run4,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,210,,,,,ER4043,6,60,2.0,,,none,,,,127,212,4.92,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
+yelamasetti2024b_al5083_7075_run5,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,230,,,,,ER4043,6,60,1.5,,,none,,,,82,216,5.66,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
+yelamasetti2024b_al5083_7075_run6,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,230,,,,,ER4043,6,60,1.0,,,none,,,,117,214,5.32,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
+yelamasetti2024b_al5083_7075_run7,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,210,,,,,ER4043,6,60,1.5,,,none,,,,82,224,5.20,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
+yelamasetti2024b_al5083_7075_run8,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,220,,,,,ER4043,6,60,1.5,,,none,,,,80,217,6.20,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
+yelamasetti2024b_al5083_7075_run9,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,220,,,,,ER4043,6,60,1.0,,,none,,,,111,206,5.44,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
+ghosh2026_304l_409m_s1a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,95,,120,10,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,525.33,20.40,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.57
+ghosh2026_304l_409m_s2a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,95,,150,15,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,522.33,18.76,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.46
+ghosh2026_304l_409m_s3a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,95,,180,20,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,542.68,19.40,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.38
+ghosh2026_304l_409m_s4a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,105,,150,10,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,536.50,17.69,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.50
+ghosh2026_304l_409m_s5a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,105,,180,15,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,597.14,25.9,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.42
+ghosh2026_304l_409m_s6a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,105,,120,20,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,644.53,30.66,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.63
+ghosh2026_304l_409m_s7a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,115,,180,10,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,590.0,33.0,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.46
+ghosh2026_304l_409m_s8a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,115,,120,15,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,542.6,20.4,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.69
+ghosh2026_304l_409m_s9a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,115,,150,20,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,632.92,48.10,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.55
+narayanan2025_sa516_tig,SA516Gr70,SA516 Grade 70 carbon steel,standard,220,,80,12,thoriated tungsten 3mm,ER70S-6,6,60,1,3,,none,,,,,470,,,,false,,"Narayanan et al. 2025, Metals 15(4):399",
+narayanan2025_sa516_atig,SA516Gr70,SA516 Grade 70 carbon steel,a_tig,220,,80,,thoriated tungsten 3mm,,6,,,,,none,,,,,520,23,,,false,,"Narayanan et al. 2025, Metals 15(4):399",
+guo2025_al5083_a,Al5083,AA5083,standard,100,13.8,,,,ER5356,3,,0.5,,,none,,,,,,5.6,,70.7,false,,"Guo et al. 2025, Sci. Rep. 15:15593",0.276
+guo2025_al5083_b,Al5083,AA5083,standard,105,14.1,,,,ER5356,3,,0.5,,,none,,,,,,11.3,,71.34,false,,"Guo et al. 2025, Sci. Rep. 15:15593",0.296
+guo2025_al5083_c,Al5083,AA5083,standard,110,14.6,,,,ER5356,3,,0.5,,,none,,,,,,12.2,,71.5,false,,"Guo et al. 2025, Sci. Rep. 15:15593",0.321
+guo2025_al5083_d,Al5083,AA5083,standard,115,15.1,,,,ER5356,3,,0.5,,,none,,,,,,8.7,,69.94,false,,"Guo et al. 2025, Sci. Rep. 15:15593",0.347
