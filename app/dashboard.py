@@ -255,9 +255,34 @@ def build_app() -> gr.Blocks:
     return demo
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+def main() -> None:
+    parser = argparse.ArgumentParser(description="TIG weld stress-strain dashboard")
     parser.add_argument("--share", action="store_true", help="create a public link")
     parser.add_argument("--port", type=int, default=7860)
+    parser.add_argument(
+        "--no-browser", action="store_true", help="do not open a browser window"
+    )
     arguments = parser.parse_args()
-    build_app().launch(share=arguments.share, server_port=arguments.port)
+
+    # Announce the URL explicitly. Gradio's own banner can be swallowed when stdout
+    # is redirected or buffered, which makes a server that is running perfectly look
+    # like it failed to start -- nothing is printed and no window appears.
+    url = f"http://127.0.0.1:{arguments.port}"
+    print("Loading models and starting the dashboard...", flush=True)
+    demo = build_app()
+    print(f"\n  Dashboard running at: {url}", flush=True)
+    print("  Press Ctrl+C to stop.\n", flush=True)
+
+    demo.launch(
+        share=arguments.share,
+        server_port=arguments.port,
+        # Open the browser by default: without this the user is left staring at a
+        # silent terminal wondering whether anything happened.
+        inbrowser=not arguments.no_browser,
+        show_error=True,
+        quiet=False,
+    )
+
+
+if __name__ == "__main__":
+    main()
