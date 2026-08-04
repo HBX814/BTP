@@ -7,6 +7,7 @@ from src.extraction.load_specimens import load_raw_specimens
 from src.features.heat_input import compute_heat_input_kj_mm
 from src.features.materials_reference import (
     apply_materials_fallback,
+    attach_parent_strength,
     load_materials_reference,
 )
 from src.features.stress_convention import normalize_reported_stresses
@@ -34,6 +35,7 @@ def build_dataset(
     processed = []
     for row in rows:
         row, imputed = apply_materials_fallback(row, ref_table)
+        row = attach_parent_strength(row, ref_table)
 
         # Two papers report their scalar strengths as true stresses, matching the
         # true stress-strain figures they plot. Converting them here keeps the
