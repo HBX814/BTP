@@ -28,10 +28,31 @@ warnings.filterwarnings("ignore")
 CURVE_COLOR = "#c0392b"
 ANCHOR_COLOR = "#1f3a93"
 
-# Built once at import: fitting the anchor models takes a few seconds and must not
-# happen on every slider move.
-PREDICTOR = CurvePredictor()
-OPTIONS = PREDICTOR.input_options()
+# Built lazily, not at import. Constructing the predictor loads the dataset and the
+# saved models, which takes a few seconds -- and on a OneDrive-synced project path it
+# can stall far longer behind the sync filter. Doing it at import meant all of that
+# happened before any progress message could print, so a launch that was working
+# looked indistinguishable from a hang, and pressing Ctrl+C produced a traceback
+# inside `import gradio`.
+_PREDICTOR: CurvePredictor | None = None
+_OPTIONS: dict | None = None
+
+
+def get_predictor() -> CurvePredictor:
+    global _PREDICTOR
+    if _PREDICTOR is None:
+        print("  loading dataset and trained models...", flush=True)
+        _PREDICTOR = CurvePredictor()
+        source = "saved artifacts" if _PREDICTOR.loaded_from_disk else "a fresh fit"
+        print(f"  models ready (from {source})", flush=True)
+    return _PREDICTOR
+
+
+def get_options() -> dict:
+    global _OPTIONS
+    if _OPTIONS is None:
+        _OPTIONS = get_predictor().input_options()
+    return _OPTIONS
 
 
 def _default(options: list[str], preferred: str) -> str:
@@ -106,7 +127,7 @@ def predict(
     n_passes,
     use_nsga,
 ):
-    prediction = PREDICTOR.predict(
+    prediction = get_predictor().predict(
         refine=use_nsga,
         alloy_family=alloy_family,
         tig_variant=tig_variant,
@@ -150,6 +171,7 @@ def predict(
 
 
 def build_app() -> gr.Blocks:
+    options = get_options()
     with gr.Blocks(title="TIG Weld Stress-Strain Predictor") as demo:
         gr.Markdown(
             "# TIG Weld Stress-Strain Curve Predictor\n"
@@ -163,23 +185,23 @@ def build_app() -> gr.Blocks:
             with gr.Column(scale=1):
                 gr.Markdown("### Material and condition")
                 alloy_family = gr.Dropdown(
-                    OPTIONS["alloy_family"],
-                    value=_default(OPTIONS["alloy_family"], "SS304"),
+                    options["alloy_family"],
+                    value=_default(options["alloy_family"], "SS304"),
                     label="Alloy family",
                 )
                 tig_variant = gr.Dropdown(
-                    OPTIONS["tig_variant"],
-                    value=_default(OPTIONS["tig_variant"], "standard"),
+                    options["tig_variant"],
+                    value=_default(options["tig_variant"], "standard"),
                     label="TIG variant",
                 )
                 post_weld_condition = gr.Dropdown(
-                    OPTIONS["post_weld_condition"],
-                    value=_default(OPTIONS["post_weld_condition"], "as_welded"),
+                    options["post_weld_condition"],
+                    value=_default(options["post_weld_condition"], "as_welded"),
                     label="Post-weld condition",
                 )
                 repair_condition = gr.Dropdown(
-                    OPTIONS["repair_condition"],
-                    value=_default(OPTIONS["repair_condition"], "none"),
+                    options["repair_condition"],
+                    value=_default(options["repair_condition"], "none"),
                     label="Repair condition",
                 )
                 test_temp_C = gr.Slider(
@@ -268,7 +290,8 @@ def main() -> None:
     # is redirected or buffered, which makes a server that is running perfectly look
     # like it failed to start -- nothing is printed and no window appears.
     url = f"http://127.0.0.1:{arguments.port}"
-    print("Loading models and starting the dashboard...", flush=True)
+    print("Starting the TIG weld dashboard.", flush=True)
+    print("  (first launch takes ~10-30 s; longer if OneDrive is syncing)", flush=True)
     demo = build_app()
     print(f"\n  Dashboard running at: {url}", flush=True)
     print("  Press Ctrl+C to stop.\n", flush=True)

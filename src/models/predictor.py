@@ -99,7 +99,13 @@ class CurvePredictor:
     def __init__(
         self, frame: Optional[pd.DataFrame] = None, use_saved: bool = True
     ):
-        self.frame = build_modeling_table() if frame is None else frame
+        # output_path=None: the predictor only needs the table in memory. Writing it
+        # back on every construction meant every dashboard launch rewrote a 90 kB CSV
+        # into the project directory, which on a OneDrive-synced path can block for a
+        # long time behind the sync filter.
+        self.frame = (
+            build_modeling_table(output_path=None) if frame is None else frame
+        )
         self.reference = load_materials_reference(MATERIALS_REFERENCE_PATH)
         self.pipelines: dict = {}
         self.manifest: Optional[dict] = None
