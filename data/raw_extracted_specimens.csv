@@ -1,228 +1,228 @@
-paper_id,alloy_family,base_alloy,tig_variant,current_A,voltage_V,travel_speed_mm_min,gas_flow_L_min,electrode,filler,thickness_mm,bevel_angle_deg,root_gap_mm,n_passes,haz_width_mm,repair_condition,E_GPa,poisson_ratio,density_kg_m3,yield_MPa,uts_MPa,elongation_pct,fracture_strain_pct,hardness_HV,has_curve,curve_file,source_paper,heat_input_kJ_mm
-wan2024_2219T8_weldI,Al2219,2219-T8,hybrid,287.5,18,233.3,12,,ER2325,10,,,3,,none,,,,,309.6,4.8,,,true,wan2024_fig7b.csv,"Wan et al. 2024, Mater. Des. 245:113274",
-wan2024_2219T8_weldII,Al2219,2219-T8,hybrid,330,18,116.7,12.5,,ER2325,10,,,3,,none,,,,,320.7,4.5,,,true,wan2024_fig8b.csv,"Wan et al. 2024, Mater. Des. 245:113274",
-minh2024_sus304_sample7,SS304,SUS304,pulsed,,,,10,,,1.5,,,1,0.130,none,,,,,597,,,,false,,"Minh et al. 2024, Metals 14(1):5",
-minh2024_sus304_sample9,SS304,SUS304,pulsed,,,,10,,,1.5,,,1,,none,,,,,629,,,,false,,"Minh et al. 2024, Metals 14(1):5",
-minh2024_sus304_sample22,SS304,SUS304,pulsed,,,,10,,,1.5,,,1,,none,,,,,53,,,,false,,"Minh et al. 2024, Metals 14(1):5",
-nascimento2011_4130_or,AISI_4130,AISI 4130,standard,40,12,180,5,,,0.89,,,1,3.01,none,,,,671,778,3.81,,,false,,"Nascimento et al. 2011, J. Mater. Process. Technol. 211:1126-1135",
-nascimento2011_4130_1r,AISI_4130,AISI 4130,standard,,,,,,,0.89,,,2,4.72,R1,,,,,,,,,false,,"Nascimento et al. 2011, J. Mater. Process. Technol. 211:1126-1135",
-nascimento2011_4130_2r,AISI_4130,AISI 4130,standard,,,,,,,0.89,,,3,5.02,R2,,,,,,,,,false,,"Nascimento et al. 2011, J. Mater. Process. Technol. 211:1126-1135",
-dak2022_p92_304l_vgroove_aw,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.96,none,,,,291,660,35.89,,,true,dak2022_fig23c_vgroove_aw.csv,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",3.158
-dak2022_p92_304l_vgroove_pwht,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.96,none,,,,301,643,36.96,,,true,dak2022_fig23c_vgroove_pwht.csv,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",3.158
-dak2022_p92_304l_narrowgroove_aw,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.29,none,,,,266,640,43.08,,,true,dak2022_fig23c_narrowgroove_aw.csv,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",2.754
-dak2022_p92_304l_narrowgroove_pwht,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.29,none,,,,237,609,32.8,,,true,dak2022_fig23c_narrowgroove_pwht.csv,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",2.754
-mahajan2021_304_er308l,SS304,SS304,standard,170,,,,,ER308L,6,60,2.4,2,,none,,,,,602,,,,false,,"Mahajan et al. 2021, Mater. Today Proc. 56:3073-3077",
-mahajan2021_304_er316l,SS304,SS304,standard,170,,,,,ER316L,6,60,2.4,2,,none,,,,,580,,,,false,,"Mahajan et al. 2021, Mater. Today Proc. 56:3073-3077",
-mahajan2021_304_er310,SS304,SS304,standard,170,,,,,ER310,6,60,2.4,2,,none,,,,,503,,,,false,,"Mahajan et al. 2021, Mater. Today Proc. 56:3073-3077",
-ji2023_6061t6_fullweld,Al6061,6061-T6,standard,240,20,660,,,ER6061,3,,,,,none,,,,,118.43,9.15,,,true,ji2023_fig11b.csv,"Ji et al. 2023, J. Mater. Res. Technol. 27:5965-5976",
-ji2023_6061t6_singlepass,Al6061,6061-T6,standard,240,20,660,,,ER6061,3,,,1,,none,,,,,88.25,3.69,,,true,ji2023_fig11c.csv,"Ji et al. 2023, J. Mater. Res. Technol. 27:5965-5976",
-vinothkumar2018_304hcu_rt,Super304HCu,Super 304HCu,pulsed,,11,70,,,,3.5,,,,,none,,,,,570,39.2,,,true,vinothkumar2018_fig2_rt.csv,"Vinoth Kumar & Balasubramanian 2018, Data in Brief 18:102-110",
-vinothkumar2018_304hcu_550c,Super304HCu,Super 304HCu,pulsed,,11,70,,,,3.5,,,,,none,,,,,444,38.6,,,true,vinothkumar2018_fig2_550c.csv,"Vinoth Kumar & Balasubramanian 2018, Data in Brief 18:102-110",
-vinothkumar2018_304hcu_600c,Super304HCu,Super 304HCu,pulsed,,11,70,,,,3.5,,,,,none,,,,,425,35.1,,,true,vinothkumar2018_fig2_600c.csv,"Vinoth Kumar & Balasubramanian 2018, Data in Brief 18:102-110",
-vinothkumar2018_304hcu_650c,Super304HCu,Super 304HCu,pulsed,,11,70,,,,3.5,,,,,none,,,,,395,39.4,,,true,vinothkumar2018_fig2_650c.csv,"Vinoth Kumar & Balasubramanian 2018, Data in Brief 18:102-110",
-kanan2026_316l_90A_100mm,SS316,AISI 316L,standard,90,,100,,,ER316L,5,,,,,none,,,,,550,,,,false,,"Kanan 2026, Reports in Mech. Eng. 7(1):215-225",
-kanan2026_316l_130A_100mm,SS316,AISI 316L,standard,130,,100,,,ER316L,5,,,,,none,,,,,610,,,,false,,"Kanan 2026, Reports in Mech. Eng. 7(1):215-225",
-kanan2026_316l_90A_150mm,SS316,AISI 316L,standard,90,,150,,,ER316L,5,,,,,none,,,,,530,,,,false,,"Kanan 2026, Reports in Mech. Eng. 7(1):215-225",
-kanan2026_316l_130A_150mm,SS316,AISI 316L,standard,130,,150,,,ER316L,5,,,,,none,,,,,590,,,,false,,"Kanan 2026, Reports in Mech. Eng. 7(1):215-225",
-kanan2026_316l_90A_200mm,SS316,AISI 316L,standard,90,,200,,,ER316L,5,,,,,none,,,,,510,,,,false,,"Kanan 2026, Reports in Mech. Eng. 7(1):215-225",
-kanan2026_316l_130A_200mm,SS316,AISI 316L,standard,130,,200,,,ER316L,5,,,,,none,,,,,570,,,,false,,"Kanan 2026, Reports in Mech. Eng. 7(1):215-225",
-pan2022_6061_100a_1,Al6061,6061-T6,standard,100,20,180,,,ER4043,2,,,2,,none,,,,82.6,210.7,,,,true,pan2022_fig9a_100a.csv,"Pan et al. 2022, Metals 12(7):1157",
-pan2022_6061_100a_2,Al6061,6061-T6,standard,100,20,180,,,ER4043,2,,,2,,none,,,,91.9,215.2,,,,true,pan2022_fig9b_100a.csv,"Pan et al. 2022, Metals 12(7):1157",
-pan2022_6061_170a_1,Al6061,6061-T6,standard,170,20,180,,,ER4043,2,,,2,,none,,,,97.9,226.7,,,,true,pan2022_fig9a_170a.csv,"Pan et al. 2022, Metals 12(7):1157",
-pan2022_6061_170a_2,Al6061,6061-T6,standard,170,20,180,,,ER4043,2,,,2,,none,,,,94.6,216.5,,,,true,pan2022_fig9b_170a.csv,"Pan et al. 2022, Metals 12(7):1157",
-pan2022_6061_220a_1,Al6061,6061-T6,standard,220,20,180,,,ER4043,2,,,2,,none,,,,100.9,218.4,,,,true,pan2022_fig9a_220a.csv,"Pan et al. 2022, Metals 12(7):1157",
-pan2022_6061_220a_2,Al6061,6061-T6,standard,220,20,180,,,ER4043,2,,,2,,none,,,,98.6,215.9,,,,true,pan2022_fig9b_220a.csv,"Pan et al. 2022, Metals 12(7):1157",
-singh2013_5083_A,Al5083,5083,standard,210,,89,7,,ER5356,5,60,,,,none,,,,,115,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",
-singh2013_5083_B,Al5083,5083,standard,210,,102,6.5,,ER5356,5,60,,,,none,,,,,107,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",
-singh2013_5083_C,Al5083,5083,standard,210,,98,6,,ER5356,5,60,,,,none,,,,,103,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",
-singh2013_5083_D,Al5083,5083,standard,225,,98,6.5,,ER5356,5,60,,,,none,,,,,115,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",
-singh2013_5083_E,Al5083,5083,standard,225,,89,6,,ER5356,5,60,,,,none,,,,,105,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",
-singh2013_5083_F,Al5083,5083,standard,225,,102,7,,ER5356,5,60,,,,none,,,,,127,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",
-singh2013_5083_G,Al5083,5083,standard,240,,102,6,,ER5356,5,60,,,,none,,,,,109,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",
-singh2013_5083_H,Al5083,5083,standard,240,,98,7,,ER5356,5,60,,,,none,,,,,129,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",
-singh2013_5083_I,Al5083,5083,standard,240,,89,6.5,,ER5356,5,60,,,,none,,,,,118,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",
-mani2021_monel400_ss316l_ut,Monel400_SS316L_dissimilar,Monel 400 / SS316L dissimilar,standard,120,14,210,16,,ERNiCrFe-5,3,30,2,,,none,,,,186.06,548.06,24.81,,,true,mani2021_fig6_ut.csv,"Mani et al. 2021, Materials 14(6):1560",
-mani2021_monel400_ss316l_ht,Monel400_SS316L_dissimilar,Monel 400 / SS316L dissimilar,standard,120,14,210,16,,ERNiCrFe-5,3,30,2,,,none,,,,238.87,574.26,29.65,,,true,mani2021_fig6_ht.csv,"Mani et al. 2021, Materials 14(6):1560",
-mani2021_monel400_ss316l_ct,Monel400_SS316L_dissimilar,Monel 400 / SS316L dissimilar,standard,120,14,210,16,,ERNiCrFe-5,3,30,2,,,none,,,,263.43,659.11,34.37,,,true,mani2021_fig6_ct.csv,"Mani et al. 2021, Materials 14(6):1560",
-yelamasetti2024_sdss_ss316l_cc_rt,SDSS2507_SS316L_dissimilar,SDSS2507/AISI316L dissimilar,standard,140,,,,,ER2205,6,30,,2,,none,,,,258,600,26,,,true,yelamasetti2024_fig7a_cc_rt.csv,"Yelamasetti et al. 2024, High Temp. Mater. Process. 43:20240003",
-yelamasetti2024_sdss_ss316l_pc_rt,SDSS2507_SS316L_dissimilar,SDSS2507/AISI316L dissimilar,pulsed,,,,,,ER2205,6,30,,2,,none,,,,360,695,29,,,true,yelamasetti2024_fig7a_pc_rt.csv,"Yelamasetti et al. 2024, High Temp. Mater. Process. 43:20240003",
-yelamasetti2024_sdss_ss316l_cc_ht,SDSS2507_SS316L_dissimilar,SDSS2507/AISI316L dissimilar,standard,140,,,,,ER2205,6,30,,2,,none,,,,231,456,20,,,true,yelamasetti2024_fig7b_cc_ht.csv,"Yelamasetti et al. 2024, High Temp. Mater. Process. 43:20240003",
-yelamasetti2024_sdss_ss316l_pc_ht,SDSS2507_SS316L_dissimilar,SDSS2507/AISI316L dissimilar,pulsed,,,,,,ER2205,6,30,,2,,none,,,,253,475,21,,,true,yelamasetti2024_fig7b_pc_ht.csv,"Yelamasetti et al. 2024, High Temp. Mater. Process. 43:20240003",
-shridhar2025_304_1018_gtaw_aw,SS304_AISI1018_dissimilar,AISI304/AISI1018 dissimilar,standard,,,,,,ER309L,8,30,,3,,none,,,,438,605,,,,false,,"Shridhar et al. 2025, Sci. Rep. 15:27052",
-shridhar2025_304_1018_gtaw_pwht,SS304_AISI1018_dissimilar,AISI304/AISI1018 dissimilar,standard,,,,,,ER309L,8,30,,3,,none,,,,425,574,,,,false,,"Shridhar et al. 2025, Sci. Rep. 15:27052",
-dewangan2024_ti6al4v_platea,Ti6Al4V,Ti-6Al-4V,standard,190,24,,,tungsten 2mm,Ti-6Al-4V wire,3,,,,,none,,,,350,420,,,,true,dewangan2024_fig10_platea.csv,"Dewangan et al. 2024, Mater. Des. Process. Commun. 2024:3444959",
-dewangan2024_ti6al4v_plateb,Ti6Al4V,Ti-6Al-4V,standard,230,20,,,tungsten 2mm,Ti-6Al-4V wire,3,,,,,none,,,,370,430,,,,true,dewangan2024_fig10_plateb.csv,"Dewangan et al. 2024, Mater. Des. Process. Commun. 2024:3444959",
-saha2025_ss304h_run01,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,1,,none,,,,,284.32,3.96,,,false,,"Saha et al. 2025, Crystals 15:529",0.768
-saha2025_ss304h_run02,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,1,,none,,,,,274.86,3.61,,,false,,"Saha et al. 2025, Crystals 15:529",0.768
-saha2025_ss304h_run03,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,1,,none,,,,,212.62,1.62,,,false,,"Saha et al. 2025, Crystals 15:529",0.768
-saha2025_ss304h_run04,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,1,,none,,,,,218.67,1.76,,,false,,"Saha et al. 2025, Crystals 15:529",0.768
-saha2025_ss304h_run05,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,1,,none,,,,,349.4,4.95,,,false,,"Saha et al. 2025, Crystals 15:529",1.119
-saha2025_ss304h_run06,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,1,,none,,,,,334.96,4.58,,,false,,"Saha et al. 2025, Crystals 15:529",1.119
-saha2025_ss304h_run07,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,1,,none,,,,,424.5,17.696,,,false,,"Saha et al. 2025, Crystals 15:529",1.119
-saha2025_ss304h_run08,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,1,,none,,,,,346.06,5.28,,,false,,"Saha et al. 2025, Crystals 15:529",1.119
-saha2025_ss304h_run09,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,1,,none,,,,,206.29,9.232,,,false,,"Saha et al. 2025, Crystals 15:529",0.943
-saha2025_ss304h_run10,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,1,,none,,,,,370.22,13.0,,,false,,"Saha et al. 2025, Crystals 15:529",0.943
-saha2025_ss304h_run11,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,231.54,2.26,,,false,,"Saha et al. 2025, Crystals 15:529",0.943
-saha2025_ss304h_run12,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,351.62,4.33,,,false,,"Saha et al. 2025, Crystals 15:529",0.943
-saha2025_ss304h_run13,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,328.31,3.71,,,false,,"Saha et al. 2025, Crystals 15:529",0.768
-saha2025_ss304h_run14,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,332.86,3.77,,,false,,"Saha et al. 2025, Crystals 15:529",1.119
-saha2025_ss304h_run15,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,352.36,4.0,,,false,,"Saha et al. 2025, Crystals 15:529",0.943
-saha2025_ss304h_run16,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,331.42,3.76,,,false,,"Saha et al. 2025, Crystals 15:529",0.943
-saha2025_ss304h_run17,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,339.82,4.17,,,false,,"Saha et al. 2025, Crystals 15:529",0.943
-saha2025_ss304h_run18,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,311.691,6.781,,,false,,"Saha et al. 2025, Crystals 15:529",0.943
-saha2025_ss304h_run19,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,326.61,4.0,,,false,,"Saha et al. 2025, Crystals 15:529",0.943
-saha2025_ss304h_run20,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,331.42,4.05,,,false,,"Saha et al. 2025, Crystals 15:529",0.943
-saha2025_ss304h_run21,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,2,,none,,,,,481.73,23.368,,,false,,"Saha et al. 2025, Crystals 15:529",1.18
-saha2025_ss304h_run22,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,2,,none,,,,,434.276,12.673,,,false,,"Saha et al. 2025, Crystals 15:529",1.18
-saha2025_ss304h_run23,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,2,,none,,,,,476.82,17.562,,,false,,"Saha et al. 2025, Crystals 15:529",1.18
-saha2025_ss304h_run24,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,2,,none,,,,,416.834,11.643,,,false,,"Saha et al. 2025, Crystals 15:529",1.18
-saha2025_ss304h_run25,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,2,,none,,,,,422.754,12.843,,,false,,"Saha et al. 2025, Crystals 15:529",0.964
-saha2025_ss304h_run26,SS304H,SS304H,a_tig,,,73.2,10,,,8,,0,2,,none,,,,,648.64,26.884,,,false,,"Saha et al. 2025, Crystals 15:529",1.264
-saha2025_ss304h_run27,SS304H,SS304H,a_tig,,,73.2,14,,,8,,0,2,,none,,,,,628.94,26.224,,,false,,"Saha et al. 2025, Crystals 15:529",1.264
-saha2025_ss304h_run28,SS304H,SS304H,a_tig,,,73.2,10,,,8,,0,2,,none,,,,,656.86,28.342,,,false,,"Saha et al. 2025, Crystals 15:529",1.264
-saha2025_ss304h_run29,SS304H,SS304H,a_tig,,,73.2,14,,,8,,0,2,,none,,,,,636.41,26.482,,,false,,"Saha et al. 2025, Crystals 15:529",1.264
-saha2025_ss304h_run30,SS304H,SS304H,a_tig,,,73.2,12,,,8,,0,2,,none,,,,,602.083,30.887,,,false,,"Saha et al. 2025, Crystals 15:529",1.01
-saha2025_ss304h_run31,SS304H,SS304H,standard,,,73.2,10,,SS304H filler wire 1.2mm,8,,1.2,2,,none,,,,,361.34,11.342,,,false,,"Saha et al. 2025, Crystals 15:529",1.337
-saha2025_ss304h_run32,SS304H,SS304H,standard,,,73.2,14,,SS304H filler wire 1.2mm,8,,1.2,2,,none,,,,,468.69,16.546,,,false,,"Saha et al. 2025, Crystals 15:529",1.337
-saha2025_ss304h_run33,SS304H,SS304H,standard,,,73.2,10,,SS304H filler wire 1.2mm,8,,2.0,2,,none,,,,,622.243,22.643,,,false,,"Saha et al. 2025, Crystals 15:529",1.337
-saha2025_ss304h_run34,SS304H,SS304H,standard,,,73.2,14,,SS304H filler wire 1.2mm,8,,2.0,2,,none,,,,,642.536,26.892,,,false,,"Saha et al. 2025, Crystals 15:529",1.337
-saha2025_ss304h_run35,SS304H,SS304H,standard,,,73.2,10,,SS304H filler wire 1.2mm,8,,1.2,2,,none,,,,,656.172,31.342,,,false,,"Saha et al. 2025, Crystals 15:529",1.52
-saha2025_ss304h_run36,SS304H,SS304H,standard,,,73.2,14,,SS304H filler wire 1.2mm,8,,1.2,2,,none,,,,,634.562,26.472,,,false,,"Saha et al. 2025, Crystals 15:529",1.52
-saha2025_ss304h_run37,SS304H,SS304H,standard,,,73.2,10,,SS304H filler wire 1.2mm,8,,2.0,2,,none,,,,,664.239,31.573,,,false,,"Saha et al. 2025, Crystals 15:529",1.52
-saha2025_ss304h_run38,SS304H,SS304H,standard,,,73.2,14,,SS304H filler wire 1.2mm,8,,2.0,2,,none,,,,,676.126,34.003,,,false,,"Saha et al. 2025, Crystals 15:529",1.52
-saha2025_ss304h_run39,SS304H,SS304H,standard,,,73.2,10,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,616.362,24.346,,,false,,"Saha et al. 2025, Crystals 15:529",1.458
-saha2025_ss304h_run40,SS304H,SS304H,standard,,,73.2,14,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,621.643,24.63,,,false,,"Saha et al. 2025, Crystals 15:529",1.458
-saha2025_ss304h_run41,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.2,2,,none,,,,,416.631,16.583,,,false,,"Saha et al. 2025, Crystals 15:529",1.458
-saha2025_ss304h_run42,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,2.0,2,,none,,,,,616.263,23.064,,,false,,"Saha et al. 2025, Crystals 15:529",1.458
-saha2025_ss304h_run43,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,618.472,24.664,,,false,,"Saha et al. 2025, Crystals 15:529",1.337
-saha2025_ss304h_run44,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,671.473,29.376,,,false,,"Saha et al. 2025, Crystals 15:529",1.52
-saha2025_ss304h_run45,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,334.682,6.642,,,false,,"Saha et al. 2025, Crystals 15:529",1.458
-saha2025_ss304h_run46,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,346.732,8.772,,,false,,"Saha et al. 2025, Crystals 15:529",1.458
-saha2025_ss304h_run47,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,364.862,12.568,,,false,,"Saha et al. 2025, Crystals 15:529",1.458
-saha2025_ss304h_run48,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,628.02,26.568,,,false,,"Saha et al. 2025, Crystals 15:529",1.458
-saha2025_ss304h_run49,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,386.793,14.782,,,false,,"Saha et al. 2025, Crystals 15:529",1.458
-saha2025_ss304h_run50,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,621.462,23.843,,,false,,"Saha et al. 2025, Crystals 15:529",1.458
-alzahrani2025_6082_er5356,Al6082,EN AW-6082,standard,120,14,150,12,tungsten EWTh-2 2.4mm,ER5356,6,30,2,,,none,,,,219,278,10.5,,,true,alzahrani2025_fig11a.csv,"Alzahrani et al. 2025, J. Manuf. Mater. Process. 9(1):21",
-alzahrani2025_6082_er4043,Al6082,EN AW-6082,standard,120,14,150,12,tungsten EWTh-2 2.4mm,ER4043,6,30,2,,,none,,,,186,239,7.5,,,true,alzahrani2025_fig11c.csv,"Alzahrani et al. 2025, J. Manuf. Mater. Process. 9(1):21",
-alzahrani2025_6082_er4047,Al6082,EN AW-6082,standard,120,14,150,12,tungsten EWTh-2 2.4mm,ER4047,6,30,2,,,none,,,,159,204,5.2,,,true,alzahrani2025_fig11e.csv,"Alzahrani et al. 2025, J. Manuf. Mater. Process. 9(1):21",
-jamrozik2021_inconel600_a1,Inconel600,Inconel600,autogenous,35,9.8,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,160,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.06858
-jamrozik2021_inconel600_a2,Inconel600,Inconel600,autogenous,40,10.2,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,153,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0816
-jamrozik2021_inconel600_a3,Inconel600,Inconel600,autogenous,30,9.2,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,162,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0552
-jamrozik2021_inconel600_a4,Inconel600,Inconel600,autogenous,25,9.0,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,165,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.045
-jamrozik2021_inconel600_val53,Inconel600,Inconel600,autogenous,50,,240,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,158,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.07213
-jamrozik2021_inconel600_val54,Inconel600,Inconel600,autogenous,50,,240,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,157,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.07221
-jamrozik2021_inconel600_val57,Inconel600,Inconel600,autogenous,50,,420,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,162,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.05148
-jamrozik2021_inconel600_val58,Inconel600,Inconel600,autogenous,50,,420,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,163,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.05149
-jamrozik2021_inconel625_b1,Inconel625,Inconel625,autogenous,50,11.1,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,237,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.111
-jamrozik2021_inconel625_b2,Inconel625,Inconel625,autogenous,40,10.2,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,246,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0816
-jamrozik2021_inconel625_b3,Inconel625,Inconel625,autogenous,35,9.8,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,244,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.06858
-jamrozik2021_inconel625_b4,Inconel625,Inconel625,autogenous,45,10.5,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,241,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0945
-jamrozik2021_inconel718_c1,Inconel718,Inconel718,autogenous,35,9.8,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,272,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.06858
-jamrozik2021_inconel718_c2,Inconel718,Inconel718,autogenous,40,10.2,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,282,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0812
-jamrozik2021_inconel718_c3,Inconel718,Inconel718,autogenous,30,9.2,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,254,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0552
-jamrozik2021_inconel718_c4,Inconel718,Inconel718,autogenous,25,9.0,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,255,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.045
-pan2023b_6061_100a,Al6061,6061-T6,standard,100,20,180,,,ER4043,2,,,,,none,,,,139.5,239.2,,,,true,pan2023b_fig8a_100a.csv,"Pan et al. 2023, Materials 16(13):4864",
-pan2023b_6061_140a,Al6061,6061-T6,standard,140,20,180,,,ER4043,2,,,,,none,,,,100.5,242.3,,,,true,pan2023b_fig8a_140a.csv,"Pan et al. 2023, Materials 16(13):4864",
-pan2023b_6061_170a,Al6061,6061-T6,standard,170,20,180,,,ER4043,2,,,,,none,,,,97.5,233.8,,,,true,pan2023b_fig8a_170a.csv,"Pan et al. 2023, Materials 16(13):4864",
-pan2023b_6061_220a,Al6061,6061-T6,standard,220,20,180,,,ER4043,2,,,,,none,,,,112.5,235.5,,,,true,pan2023b_fig8a_220a.csv,"Pan et al. 2023, Materials 16(13):4864",
-generoso2023_duplex_adj04_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,759.12,14,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj04_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,744.69,10,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj07_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,753.15,13,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj07_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,740.52,11,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj13_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,758.84,14,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj13_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,758.41,16,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj14_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,775.77,13,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj14_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,742.98,9,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj15_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,752.41,8,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj15_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,750.3,9,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj16_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,743.49,12,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj16_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,735.38,10,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj22_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,766.19,18,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj22_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,761.7,28,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj23_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,768.35,27,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj23_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,759.29,26,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj24_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,747.3,10,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj24_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,747.88,10,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj25_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,753.08,16,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj25_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,756.77,16,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj26_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,770.22,28,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj26_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,749.04,15,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj27_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,737.29,8,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-generoso2023_duplex_adj27_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,734.57,8,,,false,,"Generoso et al. 2023, Materials 16(21):6870",
-takahashi2024_maraging_bm_proxy,maraging_18Ni300,18Ni-300 maraging steel,standard,35,20,,,,,,,,3,,none,195,,,2113,2159,,7.9,561,false,,"Takahashi et al. 2024, Materials 17(2):440",
-takahashi2024_maraging_haz_proxy,maraging_18Ni300,18Ni-300 maraging steel,standard,35,20,,,,,,,,3,,none,195,,,2003,2103,,4.0,561,false,,"Takahashi et al. 2024, Materials 17(2):440",
-han2024_in690_in718_joint1,Inconel690,Inconel 690,hybrid,52,,100,15,,,,,0,,,none,,,,,603,29.8,,,false,,"Han et al. 2024, Materials 17(12):2857",
-han2024_in690_in718_joint2,Inconel690,Inconel 690,hybrid,52,,100,15,,IN718 strip 0.5mm,,,0.5,,,none,,,,,598,31.25,,,false,,"Han et al. 2024, Materials 17(12):2857",
-han2024_in690_in718_joint3,Inconel690,Inconel 690,hybrid,52,,100,15,,IN718 strip 1.0mm,,,1.0,,,none,,,,,627,35.4,,,false,,"Han et al. 2024, Materials 17(12):2857",
-han2024_in690_in718_joint4,Inconel690,Inconel 690,hybrid,52,,100,15,,IN718 strip 1.25mm,,,1.25,,,none,,,,,624,33.5,,,false,,"Han et al. 2024, Materials 17(12):2857",
-cheng2025_ti6al4v_weld,Ti6Al4V,TC4 (Ti-6Al-4V),hybrid,,12,,15,tungsten 3.2mm,TC4 wire 1.6mm,16,,,,0.5,none,,,,,870,17.1,,,true,cheng2025_fig15_weld.csv,"Cheng et al. 2025, Materials 18:2937",
-fei2019_armor500_test1,Armour500,500-grade armour steel,autogenous,450,16.41,342,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,1116,6.47,,,false,,"Fei et al. 2019, Metals 9(12):1327",0.778
-fei2019_armor500_test3,Armour500,500-grade armour steel,autogenous,480,16.69,342,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,1072.7,7.65,,,false,,"Fei et al. 2019, Metals 9(12):1327",0.842
-fei2019_armor500_test4,Armour500,500-grade armour steel,autogenous,510,17.11,342,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,1081,10.82,,,false,,"Fei et al. 2019, Metals 9(12):1327",0.918
-fei2019_armor500_test5,Armour500,500-grade armour steel,autogenous,450,16.59,300,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,1106,11.25,,,false,,"Fei et al. 2019, Metals 9(12):1327",0.896
-fei2019_armor500_test6,Armour500,500-grade armour steel,autogenous,450,16.44,260,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,1070.6,12.41,,,false,,"Fei et al. 2019, Metals 9(12):1327",1.022
-fei2019_armor500_test7,Armour500,500-grade armour steel,autogenous,450,16.57,240,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,998,11.75,,,false,,"Fei et al. 2019, Metals 9(12):1327",1.116
-dak2025b_p92_304l_25c,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,14,EWTh-2 3.2mm,ERNiFeCr-2,,37.5,,4,,none,,,,228,630,34,,,true,dak2025b_fig3_25c.csv,"Dak, Guguloth, Sirohi, Adin & Pandey 2024/2025, J. Mater. Eng. Perform. 34(11):10659-10684",3.562
-dak2025b_p92_304l_450c,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,14,EWTh-2 3.2mm,ERNiFeCr-2,,37.5,,4,,none,,,,150,454,14,,,true,dak2025b_fig3_450c.csv,"Dak, Guguloth, Sirohi, Adin & Pandey 2024/2025, J. Mater. Eng. Perform. 34(11):10659-10684",3.562
-dak2025b_p92_304l_550c,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,14,EWTh-2 3.2mm,ERNiFeCr-2,,37.5,,4,,none,,,,135,382,15,,,true,dak2025b_fig3_550c.csv,"Dak, Guguloth, Sirohi, Adin & Pandey 2024/2025, J. Mater. Eng. Perform. 34(11):10659-10684",3.562
-dak2025b_p92_304l_650c,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,14,EWTh-2 3.2mm,ERNiFeCr-2,,37.5,,4,,none,,,,120,240,8.5,,,true,dak2025b_fig3_650c.csv,"Dak, Guguloth, Sirohi, Adin & Pandey 2024/2025, J. Mater. Eng. Perform. 34(11):10659-10684",3.562
-dak2025b_p92_304l_750c,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,14,EWTh-2 3.2mm,ERNiFeCr-2,,37.5,,4,,none,,,,105,148,9.5,,,true,dak2025b_fig3_750c.csv,"Dak, Guguloth, Sirohi, Adin & Pandey 2024/2025, J. Mater. Eng. Perform. 34(11):10659-10684",3.562
-dak2025b_p92_304l_850c,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,14,EWTh-2 3.2mm,ERNiFeCr-2,,37.5,,4,,none,,,,38,50,20,,,true,dak2025b_fig3_850c.csv,"Dak, Guguloth, Sirohi, Adin & Pandey 2024/2025, J. Mater. Eng. Perform. 34(11):10659-10684",3.562
-rhode2024_hea_ss304_cr,HEA_CoCrFeMnNi_SS304_dissimilar,CoCrFeMnNi HEA (cold-rolled) / AISI 304 dissimilar,pulsed,,10,300,15,,,1.2,,,,4,none,,,,286,529,13,,,true,rhode2024_fig6a_cr.csv,"Rhode et al. 2024, Welding in the World 68:1563-1573",0.13
-rhode2024_hea_ss304_ht,HEA_CoCrFeMnNi_SS304_dissimilar,CoCrFeMnNi HEA (heat-treated) / AISI 304 dissimilar,pulsed,,10,300,15,,,1.2,,,,,none,,,,286,580,19,,,true,rhode2024_fig7a_ht.csv,"Rhode et al. 2024, Welding in the World 68:1563-1573",0.13
-casanueva2023_316_dc_p1_1,SS316,AISI 316,standard,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,419.8,618.9,14.5,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.65
-casanueva2023_316_dc_p1_2,SS316,AISI 316,standard,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,414.3,616.8,12.2,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.65
-casanueva2023_316_pulsed40hz_p3_1,SS316,AISI 316,pulsed,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,390.3,627.6,23.7,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.67
-casanueva2023_316_pulsed40hz_p3_2,SS316,AISI 316,pulsed,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,409.8,633.4,21.6,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.67
-casanueva2023_316_pulsed250hz_p4_1,SS316,AISI 316,pulsed,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,399.1,597.0,22.5,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.66
-casanueva2023_316_pulsed250hz_p4_2,SS316,AISI 316,pulsed,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,377.7,614.2,26.4,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.66
-casanueva2023_304_pulsed1khz_p7_1,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,355.7,593.9,34.2,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.62
-casanueva2023_304_pulsed1khz_p7_2,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,299.1,593.2,25.9,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.62
-casanueva2023_304_pulsed130hz_p8_1,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,331.9,615.8,37.6,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.65
-casanueva2023_304_pulsed130hz_p8_2,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,392.2,592.4,28.5,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.65
-casanueva2023_304_pulsed500hz75_p9_1,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,311.6,603.4,22.3,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.56
-casanueva2023_304_pulsed500hz75_p9_2,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,484.8,620.4,36.9,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.56
-casanueva2023_304_pulsed500hz50_p10_1,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,343.8,601.7,34.1,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.53
-casanueva2023_304_pulsed500hz50_p10_2,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,351.1,576.7,27.8,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.53
-tolvanen2024_ti6al4v_rt,Ti6Al4V,Ti-6Al-4V (AMS4911),standard,,,,,,AMS4954H,4,,,,3.2,none,,,,871,958,7,,342,false,,"Tolvanen et al. 2024, Materials 17(2):782",
-tolvanen2024_ti6al4v_250c,Ti6Al4V,Ti-6Al-4V (AMS4911),standard,,,,,,AMS4954H,4,,,,3.2,none,,,,596,749,14,,,false,,"Tolvanen et al. 2024, Materials 17(2):782",
-kumar2023_p92_inc617_nvg_rt,P92_Inconel617_dissimilar,P92 steel / Inconel 617 dissimilar,standard,160,16.7,98,15,,ERNiCrCoMo-1,10,45,1.5,5,3.9,none,,,,,748,,,,false,,"Kumar & Pandey 2023, Sci. Rep. 13:8061",4.638
-kumar2023_p92_inc617_dvg_rt,P92_Inconel617_dissimilar,P92 steel / Inconel 617 dissimilar,standard,160,16.7,85,15,,ERNiCrCoMo-1,10,45,1.5,4,4.2,none,,,,,696,,,,false,,"Kumar & Pandey 2023, Sci. Rep. 13:8061",4.349
-kumar2023_p92_inc617_nvg_650c,P92_Inconel617_dissimilar,P92 steel / Inconel 617 dissimilar,standard,160,16.7,98,15,,ERNiCrCoMo-1,10,45,1.5,5,3.9,none,,,,,278,,,,false,,"Kumar & Pandey 2023, Sci. Rep. 13:8061",4.638
-kumar2023_p92_inc617_dvg_650c,P92_Inconel617_dissimilar,P92 steel / Inconel 617 dissimilar,standard,160,16.7,85,15,,ERNiCrCoMo-1,10,45,1.5,4,4.2,none,,,,,275,,,,false,,"Kumar & Pandey 2023, Sci. Rep. 13:8061",4.349
-sakai2015_maraging300_gtaw_r0,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,none,,,,1676,1835,8.6,,519.5,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5
-sakai2015_maraging300_gtaw_r1,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R1,,,,1645,1951,9.5,,552.2,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5
-sakai2015_maraging300_gtaw_r2,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R2,,,,1765,1966,9.9,,556.1,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5
-sakai2015_maraging300_gtaw_adj1r,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R1,,,,1621,1839,8.4,,540.3,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5
-sakai2015_maraging300_gtaw_adj2r,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R2,,,,1781,1841,9.2,,544.7,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5
-sauraw2021_p91_p22_aw_1,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,420,619,27,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",
-sauraw2021_p91_p22_aw_2,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,415,611,27,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",
-sauraw2021_p91_p22_aw_3,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,410,615,26,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",
-sauraw2021_p91_p22_pwht_1,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,384,505,27,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",
-sauraw2021_p91_p22_pwht_2,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,376,490,29,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",
-sauraw2021_p91_p22_pwht_3,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,385,484,30,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",
-moradi2025_inconel600_cctig,Inconel600,Inconel 600 (UNS N06600),autogenous,120,20,180,12,ceriated tungsten EWCe-2 2.4mm,,3,,,,,none,,,,320,641,15.2,,,false,,"Moradi et al. 2025, J. Manuf. Mater. Process. 9(6):177",1.2
-yelamasetti2024b_al5083_7075_run1,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,230,,,,,ER4043,6,60,2.0,,,none,,,,122,182,5.10,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
-yelamasetti2024b_al5083_7075_run2,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,210,,,,,ER4043,6,60,1.0,,,none,,,,130,205,5.06,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
-yelamasetti2024b_al5083_7075_run3,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,220,,,,,ER4043,6,60,2.0,,,none,,,,126,199,4.68,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
-yelamasetti2024b_al5083_7075_run4,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,210,,,,,ER4043,6,60,2.0,,,none,,,,127,212,4.92,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
-yelamasetti2024b_al5083_7075_run5,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,230,,,,,ER4043,6,60,1.5,,,none,,,,82,216,5.66,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
-yelamasetti2024b_al5083_7075_run6,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,230,,,,,ER4043,6,60,1.0,,,none,,,,117,214,5.32,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
-yelamasetti2024b_al5083_7075_run7,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,210,,,,,ER4043,6,60,1.5,,,none,,,,82,224,5.20,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
-yelamasetti2024b_al5083_7075_run8,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,220,,,,,ER4043,6,60,1.5,,,none,,,,80,217,6.20,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
-yelamasetti2024b_al5083_7075_run9,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,220,,,,,ER4043,6,60,1.0,,,none,,,,111,206,5.44,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",
-ghosh2026_304l_409m_s1a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,95,,120,10,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,525.33,20.40,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.57
-ghosh2026_304l_409m_s2a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,95,,150,15,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,522.33,18.76,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.46
-ghosh2026_304l_409m_s3a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,95,,180,20,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,542.68,19.40,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.38
-ghosh2026_304l_409m_s4a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,105,,150,10,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,536.50,17.69,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.50
-ghosh2026_304l_409m_s5a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,105,,180,15,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,597.14,25.9,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.42
-ghosh2026_304l_409m_s6a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,105,,120,20,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,644.53,30.66,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.63
-ghosh2026_304l_409m_s7a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,115,,180,10,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,590.0,33.0,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.46
-ghosh2026_304l_409m_s8a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,115,,120,15,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,542.6,20.4,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.69
-ghosh2026_304l_409m_s9a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,115,,150,20,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,632.92,48.10,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.55
-narayanan2025_sa516_tig,SA516Gr70,SA516 Grade 70 carbon steel,standard,220,,80,12,thoriated tungsten 3mm,ER70S-6,6,60,1,3,,none,,,,,470,,,,false,,"Narayanan et al. 2025, Metals 15(4):399",
-narayanan2025_sa516_atig,SA516Gr70,SA516 Grade 70 carbon steel,a_tig,220,,80,,thoriated tungsten 3mm,,6,,,,,none,,,,,520,23,,,false,,"Narayanan et al. 2025, Metals 15(4):399",
-guo2025_al5083_a,Al5083,AA5083,standard,100,13.8,,,,ER5356,3,,0.5,,,none,,,,,,5.6,,70.7,false,,"Guo et al. 2025, Sci. Rep. 15:15593",0.276
-guo2025_al5083_b,Al5083,AA5083,standard,105,14.1,,,,ER5356,3,,0.5,,,none,,,,,,11.3,,71.34,false,,"Guo et al. 2025, Sci. Rep. 15:15593",0.296
-guo2025_al5083_c,Al5083,AA5083,standard,110,14.6,,,,ER5356,3,,0.5,,,none,,,,,,12.2,,71.5,false,,"Guo et al. 2025, Sci. Rep. 15:15593",0.321
-guo2025_al5083_d,Al5083,AA5083,standard,115,15.1,,,,ER5356,3,,0.5,,,none,,,,,,8.7,,69.94,false,,"Guo et al. 2025, Sci. Rep. 15:15593",0.347
+paper_id,alloy_family,base_alloy,tig_variant,current_A,voltage_V,travel_speed_mm_min,gas_flow_L_min,electrode,filler,thickness_mm,bevel_angle_deg,root_gap_mm,n_passes,haz_width_mm,repair_condition,E_GPa,poisson_ratio,density_kg_m3,yield_MPa,uts_MPa,elongation_pct,fracture_strain_pct,hardness_HV,has_curve,curve_file,source_paper,heat_input_kJ_mm,test_temp_C,post_weld_condition
+wan2024_2219T8_weldI,Al2219,2219-T8,hybrid,287.5,18,233.3,12,,ER2325,10,,,3,,none,,,,,309.6,4.8,,,true,wan2024_fig7b.csv,"Wan et al. 2024, Mater. Des. 245:113274",,25,as_welded
+wan2024_2219T8_weldII,Al2219,2219-T8,hybrid,330,18,116.7,12.5,,ER2325,10,,,3,,none,,,,,320.7,4.5,,,true,wan2024_fig8b.csv,"Wan et al. 2024, Mater. Des. 245:113274",,25,as_welded
+minh2024_sus304_sample7,SS304,SUS304,pulsed,,,,10,,,1.5,,,1,0.130,none,,,,,597,,,,false,,"Minh et al. 2024, Metals 14(1):5",,25,as_welded
+minh2024_sus304_sample9,SS304,SUS304,pulsed,,,,10,,,1.5,,,1,,none,,,,,629,,,,false,,"Minh et al. 2024, Metals 14(1):5",,25,as_welded
+minh2024_sus304_sample22,SS304,SUS304,pulsed,,,,10,,,1.5,,,1,,none,,,,,53,,,,false,,"Minh et al. 2024, Metals 14(1):5",,25,as_welded
+nascimento2011_4130_or,AISI_4130,AISI 4130,standard,40,12,180,5,,,0.89,,,1,3.01,none,,,,671,778,3.81,,,false,,"Nascimento et al. 2011, J. Mater. Process. Technol. 211:1126-1135",,25,as_welded
+nascimento2011_4130_1r,AISI_4130,AISI 4130,standard,,,,,,,0.89,,,2,4.72,R1,,,,,,,,,false,,"Nascimento et al. 2011, J. Mater. Process. Technol. 211:1126-1135",,25,as_welded
+nascimento2011_4130_2r,AISI_4130,AISI 4130,standard,,,,,,,0.89,,,3,5.02,R2,,,,,,,,,false,,"Nascimento et al. 2011, J. Mater. Process. Technol. 211:1126-1135",,25,as_welded
+dak2022_p92_304l_vgroove_aw,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.96,none,,,,291,660,35.89,,,true,dak2022_fig23c_vgroove_aw.csv,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",3.158,25,as_welded
+dak2022_p92_304l_vgroove_pwht,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.96,none,,,,301,643,36.96,,,true,dak2022_fig23c_vgroove_pwht.csv,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",3.158,25,pwht
+dak2022_p92_304l_narrowgroove_aw,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.29,none,,,,266,640,43.08,,,true,dak2022_fig23c_narrowgroove_aw.csv,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",2.754,25,as_welded
+dak2022_p92_304l_narrowgroove_pwht,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,,,,10,37.5,1.5,4,3.29,none,,,,237,609,32.8,,,true,dak2022_fig23c_narrowgroove_pwht.csv,"Dak & Pandey 2022, J. Manuf. Process. 80:829-851",2.754,25,pwht
+mahajan2021_304_er308l,SS304,SS304,standard,170,,,,,ER308L,6,60,2.4,2,,none,,,,,602,,,,false,,"Mahajan et al. 2021, Mater. Today Proc. 56:3073-3077",,25,as_welded
+mahajan2021_304_er316l,SS304,SS304,standard,170,,,,,ER316L,6,60,2.4,2,,none,,,,,580,,,,false,,"Mahajan et al. 2021, Mater. Today Proc. 56:3073-3077",,25,as_welded
+mahajan2021_304_er310,SS304,SS304,standard,170,,,,,ER310,6,60,2.4,2,,none,,,,,503,,,,false,,"Mahajan et al. 2021, Mater. Today Proc. 56:3073-3077",,25,as_welded
+ji2023_6061t6_fullweld,Al6061,6061-T6,standard,240,20,660,,,ER6061,3,,,,,none,,,,,118.43,9.15,,,true,ji2023_fig11b.csv,"Ji et al. 2023, J. Mater. Res. Technol. 27:5965-5976",,25,as_welded
+ji2023_6061t6_singlepass,Al6061,6061-T6,standard,240,20,660,,,ER6061,3,,,1,,none,,,,,88.25,3.69,,,true,ji2023_fig11c.csv,"Ji et al. 2023, J. Mater. Res. Technol. 27:5965-5976",,25,as_welded
+vinothkumar2018_304hcu_rt,Super304HCu,Super 304HCu,pulsed,,11,70,,,,3.5,,,,,none,,,,,570,39.2,,,true,vinothkumar2018_fig2_rt.csv,"Vinoth Kumar & Balasubramanian 2018, Data in Brief 18:102-110",,25,as_welded
+vinothkumar2018_304hcu_550c,Super304HCu,Super 304HCu,pulsed,,11,70,,,,3.5,,,,,none,,,,,444,38.6,,,true,vinothkumar2018_fig2_550c.csv,"Vinoth Kumar & Balasubramanian 2018, Data in Brief 18:102-110",,550,as_welded
+vinothkumar2018_304hcu_600c,Super304HCu,Super 304HCu,pulsed,,11,70,,,,3.5,,,,,none,,,,,425,35.1,,,true,vinothkumar2018_fig2_600c.csv,"Vinoth Kumar & Balasubramanian 2018, Data in Brief 18:102-110",,600,as_welded
+vinothkumar2018_304hcu_650c,Super304HCu,Super 304HCu,pulsed,,11,70,,,,3.5,,,,,none,,,,,395,39.4,,,true,vinothkumar2018_fig2_650c.csv,"Vinoth Kumar & Balasubramanian 2018, Data in Brief 18:102-110",,650,as_welded
+kanan2026_316l_90A_100mm,SS316,AISI 316L,standard,90,,100,,,ER316L,5,,,,,none,,,,,550,,,,false,,"Kanan 2026, Reports in Mech. Eng. 7(1):215-225",,25,as_welded
+kanan2026_316l_130A_100mm,SS316,AISI 316L,standard,130,,100,,,ER316L,5,,,,,none,,,,,610,,,,false,,"Kanan 2026, Reports in Mech. Eng. 7(1):215-225",,25,as_welded
+kanan2026_316l_90A_150mm,SS316,AISI 316L,standard,90,,150,,,ER316L,5,,,,,none,,,,,530,,,,false,,"Kanan 2026, Reports in Mech. Eng. 7(1):215-225",,25,as_welded
+kanan2026_316l_130A_150mm,SS316,AISI 316L,standard,130,,150,,,ER316L,5,,,,,none,,,,,590,,,,false,,"Kanan 2026, Reports in Mech. Eng. 7(1):215-225",,25,as_welded
+kanan2026_316l_90A_200mm,SS316,AISI 316L,standard,90,,200,,,ER316L,5,,,,,none,,,,,510,,,,false,,"Kanan 2026, Reports in Mech. Eng. 7(1):215-225",,25,as_welded
+kanan2026_316l_130A_200mm,SS316,AISI 316L,standard,130,,200,,,ER316L,5,,,,,none,,,,,570,,,,false,,"Kanan 2026, Reports in Mech. Eng. 7(1):215-225",,25,as_welded
+pan2022_6061_100a_1,Al6061,6061-T6,standard,100,20,180,,,ER4043,2,,,2,,none,,,,82.6,210.7,,,,true,pan2022_fig9a_100a.csv,"Pan et al. 2022, Metals 12(7):1157",,25,as_welded
+pan2022_6061_100a_2,Al6061,6061-T6,standard,100,20,180,,,ER4043,2,,,2,,none,,,,91.9,215.2,,,,true,pan2022_fig9b_100a.csv,"Pan et al. 2022, Metals 12(7):1157",,25,as_welded
+pan2022_6061_170a_1,Al6061,6061-T6,standard,170,20,180,,,ER4043,2,,,2,,none,,,,97.9,226.7,,,,true,pan2022_fig9a_170a.csv,"Pan et al. 2022, Metals 12(7):1157",,25,as_welded
+pan2022_6061_170a_2,Al6061,6061-T6,standard,170,20,180,,,ER4043,2,,,2,,none,,,,94.6,216.5,,,,true,pan2022_fig9b_170a.csv,"Pan et al. 2022, Metals 12(7):1157",,25,as_welded
+pan2022_6061_220a_1,Al6061,6061-T6,standard,220,20,180,,,ER4043,2,,,2,,none,,,,100.9,218.4,,,,true,pan2022_fig9a_220a.csv,"Pan et al. 2022, Metals 12(7):1157",,25,as_welded
+pan2022_6061_220a_2,Al6061,6061-T6,standard,220,20,180,,,ER4043,2,,,2,,none,,,,98.6,215.9,,,,true,pan2022_fig9b_220a.csv,"Pan et al. 2022, Metals 12(7):1157",,25,as_welded
+singh2013_5083_A,Al5083,5083,standard,210,,89,7,,ER5356,5,60,,,,none,,,,,115,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",,25,as_welded
+singh2013_5083_B,Al5083,5083,standard,210,,102,6.5,,ER5356,5,60,,,,none,,,,,107,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",,25,as_welded
+singh2013_5083_C,Al5083,5083,standard,210,,98,6,,ER5356,5,60,,,,none,,,,,103,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",,25,as_welded
+singh2013_5083_D,Al5083,5083,standard,225,,98,6.5,,ER5356,5,60,,,,none,,,,,115,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",,25,as_welded
+singh2013_5083_E,Al5083,5083,standard,225,,89,6,,ER5356,5,60,,,,none,,,,,105,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",,25,as_welded
+singh2013_5083_F,Al5083,5083,standard,225,,102,7,,ER5356,5,60,,,,none,,,,,127,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",,25,as_welded
+singh2013_5083_G,Al5083,5083,standard,240,,102,6,,ER5356,5,60,,,,none,,,,,109,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",,25,as_welded
+singh2013_5083_H,Al5083,5083,standard,240,,98,7,,ER5356,5,60,,,,none,,,,,129,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",,25,as_welded
+singh2013_5083_I,Al5083,5083,standard,240,,89,6.5,,ER5356,5,60,,,,none,,,,,118,,,,false,,"Singh et al. 2013, WASET IJMISE 7(11):795-798",,25,as_welded
+mani2021_monel400_ss316l_ut,Monel400_SS316L_dissimilar,Monel 400 / SS316L dissimilar,standard,120,14,210,16,,ERNiCrFe-5,3,30,2,,,none,,,,186.06,548.06,24.81,,,true,mani2021_fig6_ut.csv,"Mani et al. 2021, Materials 14(6):1560",,25,as_welded
+mani2021_monel400_ss316l_ht,Monel400_SS316L_dissimilar,Monel 400 / SS316L dissimilar,standard,120,14,210,16,,ERNiCrFe-5,3,30,2,,,none,,,,238.87,574.26,29.65,,,true,mani2021_fig6_ht.csv,"Mani et al. 2021, Materials 14(6):1560",,25,pwht
+mani2021_monel400_ss316l_ct,Monel400_SS316L_dissimilar,Monel 400 / SS316L dissimilar,standard,120,14,210,16,,ERNiCrFe-5,3,30,2,,,none,,,,263.43,659.11,34.37,,,true,mani2021_fig6_ct.csv,"Mani et al. 2021, Materials 14(6):1560",,25,cryotreated
+yelamasetti2024_sdss_ss316l_cc_rt,SDSS2507_SS316L_dissimilar,SDSS2507/AISI316L dissimilar,standard,140,,,,,ER2205,6,30,,2,,none,,,,258,600,26,,,true,yelamasetti2024_fig7a_cc_rt.csv,"Yelamasetti et al. 2024, High Temp. Mater. Process. 43:20240003",,27,as_welded
+yelamasetti2024_sdss_ss316l_pc_rt,SDSS2507_SS316L_dissimilar,SDSS2507/AISI316L dissimilar,pulsed,,,,,,ER2205,6,30,,2,,none,,,,360,695,29,,,true,yelamasetti2024_fig7a_pc_rt.csv,"Yelamasetti et al. 2024, High Temp. Mater. Process. 43:20240003",,27,as_welded
+yelamasetti2024_sdss_ss316l_cc_ht,SDSS2507_SS316L_dissimilar,SDSS2507/AISI316L dissimilar,standard,140,,,,,ER2205,6,30,,2,,none,,,,231,456,20,,,true,yelamasetti2024_fig7b_cc_ht.csv,"Yelamasetti et al. 2024, High Temp. Mater. Process. 43:20240003",,350,as_welded
+yelamasetti2024_sdss_ss316l_pc_ht,SDSS2507_SS316L_dissimilar,SDSS2507/AISI316L dissimilar,pulsed,,,,,,ER2205,6,30,,2,,none,,,,253,475,21,,,true,yelamasetti2024_fig7b_pc_ht.csv,"Yelamasetti et al. 2024, High Temp. Mater. Process. 43:20240003",,350,as_welded
+shridhar2025_304_1018_gtaw_aw,SS304_AISI1018_dissimilar,AISI304/AISI1018 dissimilar,standard,,,,,,ER309L,8,30,,3,,none,,,,438,605,,,,false,,"Shridhar et al. 2025, Sci. Rep. 15:27052",,25,as_welded
+shridhar2025_304_1018_gtaw_pwht,SS304_AISI1018_dissimilar,AISI304/AISI1018 dissimilar,standard,,,,,,ER309L,8,30,,3,,none,,,,425,574,,,,false,,"Shridhar et al. 2025, Sci. Rep. 15:27052",,25,pwht
+dewangan2024_ti6al4v_platea,Ti6Al4V,Ti-6Al-4V,standard,190,24,,,tungsten 2mm,Ti-6Al-4V wire,3,,,,,none,,,,350,420,,,,true,dewangan2024_fig10_platea.csv,"Dewangan et al. 2024, Mater. Des. Process. Commun. 2024:3444959",,25,as_welded
+dewangan2024_ti6al4v_plateb,Ti6Al4V,Ti-6Al-4V,standard,230,20,,,tungsten 2mm,Ti-6Al-4V wire,3,,,,,none,,,,370,430,,,,true,dewangan2024_fig10_plateb.csv,"Dewangan et al. 2024, Mater. Des. Process. Commun. 2024:3444959",,25,as_welded
+saha2025_ss304h_run01,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,1,,none,,,,,284.32,3.96,,,false,,"Saha et al. 2025, Crystals 15:529",0.768,25,as_welded
+saha2025_ss304h_run02,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,1,,none,,,,,274.86,3.61,,,false,,"Saha et al. 2025, Crystals 15:529",0.768,25,as_welded
+saha2025_ss304h_run03,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,1,,none,,,,,212.62,1.62,,,false,,"Saha et al. 2025, Crystals 15:529",0.768,25,as_welded
+saha2025_ss304h_run04,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,1,,none,,,,,218.67,1.76,,,false,,"Saha et al. 2025, Crystals 15:529",0.768,25,as_welded
+saha2025_ss304h_run05,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,1,,none,,,,,349.4,4.95,,,false,,"Saha et al. 2025, Crystals 15:529",1.119,25,as_welded
+saha2025_ss304h_run06,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,1,,none,,,,,334.96,4.58,,,false,,"Saha et al. 2025, Crystals 15:529",1.119,25,as_welded
+saha2025_ss304h_run07,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,1,,none,,,,,424.5,17.696,,,false,,"Saha et al. 2025, Crystals 15:529",1.119,25,as_welded
+saha2025_ss304h_run08,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,1,,none,,,,,346.06,5.28,,,false,,"Saha et al. 2025, Crystals 15:529",1.119,25,as_welded
+saha2025_ss304h_run09,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,1,,none,,,,,206.29,9.232,,,false,,"Saha et al. 2025, Crystals 15:529",0.943,25,as_welded
+saha2025_ss304h_run10,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,1,,none,,,,,370.22,13.0,,,false,,"Saha et al. 2025, Crystals 15:529",0.943,25,as_welded
+saha2025_ss304h_run11,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,231.54,2.26,,,false,,"Saha et al. 2025, Crystals 15:529",0.943,25,as_welded
+saha2025_ss304h_run12,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,351.62,4.33,,,false,,"Saha et al. 2025, Crystals 15:529",0.943,25,as_welded
+saha2025_ss304h_run13,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,328.31,3.71,,,false,,"Saha et al. 2025, Crystals 15:529",0.768,25,as_welded
+saha2025_ss304h_run14,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,332.86,3.77,,,false,,"Saha et al. 2025, Crystals 15:529",1.119,25,as_welded
+saha2025_ss304h_run15,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,352.36,4.0,,,false,,"Saha et al. 2025, Crystals 15:529",0.943,25,as_welded
+saha2025_ss304h_run16,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,331.42,3.76,,,false,,"Saha et al. 2025, Crystals 15:529",0.943,25,as_welded
+saha2025_ss304h_run17,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,339.82,4.17,,,false,,"Saha et al. 2025, Crystals 15:529",0.943,25,as_welded
+saha2025_ss304h_run18,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,311.691,6.781,,,false,,"Saha et al. 2025, Crystals 15:529",0.943,25,as_welded
+saha2025_ss304h_run19,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,326.61,4.0,,,false,,"Saha et al. 2025, Crystals 15:529",0.943,25,as_welded
+saha2025_ss304h_run20,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,1,,none,,,,,331.42,4.05,,,false,,"Saha et al. 2025, Crystals 15:529",0.943,25,as_welded
+saha2025_ss304h_run21,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,2,,none,,,,,481.73,23.368,,,false,,"Saha et al. 2025, Crystals 15:529",1.18,25,as_welded
+saha2025_ss304h_run22,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,2,,none,,,,,434.276,12.673,,,false,,"Saha et al. 2025, Crystals 15:529",1.18,25,as_welded
+saha2025_ss304h_run23,SS304H,SS304H,autogenous,,,73.2,10,,,8,,0,2,,none,,,,,476.82,17.562,,,false,,"Saha et al. 2025, Crystals 15:529",1.18,25,as_welded
+saha2025_ss304h_run24,SS304H,SS304H,autogenous,,,73.2,14,,,8,,0,2,,none,,,,,416.834,11.643,,,false,,"Saha et al. 2025, Crystals 15:529",1.18,25,as_welded
+saha2025_ss304h_run25,SS304H,SS304H,autogenous,,,73.2,12,,,8,,0,2,,none,,,,,422.754,12.843,,,false,,"Saha et al. 2025, Crystals 15:529",0.964,25,as_welded
+saha2025_ss304h_run26,SS304H,SS304H,a_tig,,,73.2,10,,,8,,0,2,,none,,,,,648.64,26.884,,,false,,"Saha et al. 2025, Crystals 15:529",1.264,25,as_welded
+saha2025_ss304h_run27,SS304H,SS304H,a_tig,,,73.2,14,,,8,,0,2,,none,,,,,628.94,26.224,,,false,,"Saha et al. 2025, Crystals 15:529",1.264,25,as_welded
+saha2025_ss304h_run28,SS304H,SS304H,a_tig,,,73.2,10,,,8,,0,2,,none,,,,,656.86,28.342,,,false,,"Saha et al. 2025, Crystals 15:529",1.264,25,as_welded
+saha2025_ss304h_run29,SS304H,SS304H,a_tig,,,73.2,14,,,8,,0,2,,none,,,,,636.41,26.482,,,false,,"Saha et al. 2025, Crystals 15:529",1.264,25,as_welded
+saha2025_ss304h_run30,SS304H,SS304H,a_tig,,,73.2,12,,,8,,0,2,,none,,,,,602.083,30.887,,,false,,"Saha et al. 2025, Crystals 15:529",1.01,25,as_welded
+saha2025_ss304h_run31,SS304H,SS304H,standard,,,73.2,10,,SS304H filler wire 1.2mm,8,,1.2,2,,none,,,,,361.34,11.342,,,false,,"Saha et al. 2025, Crystals 15:529",1.337,25,as_welded
+saha2025_ss304h_run32,SS304H,SS304H,standard,,,73.2,14,,SS304H filler wire 1.2mm,8,,1.2,2,,none,,,,,468.69,16.546,,,false,,"Saha et al. 2025, Crystals 15:529",1.337,25,as_welded
+saha2025_ss304h_run33,SS304H,SS304H,standard,,,73.2,10,,SS304H filler wire 1.2mm,8,,2.0,2,,none,,,,,622.243,22.643,,,false,,"Saha et al. 2025, Crystals 15:529",1.337,25,as_welded
+saha2025_ss304h_run34,SS304H,SS304H,standard,,,73.2,14,,SS304H filler wire 1.2mm,8,,2.0,2,,none,,,,,642.536,26.892,,,false,,"Saha et al. 2025, Crystals 15:529",1.337,25,as_welded
+saha2025_ss304h_run35,SS304H,SS304H,standard,,,73.2,10,,SS304H filler wire 1.2mm,8,,1.2,2,,none,,,,,656.172,31.342,,,false,,"Saha et al. 2025, Crystals 15:529",1.52,25,as_welded
+saha2025_ss304h_run36,SS304H,SS304H,standard,,,73.2,14,,SS304H filler wire 1.2mm,8,,1.2,2,,none,,,,,634.562,26.472,,,false,,"Saha et al. 2025, Crystals 15:529",1.52,25,as_welded
+saha2025_ss304h_run37,SS304H,SS304H,standard,,,73.2,10,,SS304H filler wire 1.2mm,8,,2.0,2,,none,,,,,664.239,31.573,,,false,,"Saha et al. 2025, Crystals 15:529",1.52,25,as_welded
+saha2025_ss304h_run38,SS304H,SS304H,standard,,,73.2,14,,SS304H filler wire 1.2mm,8,,2.0,2,,none,,,,,676.126,34.003,,,false,,"Saha et al. 2025, Crystals 15:529",1.52,25,as_welded
+saha2025_ss304h_run39,SS304H,SS304H,standard,,,73.2,10,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,616.362,24.346,,,false,,"Saha et al. 2025, Crystals 15:529",1.458,25,as_welded
+saha2025_ss304h_run40,SS304H,SS304H,standard,,,73.2,14,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,621.643,24.63,,,false,,"Saha et al. 2025, Crystals 15:529",1.458,25,as_welded
+saha2025_ss304h_run41,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.2,2,,none,,,,,416.631,16.583,,,false,,"Saha et al. 2025, Crystals 15:529",1.458,25,as_welded
+saha2025_ss304h_run42,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,2.0,2,,none,,,,,616.263,23.064,,,false,,"Saha et al. 2025, Crystals 15:529",1.458,25,as_welded
+saha2025_ss304h_run43,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,618.472,24.664,,,false,,"Saha et al. 2025, Crystals 15:529",1.337,25,as_welded
+saha2025_ss304h_run44,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,671.473,29.376,,,false,,"Saha et al. 2025, Crystals 15:529",1.52,25,as_welded
+saha2025_ss304h_run45,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,334.682,6.642,,,false,,"Saha et al. 2025, Crystals 15:529",1.458,25,as_welded
+saha2025_ss304h_run46,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,346.732,8.772,,,false,,"Saha et al. 2025, Crystals 15:529",1.458,25,as_welded
+saha2025_ss304h_run47,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,364.862,12.568,,,false,,"Saha et al. 2025, Crystals 15:529",1.458,25,as_welded
+saha2025_ss304h_run48,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,628.02,26.568,,,false,,"Saha et al. 2025, Crystals 15:529",1.458,25,as_welded
+saha2025_ss304h_run49,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,386.793,14.782,,,false,,"Saha et al. 2025, Crystals 15:529",1.458,25,as_welded
+saha2025_ss304h_run50,SS304H,SS304H,standard,,,73.2,12,,SS304H filler wire 1.2mm,8,,1.6,2,,none,,,,,621.462,23.843,,,false,,"Saha et al. 2025, Crystals 15:529",1.458,25,as_welded
+alzahrani2025_6082_er5356,Al6082,EN AW-6082,standard,120,14,150,12,tungsten EWTh-2 2.4mm,ER5356,6,30,2,,,none,,,,219,278,10.5,,,true,alzahrani2025_fig11a.csv,"Alzahrani et al. 2025, J. Manuf. Mater. Process. 9(1):21",,25,as_welded
+alzahrani2025_6082_er4043,Al6082,EN AW-6082,standard,120,14,150,12,tungsten EWTh-2 2.4mm,ER4043,6,30,2,,,none,,,,186,239,7.5,,,true,alzahrani2025_fig11c.csv,"Alzahrani et al. 2025, J. Manuf. Mater. Process. 9(1):21",,25,as_welded
+alzahrani2025_6082_er4047,Al6082,EN AW-6082,standard,120,14,150,12,tungsten EWTh-2 2.4mm,ER4047,6,30,2,,,none,,,,159,204,5.2,,,true,alzahrani2025_fig11e.csv,"Alzahrani et al. 2025, J. Manuf. Mater. Process. 9(1):21",,25,as_welded
+jamrozik2021_inconel600_a1,Inconel600,Inconel600,autogenous,35,9.8,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,160,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.06858,25,as_welded
+jamrozik2021_inconel600_a2,Inconel600,Inconel600,autogenous,40,10.2,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,153,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0816,25,as_welded
+jamrozik2021_inconel600_a3,Inconel600,Inconel600,autogenous,30,9.2,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,162,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0552,25,as_welded
+jamrozik2021_inconel600_a4,Inconel600,Inconel600,autogenous,25,9.0,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,165,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.045,25,as_welded
+jamrozik2021_inconel600_val53,Inconel600,Inconel600,autogenous,50,,240,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,158,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.07213,25,as_welded
+jamrozik2021_inconel600_val54,Inconel600,Inconel600,autogenous,50,,240,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,157,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.07221,25,as_welded
+jamrozik2021_inconel600_val57,Inconel600,Inconel600,autogenous,50,,420,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,162,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.05148,25,as_welded
+jamrozik2021_inconel600_val58,Inconel600,Inconel600,autogenous,50,,420,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,163,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.05149,25,as_welded
+jamrozik2021_inconel625_b1,Inconel625,Inconel625,autogenous,50,11.1,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,237,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.111,25,as_welded
+jamrozik2021_inconel625_b2,Inconel625,Inconel625,autogenous,40,10.2,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,246,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0816,25,as_welded
+jamrozik2021_inconel625_b3,Inconel625,Inconel625,autogenous,35,9.8,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,244,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.06858,25,as_welded
+jamrozik2021_inconel625_b4,Inconel625,Inconel625,autogenous,45,10.5,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,241,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0945,25,as_welded
+jamrozik2021_inconel718_c1,Inconel718,Inconel718,autogenous,35,9.8,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,272,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.06858,25,as_welded
+jamrozik2021_inconel718_c2,Inconel718,Inconel718,autogenous,40,10.2,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,282,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0812,25,as_welded
+jamrozik2021_inconel718_c3,Inconel718,Inconel718,autogenous,30,9.2,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,254,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.0552,25,as_welded
+jamrozik2021_inconel718_c4,Inconel718,Inconel718,autogenous,25,9.0,180,12,WT20 2.4mm tungsten,,1,,,,,none,,,,,,,,255,false,,"Jamrozik et al. 2021, Materials 14(2):442",0.045,25,as_welded
+pan2023b_6061_100a,Al6061,6061-T6,standard,100,20,180,,,ER4043,2,,,,,none,,,,139.5,239.2,,,,true,pan2023b_fig8a_100a.csv,"Pan et al. 2023, Materials 16(13):4864",,25,as_welded
+pan2023b_6061_140a,Al6061,6061-T6,standard,140,20,180,,,ER4043,2,,,,,none,,,,100.5,242.3,,,,true,pan2023b_fig8a_140a.csv,"Pan et al. 2023, Materials 16(13):4864",,25,as_welded
+pan2023b_6061_170a,Al6061,6061-T6,standard,170,20,180,,,ER4043,2,,,,,none,,,,97.5,233.8,,,,true,pan2023b_fig8a_170a.csv,"Pan et al. 2023, Materials 16(13):4864",,25,as_welded
+pan2023b_6061_220a,Al6061,6061-T6,standard,220,20,180,,,ER4043,2,,,,,none,,,,112.5,235.5,,,,true,pan2023b_fig8a_220a.csv,"Pan et al. 2023, Materials 16(13):4864",,25,as_welded
+generoso2023_duplex_adj04_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,759.12,14,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj04_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,744.69,10,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj07_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,753.15,13,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj07_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,740.52,11,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj13_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,758.84,14,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj13_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,758.41,16,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj14_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,775.77,13,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj14_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,742.98,9,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj15_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,752.41,8,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj15_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,750.3,9,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj16_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,743.49,12,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj16_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,735.38,10,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj22_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,766.19,18,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj22_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,761.7,28,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj23_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,768.35,27,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj23_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,759.29,26,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj24_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,747.3,10,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj24_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,747.88,10,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj25_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,753.08,16,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj25_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,756.77,16,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj26_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,770.22,28,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj26_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,749.04,15,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj27_s1,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,737.29,8,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+generoso2023_duplex_adj27_s2,duplex_2205,UNS S31803,pulsed,,,250,,,,2.7,,,,,none,,,,,734.57,8,,,false,,"Generoso et al. 2023, Materials 16(21):6870",,25,as_welded
+takahashi2024_maraging_bm_proxy,maraging_18Ni300,18Ni-300 maraging steel,standard,35,20,,,,,,,,3,,none,195,,,2113,2159,,7.9,561,false,,"Takahashi et al. 2024, Materials 17(2):440",,25,as_welded
+takahashi2024_maraging_haz_proxy,maraging_18Ni300,18Ni-300 maraging steel,standard,35,20,,,,,,,,3,,none,195,,,2003,2103,,4.0,561,false,,"Takahashi et al. 2024, Materials 17(2):440",,25,as_welded
+han2024_in690_in718_joint1,Inconel690,Inconel 690,hybrid,52,,100,15,,,,,0,,,none,,,,,603,29.8,,,false,,"Han et al. 2024, Materials 17(12):2857",,25,as_welded
+han2024_in690_in718_joint2,Inconel690,Inconel 690,hybrid,52,,100,15,,IN718 strip 0.5mm,,,0.5,,,none,,,,,598,31.25,,,false,,"Han et al. 2024, Materials 17(12):2857",,25,as_welded
+han2024_in690_in718_joint3,Inconel690,Inconel 690,hybrid,52,,100,15,,IN718 strip 1.0mm,,,1.0,,,none,,,,,627,35.4,,,false,,"Han et al. 2024, Materials 17(12):2857",,25,as_welded
+han2024_in690_in718_joint4,Inconel690,Inconel 690,hybrid,52,,100,15,,IN718 strip 1.25mm,,,1.25,,,none,,,,,624,33.5,,,false,,"Han et al. 2024, Materials 17(12):2857",,25,as_welded
+cheng2025_ti6al4v_weld,Ti6Al4V,TC4 (Ti-6Al-4V),hybrid,,12,,15,tungsten 3.2mm,TC4 wire 1.6mm,16,,,,0.5,none,,,,,870,17.1,,,true,cheng2025_fig15_weld.csv,"Cheng et al. 2025, Materials 18:2937",,25,as_welded
+fei2019_armor500_test1,Armour500,500-grade armour steel,autogenous,450,16.41,342,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,1116,6.47,,,false,,"Fei et al. 2019, Metals 9(12):1327",0.778,25,as_welded
+fei2019_armor500_test3,Armour500,500-grade armour steel,autogenous,480,16.69,342,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,1072.7,7.65,,,false,,"Fei et al. 2019, Metals 9(12):1327",0.842,25,as_welded
+fei2019_armor500_test4,Armour500,500-grade armour steel,autogenous,510,17.11,342,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,1081,10.82,,,false,,"Fei et al. 2019, Metals 9(12):1327",0.918,25,as_welded
+fei2019_armor500_test5,Armour500,500-grade armour steel,autogenous,450,16.59,300,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,1106,11.25,,,false,,"Fei et al. 2019, Metals 9(12):1327",0.896,25,as_welded
+fei2019_armor500_test6,Armour500,500-grade armour steel,autogenous,450,16.44,260,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,1070.6,12.41,,,false,,"Fei et al. 2019, Metals 9(12):1327",1.022,25,as_welded
+fei2019_armor500_test7,Armour500,500-grade armour steel,autogenous,450,16.57,240,20,lanthanated tungsten 6.4mm,,6.2,,,1,,none,,,,,998,11.75,,,false,,"Fei et al. 2019, Metals 9(12):1327",1.116,25,as_welded
+dak2025b_p92_304l_25c,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,14,EWTh-2 3.2mm,ERNiFeCr-2,,37.5,,4,,none,,,,228,630,34,,,true,dak2025b_fig3_25c.csv,"Dak, Guguloth, Sirohi, Adin & Pandey 2024/2025, J. Mater. Eng. Perform. 34(11):10659-10684",3.562,25,as_welded
+dak2025b_p92_304l_450c,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,14,EWTh-2 3.2mm,ERNiFeCr-2,,37.5,,4,,none,,,,150,454,14,,,true,dak2025b_fig3_450c.csv,"Dak, Guguloth, Sirohi, Adin & Pandey 2024/2025, J. Mater. Eng. Perform. 34(11):10659-10684",3.562,450,as_welded
+dak2025b_p92_304l_550c,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,14,EWTh-2 3.2mm,ERNiFeCr-2,,37.5,,4,,none,,,,135,382,15,,,true,dak2025b_fig3_550c.csv,"Dak, Guguloth, Sirohi, Adin & Pandey 2024/2025, J. Mater. Eng. Perform. 34(11):10659-10684",3.562,550,as_welded
+dak2025b_p92_304l_650c,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,14,EWTh-2 3.2mm,ERNiFeCr-2,,37.5,,4,,none,,,,120,240,8.5,,,true,dak2025b_fig3_650c.csv,"Dak, Guguloth, Sirohi, Adin & Pandey 2024/2025, J. Mater. Eng. Perform. 34(11):10659-10684",3.562,650,as_welded
+dak2025b_p92_304l_750c,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,14,EWTh-2 3.2mm,ERNiFeCr-2,,37.5,,4,,none,,,,105,148,9.5,,,true,dak2025b_fig3_750c.csv,"Dak, Guguloth, Sirohi, Adin & Pandey 2024/2025, J. Mater. Eng. Perform. 34(11):10659-10684",3.562,750,as_welded
+dak2025b_p92_304l_850c,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,14,EWTh-2 3.2mm,ERNiFeCr-2,,37.5,,4,,none,,,,38,50,20,,,true,dak2025b_fig3_850c.csv,"Dak, Guguloth, Sirohi, Adin & Pandey 2024/2025, J. Mater. Eng. Perform. 34(11):10659-10684",3.562,850,as_welded
+rhode2024_hea_ss304_cr,HEA_CoCrFeMnNi_SS304_dissimilar,CoCrFeMnNi HEA (cold-rolled) / AISI 304 dissimilar,pulsed,,10,300,15,,,1.2,,,,4,none,,,,286,529,13,,,true,rhode2024_fig6a_cr.csv,"Rhode et al. 2024, Welding in the World 68:1563-1573",0.13,25,as_welded
+rhode2024_hea_ss304_ht,HEA_CoCrFeMnNi_SS304_dissimilar,CoCrFeMnNi HEA (heat-treated) / AISI 304 dissimilar,pulsed,,10,300,15,,,1.2,,,,,none,,,,286,580,19,,,true,rhode2024_fig7a_ht.csv,"Rhode et al. 2024, Welding in the World 68:1563-1573",0.13,25,base_recrystallized
+casanueva2023_316_dc_p1_1,SS316,AISI 316,standard,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,419.8,618.9,14.5,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.65,25,as_welded
+casanueva2023_316_dc_p1_2,SS316,AISI 316,standard,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,414.3,616.8,12.2,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.65,25,as_welded
+casanueva2023_316_pulsed40hz_p3_1,SS316,AISI 316,pulsed,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,390.3,627.6,23.7,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.67,25,as_welded
+casanueva2023_316_pulsed40hz_p3_2,SS316,AISI 316,pulsed,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,409.8,633.4,21.6,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.67,25,as_welded
+casanueva2023_316_pulsed250hz_p4_1,SS316,AISI 316,pulsed,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,399.1,597.0,22.5,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.66,25,as_welded
+casanueva2023_316_pulsed250hz_p4_2,SS316,AISI 316,pulsed,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,377.7,614.2,26.4,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.66,25,as_welded
+casanueva2023_304_pulsed1khz_p7_1,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,355.7,593.9,34.2,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.62,25,as_welded
+casanueva2023_304_pulsed1khz_p7_2,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,299.1,593.2,25.9,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.62,25,as_welded
+casanueva2023_304_pulsed130hz_p8_1,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,331.9,615.8,37.6,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.65,25,as_welded
+casanueva2023_304_pulsed130hz_p8_2,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,392.2,592.4,28.5,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.65,25,as_welded
+casanueva2023_304_pulsed500hz75_p9_1,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,311.6,603.4,22.3,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.56,25,as_welded
+casanueva2023_304_pulsed500hz75_p9_2,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,484.8,620.4,36.9,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.56,25,as_welded
+casanueva2023_304_pulsed500hz50_p10_1,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,343.8,601.7,34.1,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.53,25,as_welded
+casanueva2023_304_pulsed500hz50_p10_2,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,351.1,576.7,27.8,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.53,25,as_welded
+tolvanen2024_ti6al4v_rt,Ti6Al4V,Ti-6Al-4V (AMS4911),standard,,,,,,AMS4954H,4,,,,3.2,none,,,,871,958,7,,342,false,,"Tolvanen et al. 2024, Materials 17(2):782",,25,as_welded
+tolvanen2024_ti6al4v_250c,Ti6Al4V,Ti-6Al-4V (AMS4911),standard,,,,,,AMS4954H,4,,,,3.2,none,,,,596,749,14,,,false,,"Tolvanen et al. 2024, Materials 17(2):782",,250,as_welded
+kumar2023_p92_inc617_nvg_rt,P92_Inconel617_dissimilar,P92 steel / Inconel 617 dissimilar,standard,160,16.7,98,15,,ERNiCrCoMo-1,10,45,1.5,5,3.9,none,,,,,748,,,,false,,"Kumar & Pandey 2023, Sci. Rep. 13:8061",4.638,25,as_welded
+kumar2023_p92_inc617_dvg_rt,P92_Inconel617_dissimilar,P92 steel / Inconel 617 dissimilar,standard,160,16.7,85,15,,ERNiCrCoMo-1,10,45,1.5,4,4.2,none,,,,,696,,,,false,,"Kumar & Pandey 2023, Sci. Rep. 13:8061",4.349,25,as_welded
+kumar2023_p92_inc617_nvg_650c,P92_Inconel617_dissimilar,P92 steel / Inconel 617 dissimilar,standard,160,16.7,98,15,,ERNiCrCoMo-1,10,45,1.5,5,3.9,none,,,,,278,,,,false,,"Kumar & Pandey 2023, Sci. Rep. 13:8061",4.638,650,as_welded
+kumar2023_p92_inc617_dvg_650c,P92_Inconel617_dissimilar,P92 steel / Inconel 617 dissimilar,standard,160,16.7,85,15,,ERNiCrCoMo-1,10,45,1.5,4,4.2,none,,,,,275,,,,false,,"Kumar & Pandey 2023, Sci. Rep. 13:8061",4.349,650,as_welded
+sakai2015_maraging300_gtaw_r0,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,none,,,,1676,1835,8.6,,519.5,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5,25,as_welded
+sakai2015_maraging300_gtaw_r1,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R1,,,,1645,1951,9.5,,552.2,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5,25,as_welded
+sakai2015_maraging300_gtaw_r2,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R2,,,,1765,1966,9.9,,556.1,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5,25,as_welded
+sakai2015_maraging300_gtaw_adj1r,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R1,,,,1621,1839,8.4,,540.3,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5,25,as_welded
+sakai2015_maraging300_gtaw_adj2r,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R2,,,,1781,1841,9.2,,544.7,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5,25,as_welded
+sauraw2021_p91_p22_aw_1,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,420,619,27,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",,25,as_welded
+sauraw2021_p91_p22_aw_2,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,415,611,27,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",,25,as_welded
+sauraw2021_p91_p22_aw_3,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,410,615,26,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",,25,as_welded
+sauraw2021_p91_p22_pwht_1,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,384,505,27,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",,25,as_welded
+sauraw2021_p91_p22_pwht_2,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,376,490,29,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",,25,as_welded
+sauraw2021_p91_p22_pwht_3,P91_P22_dissimilar,P91/P22 dissimilar,standard,125,,,15,,ERNiCrMo-3,10,75,1.5,7,,none,,,,385,484,30,,,false,,"Sauraw et al. 2021, Materials 14(21):6591",,25,as_welded
+moradi2025_inconel600_cctig,Inconel600,Inconel 600 (UNS N06600),autogenous,120,20,180,12,ceriated tungsten EWCe-2 2.4mm,,3,,,,,none,,,,320,641,15.2,,,false,,"Moradi et al. 2025, J. Manuf. Mater. Process. 9(6):177",1.2,25,as_welded
+yelamasetti2024b_al5083_7075_run1,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,230,,,,,ER4043,6,60,2.0,,,none,,,,122,182,5.10,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",,25,as_welded
+yelamasetti2024b_al5083_7075_run2,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,210,,,,,ER4043,6,60,1.0,,,none,,,,130,205,5.06,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",,25,as_welded
+yelamasetti2024b_al5083_7075_run3,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,220,,,,,ER4043,6,60,2.0,,,none,,,,126,199,4.68,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",,25,as_welded
+yelamasetti2024b_al5083_7075_run4,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,210,,,,,ER4043,6,60,2.0,,,none,,,,127,212,4.92,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",,25,as_welded
+yelamasetti2024b_al5083_7075_run5,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,230,,,,,ER4043,6,60,1.5,,,none,,,,82,216,5.66,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",,25,as_welded
+yelamasetti2024b_al5083_7075_run6,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,230,,,,,ER4043,6,60,1.0,,,none,,,,117,214,5.32,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",,25,as_welded
+yelamasetti2024b_al5083_7075_run7,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,210,,,,,ER4043,6,60,1.5,,,none,,,,82,224,5.20,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",,25,as_welded
+yelamasetti2024b_al5083_7075_run8,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,220,,,,,ER4043,6,60,1.5,,,none,,,,80,217,6.20,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",,25,as_welded
+yelamasetti2024b_al5083_7075_run9,Al5083_Al7075_dissimilar,AA5083/AA7075 dissimilar,standard,220,,,,,ER4043,6,60,1.0,,,none,,,,111,206,5.44,,,false,,"Yelamasetti et al. 2024, Sci. Rep. 14:23694",,25,as_welded
+ghosh2026_304l_409m_s1a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,95,,120,10,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,525.33,20.40,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.57,25,as_welded
+ghosh2026_304l_409m_s2a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,95,,150,15,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,522.33,18.76,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.46,25,as_welded
+ghosh2026_304l_409m_s3a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,95,,180,20,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,542.68,19.40,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.38,25,as_welded
+ghosh2026_304l_409m_s4a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,105,,150,10,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,536.50,17.69,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.50,25,as_welded
+ghosh2026_304l_409m_s5a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,105,,180,15,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,597.14,25.9,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.42,25,as_welded
+ghosh2026_304l_409m_s6a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,105,,120,20,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,644.53,30.66,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.63,25,as_welded
+ghosh2026_304l_409m_s7a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,115,,180,10,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,590.0,33.0,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.46,25,as_welded
+ghosh2026_304l_409m_s8a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,115,,120,15,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,542.6,20.4,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.69,25,as_welded
+ghosh2026_304l_409m_s9a,SS304L_409M_dissimilar,AISI 304L/409M dissimilar,standard,115,,150,20,tungsten 2.4mm,ER308L,3,,1,1,,none,,,,,632.92,48.10,,,false,,"Ghosh & Roy 2026, Sci. Rep. 16:17786",0.55,25,as_welded
+narayanan2025_sa516_tig,SA516Gr70,SA516 Grade 70 carbon steel,standard,220,,80,12,thoriated tungsten 3mm,ER70S-6,6,60,1,3,,none,,,,,470,,,,false,,"Narayanan et al. 2025, Metals 15(4):399",,25,as_welded
+narayanan2025_sa516_atig,SA516Gr70,SA516 Grade 70 carbon steel,a_tig,220,,80,,thoriated tungsten 3mm,,6,,,,,none,,,,,520,23,,,false,,"Narayanan et al. 2025, Metals 15(4):399",,25,as_welded
+guo2025_al5083_a,Al5083,AA5083,standard,100,13.8,,,,ER5356,3,,0.5,,,none,,,,,,5.6,,70.7,false,,"Guo et al. 2025, Sci. Rep. 15:15593",0.276,25,as_welded
+guo2025_al5083_b,Al5083,AA5083,standard,105,14.1,,,,ER5356,3,,0.5,,,none,,,,,,11.3,,71.34,false,,"Guo et al. 2025, Sci. Rep. 15:15593",0.296,25,as_welded
+guo2025_al5083_c,Al5083,AA5083,standard,110,14.6,,,,ER5356,3,,0.5,,,none,,,,,,12.2,,71.5,false,,"Guo et al. 2025, Sci. Rep. 15:15593",0.321,25,as_welded
+guo2025_al5083_d,Al5083,AA5083,standard,115,15.1,,,,ER5356,3,,0.5,,,none,,,,,,8.7,,69.94,false,,"Guo et al. 2025, Sci. Rep. 15:15593",0.347,25,as_welded

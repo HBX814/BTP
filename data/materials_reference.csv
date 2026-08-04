@@ -1,19 +1,39 @@
 alloy_family,E_GPa,poisson_ratio,density_kg_m3,source_note
-maraging_18Ni300,190,0.30,8080,ASM Handbook typical value for aged 18Ni-300 maraging steel; note one low-temperature elastic-property study (Springer, Metall. Trans. A) reports 142.5 GPa for a specific aged condition - flagged as an outlier vs. handbook value
+maraging_18Ni300,190,0.3,8080,"ASM Handbook typical value for aged 18Ni-300 maraging steel; note one low-temperature elastic-property study (Springer, Metall. Trans. A) reports 142.5 GPa for a specific aged condition - flagged as an outlier vs. handbook value"
 SS304,193,0.29,8000,MatWeb typical value for AISI 304 austenitic stainless steel
 SS304H,193,0.29,8000,Same base alloy family as SS304 (H = high-carbon grade for creep strength; elastic properties unchanged)
+SS304L,193,0.29,8000,"MatWeb typical value for AISI 304L; low-carbon variant of 304, elastic properties unchanged"
 SS316,193,0.29,8000,MatWeb typical value for AISI 316 austenitic stainless steel
-duplex_2205,200,0.30,7700,Web-verified 2026-07-04 (Rolled Alloys / MatWeb datasheets for UNS S31803/S32205)
+duplex_2205,200,0.3,7700,Web-verified 2026-07-04 (Rolled Alloys / MatWeb datasheets for UNS S31803/S32205)
+SDSS2507,200,0.3,7820,"Web-verified 2026-08-04; Alleima/Rolled Alloys/MakeItFrom datasheets for SAF 2507 (UNS S32750) report 200-210 GPa, density 7.82 g/cm3, Poisson 0.3; lower bound of the modulus range used"
+Super304HCu,195,0.29,7900,"Web-verified 2026-08-04; Super304HCu is a Cu-bearing 304 variant and the Cu addition does not materially change stiffness, so the 193-200 GPa range reported for 304 applies; midpoint used"
 P92,191,0.28,7850,Web-verified 2026-07-04 (ASTM A335 P92 datasheet aggregation)
+P91,213,0.29,7850,Handbook typical value for ASTM A335 P91 creep-strength-enhanced ferritic steel
+P22,207,0.29,7850,Handbook typical value for ASTM A335 P22 (2.25Cr-1Mo) low-alloy steel
 AISI_4130,205,0.29,7850,MatWeb typical value for AISI 4130 low-alloy steel
+AISI_1018,205,0.29,7870,MatWeb typical value for AISI 1018 mild carbon steel
+SS409M,200,0.29,7700,"Handbook typical value for AISI 409/409M ferritic stainless steel (11 pct Cr, Ti-stabilised); ferritic grades sit near 200 GPa"
+Armour500,205,0.29,7850,Handbook typical value for quenched-and-tempered armour-grade steel plate (~500 HB class); elastic properties follow low-alloy steel
+SA516Gr70,200,0.29,7850,Handbook typical value for ASME SA-516 Grade 70 carbon steel pressure-vessel plate
 Al5083,71,0.33,2660,MatWeb typical value for 5083 aluminum alloy
 Al6061,68.9,0.33,2700,MatWeb typical value for 6061-T6 aluminum alloy
-Al6082,70,0.33,2700,MatWeb typical value for 6082 aluminum alloy (6xxx series, close to 6061)
+Al6082,70,0.33,2700,"MatWeb typical value for 6082 aluminum alloy (6xxx series, close to 6061)"
 Al2219,73.1,0.33,2840,MatWeb typical value for 2219-T8/T87 aluminum alloy
+Al7075,71.7,0.33,2810,MatWeb typical value for 7075-T6 aluminum alloy
 Inconel600,207,0.29,8470,Special Metals datasheet typical value
+Inconel617,211,0.3,8400,Web-verified 2026-08-04; Special Metals / VDM datasheets report 211 GPa at 25 C and density 8.4 g/cm3
 Inconel625,207.5,0.31,8440,Special Metals datasheet typical value
 Inconel690,211,0.29,8190,Special Metals datasheet typical value
 Inconel718,200,0.294,8190,Special Metals datasheet typical value
 Monel400,182,0.32,8800,Web-verified 2026-07-04 (Special Metals / metalspiping.com datasheets)
 Ti6Al4V,113.8,0.342,4430,MatWeb typical value for Ti-6Al-4V (Grade 5)
 HEA_CoCrFeMnNi,150,0.26,8000,Web-verified 2026-07-04 (Cantor alloy elastic-property studies report 140-160 GPa for polycrystalline equiatomic CoCrFeMnNi depending on processing state; 150 GPa is the midpoint; density is a typical literature value for the equiatomic composition)
+P92_SS304L_dissimilar,192.0,0.285,7925.0,"Dissimilar joint. A transverse tensile specimen loads both parent metals along its gauge length, so the effective stiffness lies between the two constituents. Without reported gauge-length fractions the arithmetic mean of the two constituent values is used, which is the standard approximation; treat as +/-5 pct. Constituents: P92 (191 GPa) and SS304L (193 GPa)."
+SS304L_409M_dissimilar,196.5,0.29,7850.0,"Dissimilar joint. A transverse tensile specimen loads both parent metals along its gauge length, so the effective stiffness lies between the two constituents. Without reported gauge-length fractions the arithmetic mean of the two constituent values is used, which is the standard approximation; treat as +/-5 pct. Constituents: SS304L (193 GPa) and SS409M (200 GPa)."
+Al5083_Al7075_dissimilar,71.3,0.33,2735.0,"Dissimilar joint. A transverse tensile specimen loads both parent metals along its gauge length, so the effective stiffness lies between the two constituents. Without reported gauge-length fractions the arithmetic mean of the two constituent values is used, which is the standard approximation; treat as +/-5 pct. Constituents: Al5083 (71 GPa) and Al7075 (71.7 GPa)."
+P91_P22_dissimilar,210.0,0.29,7850.0,"Dissimilar joint. A transverse tensile specimen loads both parent metals along its gauge length, so the effective stiffness lies between the two constituents. Without reported gauge-length fractions the arithmetic mean of the two constituent values is used, which is the standard approximation; treat as +/-5 pct. Constituents: P91 (213 GPa) and P22 (207 GPa)."
+P92_Inconel617_dissimilar,201.0,0.29,8125.0,"Dissimilar joint. A transverse tensile specimen loads both parent metals along its gauge length, so the effective stiffness lies between the two constituents. Without reported gauge-length fractions the arithmetic mean of the two constituent values is used, which is the standard approximation; treat as +/-5 pct. Constituents: P92 (191 GPa) and Inconel617 (211 GPa)."
+SDSS2507_SS316L_dissimilar,196.5,0.295,7910.0,"Dissimilar joint. A transverse tensile specimen loads both parent metals along its gauge length, so the effective stiffness lies between the two constituents. Without reported gauge-length fractions the arithmetic mean of the two constituent values is used, which is the standard approximation; treat as +/-5 pct. Constituents: SDSS2507 (200 GPa) and SS316 (193 GPa)."
+Monel400_SS316L_dissimilar,187.5,0.305,8400.0,"Dissimilar joint. A transverse tensile specimen loads both parent metals along its gauge length, so the effective stiffness lies between the two constituents. Without reported gauge-length fractions the arithmetic mean of the two constituent values is used, which is the standard approximation; treat as +/-5 pct. Constituents: Monel400 (182 GPa) and SS316 (193 GPa)."
+SS304_AISI1018_dissimilar,199.0,0.29,7935.0,"Dissimilar joint. A transverse tensile specimen loads both parent metals along its gauge length, so the effective stiffness lies between the two constituents. Without reported gauge-length fractions the arithmetic mean of the two constituent values is used, which is the standard approximation; treat as +/-5 pct. Constituents: SS304 (193 GPa) and AISI_1018 (205 GPa)."
+HEA_CoCrFeMnNi_SS304_dissimilar,171.5,0.275,8000.0,"Dissimilar joint. A transverse tensile specimen loads both parent metals along its gauge length, so the effective stiffness lies between the two constituents. Without reported gauge-length fractions the arithmetic mean of the two constituent values is used, which is the standard approximation; treat as +/-5 pct. Constituents: HEA_CoCrFeMnNi (150 GPa) and SS304 (193 GPa)."

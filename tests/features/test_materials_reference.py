@@ -13,7 +13,53 @@ def test_load_materials_reference_has_expected_rows():
     table = load_materials_reference(REF_PATH)
     assert "Ti6Al4V" in table
     assert "SS304" in table
-    assert len(table) == 18
+    # Asserting membership rather than a row count: the table grows as new alloy
+    # families appear in the literature, and a count makes every addition a test
+    # failure without catching anything a membership check misses.
+    assert len(table) >= 18
+
+
+def test_every_dissimilar_joint_family_is_covered():
+    """Dissimilar joints were absent originally, leaving 23 curve rows without E."""
+    table = load_materials_reference(REF_PATH)
+    for family in [
+        "P92_SS304L_dissimilar",
+        "SS304L_409M_dissimilar",
+        "Al5083_Al7075_dissimilar",
+        "P91_P22_dissimilar",
+        "P92_Inconel617_dissimilar",
+        "SDSS2507_SS316L_dissimilar",
+        "Monel400_SS316L_dissimilar",
+        "SS304_AISI1018_dissimilar",
+        "HEA_CoCrFeMnNi_SS304_dissimilar",
+    ]:
+        assert family in table, f"{family} missing from materials reference"
+
+
+def test_dissimilar_modulus_lies_between_its_constituents():
+    table = load_materials_reference(REF_PATH)
+    joint = table["Monel400_SS316L_dissimilar"]["E_GPa"]
+    monel = table["Monel400"]["E_GPa"]
+    steel = table["SS316"]["E_GPa"]
+    assert min(monel, steel) <= joint <= max(monel, steel)
+
+
+def test_reference_file_is_well_formed_csv_for_pandas_consumers():
+    """Unquoted commas in source_note previously shifted every pandas column."""
+    import pandas as pd
+
+    frame = pd.read_csv(REF_PATH)
+    assert list(frame.columns) == [
+        "alloy_family",
+        "E_GPa",
+        "poisson_ratio",
+        "density_kg_m3",
+        "source_note",
+    ]
+    # If a row overflows its field count, pandas silently promotes the first
+    # column to an index and alloy_family comes back as floats.
+    assert frame["alloy_family"].dtype == object
+    assert frame["alloy_family"].str.len().min() > 0
 
 
 def test_get_reference_value_returns_known_constant():

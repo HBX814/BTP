@@ -19,6 +19,20 @@ class RepairCondition(str, Enum):
     NONE = "none"
 
 
+class PostWeldCondition(str, Enum):
+    """Heat-treatment state of the joint or its parent metal.
+
+    Distinct from ``RepairCondition``: several papers hold welding parameters
+    fixed and vary only the heat treatment, so without this field those
+    specimens are indistinguishable in feature space.
+    """
+
+    AS_WELDED = "as_welded"
+    PWHT = "pwht"
+    CRYOTREATED = "cryotreated"
+    BASE_RECRYSTALLIZED = "base_recrystallized"
+
+
 class Specimen(BaseModel):
     paper_id: str
     alloy_family: str
@@ -37,6 +51,10 @@ class Specimen(BaseModel):
     n_passes: Optional[int] = None
     haz_width_mm: Optional[float] = None
     repair_condition: RepairCondition = RepairCondition.NONE
+    post_weld_condition: PostWeldCondition = PostWeldCondition.AS_WELDED
+    # Test temperature, not welding temperature. Ten of the digitized curves are
+    # elevated-temperature tests spanning 250-850 C.
+    test_temp_C: float = 25.0
     E_GPa: Optional[float] = None
     poisson_ratio: Optional[float] = None
     density_kg_m3: Optional[float] = None

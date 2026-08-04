@@ -11,7 +11,7 @@ _FLOAT_FIELDS = {
     "thickness_mm", "bevel_angle_deg", "root_gap_mm", "haz_width_mm",
     "E_GPa", "poisson_ratio", "density_kg_m3", "yield_MPa", "uts_MPa",
     "elongation_pct", "fracture_strain_pct", "hardness_HV",
-    "heat_input_kJ_mm",
+    "heat_input_kJ_mm", "test_temp_C",
 }
 
 
