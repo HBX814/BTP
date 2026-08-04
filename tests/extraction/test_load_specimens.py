@@ -8,7 +8,7 @@ RAW_PATH = "data/raw_extracted_specimens.csv"
 
 def test_loads_all_verified_rows():
     rows = load_raw_specimens(RAW_PATH)
-    assert len(rows) == 171
+    assert len(rows) == 196
     ids = {r["paper_id"] for r in rows}
     assert "wan2024_2219T8_weldI" in ids
 

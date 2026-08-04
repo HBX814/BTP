@@ -170,3 +170,28 @@ dak2025b_p92_304l_750c,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,
 dak2025b_p92_304l_850c,P92_SS304L_dissimilar,P92/AISI 304L dissimilar,standard,,,,14,EWTh-2 3.2mm,ERNiFeCr-2,,37.5,,4,,none,,,,38,50,20,,,true,dak2025b_fig3_850c.csv,"Dak, Guguloth, Sirohi, Adin & Pandey 2024/2025, J. Mater. Eng. Perform. 34(11):10659-10684",3.562
 rhode2024_hea_ss304_cr,HEA_CoCrFeMnNi_SS304_dissimilar,CoCrFeMnNi HEA (cold-rolled) / AISI 304 dissimilar,pulsed,,10,300,15,,,1.2,,,,4,none,,,,286,529,13,,,true,rhode2024_fig6a_cr.csv,"Rhode et al. 2024, Welding in the World 68:1563-1573",0.13
 rhode2024_hea_ss304_ht,HEA_CoCrFeMnNi_SS304_dissimilar,CoCrFeMnNi HEA (heat-treated) / AISI 304 dissimilar,pulsed,,10,300,15,,,1.2,,,,,none,,,,286,580,19,,,true,rhode2024_fig7a_ht.csv,"Rhode et al. 2024, Welding in the World 68:1563-1573",0.13
+casanueva2023_316_dc_p1_1,SS316,AISI 316,standard,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,419.8,618.9,14.5,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.65
+casanueva2023_316_dc_p1_2,SS316,AISI 316,standard,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,414.3,616.8,12.2,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.65
+casanueva2023_316_pulsed40hz_p3_1,SS316,AISI 316,pulsed,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,390.3,627.6,23.7,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.67
+casanueva2023_316_pulsed40hz_p3_2,SS316,AISI 316,pulsed,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,409.8,633.4,21.6,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.67
+casanueva2023_316_pulsed250hz_p4_1,SS316,AISI 316,pulsed,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,399.1,597.0,22.5,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.66
+casanueva2023_316_pulsed250hz_p4_2,SS316,AISI 316,pulsed,150,,,,tungsten 2.4mm,316L,10,,12,24,,none,,,,377.7,614.2,26.4,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.66
+casanueva2023_304_pulsed1khz_p7_1,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,355.7,593.9,34.2,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.62
+casanueva2023_304_pulsed1khz_p7_2,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,299.1,593.2,25.9,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.62
+casanueva2023_304_pulsed130hz_p8_1,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,331.9,615.8,37.6,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.65
+casanueva2023_304_pulsed130hz_p8_2,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,392.2,592.4,28.5,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.65
+casanueva2023_304_pulsed500hz75_p9_1,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,311.6,603.4,22.3,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.56
+casanueva2023_304_pulsed500hz75_p9_2,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,484.8,620.4,36.9,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.56
+casanueva2023_304_pulsed500hz50_p10_1,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,343.8,601.7,34.1,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.53
+casanueva2023_304_pulsed500hz50_p10_2,SS304,AISI 304,pulsed,150,,,,tungsten 2.4mm,308,8,,,7,,none,,,,351.1,576.7,27.8,,,false,,"Casanueva et al. 2023, Heliyon 9:e19819",0.53
+tolvanen2024_ti6al4v_rt,Ti6Al4V,Ti-6Al-4V (AMS4911),standard,,,,,,AMS4954H,4,,,,3.2,none,,,,871,958,7,,342,false,,"Tolvanen et al. 2024, Materials 17(2):782",
+tolvanen2024_ti6al4v_250c,Ti6Al4V,Ti-6Al-4V (AMS4911),standard,,,,,,AMS4954H,4,,,,3.2,none,,,,596,749,14,,,false,,"Tolvanen et al. 2024, Materials 17(2):782",
+kumar2023_p92_inc617_nvg_rt,P92_Inconel617_dissimilar,P92 steel / Inconel 617 dissimilar,standard,160,16.7,98,15,,ERNiCrCoMo-1,10,45,1.5,5,3.9,none,,,,,748,,,,false,,"Kumar & Pandey 2023, Sci. Rep. 13:8061",4.638
+kumar2023_p92_inc617_dvg_rt,P92_Inconel617_dissimilar,P92 steel / Inconel 617 dissimilar,standard,160,16.7,85,15,,ERNiCrCoMo-1,10,45,1.5,4,4.2,none,,,,,696,,,,false,,"Kumar & Pandey 2023, Sci. Rep. 13:8061",4.349
+kumar2023_p92_inc617_nvg_650c,P92_Inconel617_dissimilar,P92 steel / Inconel 617 dissimilar,standard,160,16.7,98,15,,ERNiCrCoMo-1,10,45,1.5,5,3.9,none,,,,,278,,,,false,,"Kumar & Pandey 2023, Sci. Rep. 13:8061",4.638
+kumar2023_p92_inc617_dvg_650c,P92_Inconel617_dissimilar,P92 steel / Inconel 617 dissimilar,standard,160,16.7,85,15,,ERNiCrCoMo-1,10,45,1.5,4,4.2,none,,,,,275,,,,false,,"Kumar & Pandey 2023, Sci. Rep. 13:8061",4.349
+sakai2015_maraging300_gtaw_r0,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,none,,,,1676,1835,8.6,,519.5,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5
+sakai2015_maraging300_gtaw_r1,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R1,,,,1645,1951,9.5,,552.2,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5
+sakai2015_maraging300_gtaw_r2,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R2,,,,1765,1966,9.9,,556.1,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5
+sakai2015_maraging300_gtaw_adj1r,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R1,,,,1621,1839,8.4,,540.3,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5
+sakai2015_maraging300_gtaw_adj2r,maraging_18Ni300,18Ni-300 maraging steel (Böhler V720 VMR),standard,185,36,160,12,,MAR300,3.35,45,,,,R2,,,,1781,1841,9.2,,544.7,false,,"Sakai 2015, PhD Thesis, UNESP (Faculdade de Engenharia de Guaratinguetá)",2.5
