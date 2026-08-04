@@ -8,10 +8,12 @@ from typing import Optional
 import pandas as pd
 
 from src.curves.clean import GRID_POINTS, CleanedCurve, clean_curve
+from src.curves.descriptors import describe_curve
 
 RAW_CURVE_DIR = "data/digitized_curves"
 CLEAN_CURVE_DIR = "data/curves_clean"
 CLEANING_LOG_PATH = "data/curve_cleaning_log.csv"
+DESCRIPTOR_PATH = "data/curve_descriptors.csv"
 
 # Per-curve corrections for defects the generic rules cannot safely catch.
 # Each entry must cite the evidence that justifies it; a correction without
@@ -111,3 +113,45 @@ def clean_all_curves(
         log.to_csv(log_path, index=False)
 
     return cleaned, log
+
+
+def extract_all_descriptors(
+    dataset_path: str = "data/dataset.csv",
+    clean_dir: str = CLEAN_CURVE_DIR,
+    output_path: Optional[str] = DESCRIPTOR_PATH,
+) -> pd.DataFrame:
+    """Measure scalar descriptors from every cleaned curve.
+
+    Joined back to the specimen row so the reported yield strength -- which the
+    descriptors deliberately do not derive -- is available for the apparent-modulus
+    diagnostic and for downstream comparison.
+    """
+    dataset = pd.read_csv(dataset_path)
+    rows = curve_rows(dataset)
+
+    records = []
+    for _, row in rows.iterrows():
+        path = os.path.join(clean_dir, row["curve_file"])
+        if not os.path.exists(path):
+            continue
+        curve = pd.read_csv(path)
+        descriptors = describe_curve(
+            name=row["curve_file"],
+            strain_pct=curve["strain_pct"].to_numpy(),
+            stress_MPa=curve["stress_MPa"].to_numpy(),
+            E_GPa=float(row["E_GPa"]),
+            reported_yield_MPa=row.get("yield_MPa"),
+        )
+        record = descriptors.as_row()
+        record["paper_id"] = row["paper_id"]
+        record["alloy_family"] = row["alloy_family"]
+        record["test_temp_C"] = row["test_temp_C"]
+        record["reported_yield_MPa"] = row.get("yield_MPa")
+        record["reported_uts_MPa"] = row.get("uts_MPa")
+        record["reported_elongation_pct"] = row.get("elongation_pct")
+        records.append(record)
+
+    frame = pd.DataFrame(records)
+    if output_path:
+        frame.to_csv(output_path, index=False)
+    return frame

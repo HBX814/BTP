@@ -90,15 +90,51 @@ Ordered steps, each independently testable:
 
 Module: `src/curves/descriptors.py`, output `data/curve_descriptors.csv`.
 
-Per cleaned curve: `E` (secant slope over the verified elastic leg), `sigma_y`/`eps_y`
-by 0.2 % offset, `sigma_u`/`eps_u` at the peak, `sigma_f`/`eps_f` at the truncated
-tail, and `K`, `n` by least squares on the plastic region — Hollomon
-`sigma = K * eps_p^n` and Ramberg-Osgood `eps = sigma/E + K*(sigma/E)^n` both fitted
-and reported.
+### 5.1 Finding that constrains this stage: the figures' elastic regions are unusable
 
-Every curve-derived scalar is cross-checked against the paper's reported value.
-Deviation above 10 % raises a review flag rather than silently overwriting. Reported
-values always win when both exist; curve-derived values fill gaps only.
+The original plan was to measure `E` and `sigma_y` (0.2 % offset) off the cleaned
+curves. Measurement showed this is impossible with this data, and the evidence is
+worth stating in the thesis rather than working around silently.
+
+For each of the 34 curves carrying a reported yield strength — drawn from nine
+independent papers — the modulus implied by the figure's own strain axis was
+computed as the secant to the point where the curve first reaches that reported
+yield. The result is a median of **0.11 x the handbook modulus** for the alloy,
+with a maximum of 0.82 and only 4 of 43 curves above 0.5:
+
+| curve | apparent E | handbook E | ratio |
+|---|---:|---:|---:|
+| `dak2022_fig23c_vgroove_aw` | 7.0 GPa | 192.0 | 0.04 |
+| `alzahrani2025_fig11a` | 6.3 GPa | 70.0 | 0.09 |
+| `dewangan2024_fig10_platea` | 46.0 GPa | 113.8 | 0.40 |
+
+These papers plot crosshead or machine displacement over grip separation, so the
+elastic region reflects load-train and fixture compliance, not specimen strain.
+Applying the 0.2 % offset construction with handbook moduli returned yield stresses
+of 1.6–25 MPa against reported values of 159–360 MPa — a 45 % median error caused by
+the input, not the implementation.
+
+Crucially, the distortion is **confined to the elastic region**. Total strain is
+well calibrated: cleaned fracture strain matches reported elongation to a median of
+11 %, and peak stress matches reported UTS to 0.47 %.
+
+### 5.2 Consequences for the design
+
+- `E` comes from the paper when reported, otherwise from the temperature-corrected
+  materials reference. `apparent_E_GPa` and `apparent_E_ratio` are recorded as
+  diagnostics so the discrepancy stays visible in the outputs.
+- `sigma_y` comes from the source paper. Where no paper value exists (9 of 43
+  curves), it is imputed at the dataset level from an alloy-family yield/UTS ratio
+  fitted on rows that report both, and flagged — never derived from the curve.
+- Derived from the curves, which do support them: `sigma_u`, `eps_u`, `sigma_f`,
+  `eps_f`, `K`, `n`, toughness, and post-UTS drop ratio.
+- **The predicted curve's elastic branch is supplied analytically from predicted
+  `E`, not learned from the training figures.** Curve-shape learning operates in
+  normalized coordinates above the yield knee. This is what keeps the delivered
+  curve physically correct even though the source figures are not.
+
+Every curve-derived scalar is cross-checked against the paper's reported value, and
+deviation above 10 % raises a review flag rather than silently overwriting.
 
 ## 6. Stage 1 — Scalar property models
 
