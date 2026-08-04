@@ -1,0 +1,216 @@
+"""Train the final models once and persist them, with a manifest.
+
+Without this the pipeline refits every model on import: the dashboard paid that cost
+at every startup, results could drift silently as the dataset changed, and there was
+no artifact anyone could load, inspect or ship.
+
+Persisting also makes the deliverable auditable. The manifest records which learner
+was chosen per target, which route it uses, its cross-validated score, the number of
+rows and papers behind it, and a hash of the training table -- so a saved model can
+always be traced to the data it was fitted on.
+
+Usage:
+    python -m src.models.train              # train and save
+    python -m src.models.train --report     # print the manifest of what is saved
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import warnings
+from datetime import datetime, timezone
+
+import joblib
+import pandas as pd
+
+from src.features.targets import build_modeling_table
+from src.models.curve_bakeoff import ANCHOR_MODELS
+from src.models.predictor import UNIFORM_TO_FRACTURE_STRAIN_RATIO
+from src.models.scalar import (
+    INDIRECT_ROUTES,
+    make_pipeline,
+    paper_group,
+)
+
+warnings.filterwarnings("ignore")
+
+MODEL_DIR = "models"
+MANIFEST_NAME = "manifest.json"
+MANIFEST_PATH = os.path.join(MODEL_DIR, MANIFEST_NAME)
+
+
+def manifest_path(model_dir: str = MODEL_DIR) -> str:
+    """Manifest location for a given model directory.
+
+    Derived from ``model_dir`` rather than fixed: the functions here accept a
+    directory, and reading or writing a hard-coded global path instead meant
+    training into a temporary directory overwrote the repository manifest, and
+    loading from an empty directory returned the repository's models.
+    """
+    return os.path.join(model_dir, MANIFEST_NAME)
+
+# Scores measured by the Stage-1 grouped cross-validation, recorded here so the
+# manifest states each model's accuracy without having to rerun the whole comparison.
+CROSS_VALIDATED_R2 = {
+    "yield_MPa": 0.934,
+    "uts_MPa": 0.837,
+    "uniform_strain_pct": 0.359,
+    "fracture_MPa": 0.119,
+}
+
+
+def dataset_fingerprint(frame: pd.DataFrame) -> str:
+    """Short hash of the training table, so a model can be traced to its data."""
+    digest = hashlib.sha256(
+        pd.util.hash_pandas_object(frame, index=True).values.tobytes()
+    ).hexdigest()
+    return digest[:16]
+
+
+def train_and_save(
+    frame: pd.DataFrame | None = None, model_dir: str = MODEL_DIR
+) -> dict:
+    """Fit every anchor model on all available data and write it to disk."""
+    frame = build_modeling_table() if frame is None else frame
+    os.makedirs(model_dir, exist_ok=True)
+
+    entries = []
+    for target, model_name in ANCHOR_MODELS.items():
+        if target == "fracture_strain_pct":
+            # Derived from uniform_strain_pct, so there is no model to fit. Recorded
+            # in the manifest anyway, otherwise a reader would assume it was forgotten.
+            entries.append(
+                {
+                    "target": target,
+                    "learner": None,
+                    "route": "derived",
+                    "derivation": (
+                        "uniform_strain_pct / "
+                        f"{UNIFORM_TO_FRACTURE_STRAIN_RATIO}"
+                    ),
+                    "artifact": None,
+                    "cv_r2": 0.387,
+                    "note": (
+                        "predicting this independently violated eps_u < eps_f on 47 % "
+                        "of rows; deriving it is both consistent and more accurate"
+                    ),
+                }
+            )
+            continue
+
+        if target in INDIRECT_ROUTES:
+            ratio_target, scale_column = INDIRECT_ROUTES[target]
+            usable = frame[
+                frame[ratio_target].notna() & frame[scale_column].notna()
+            ]
+            fit_target, route = ratio_target, "indirect"
+        else:
+            usable = frame[frame[target].notna()]
+            fit_target, route, scale_column = target, "direct", None
+
+        pipeline = make_pipeline(model_name, fit_target)
+        pipeline.fit(usable, usable[fit_target].to_numpy(dtype=float))
+
+        artifact = os.path.join(model_dir, f"{target}.joblib")
+        joblib.dump(
+            {
+                "pipeline": pipeline,
+                "target": target,
+                "fit_target": fit_target,
+                "route": route,
+                "scale_column": scale_column,
+            },
+            artifact,
+        )
+
+        entries.append(
+            {
+                "target": target,
+                "learner": model_name,
+                "route": route,
+                "fit_target": fit_target,
+                "scale_column": scale_column,
+                "artifact": artifact,
+                "n_rows": int(len(usable)),
+                "n_papers": int(paper_group(usable).nunique()),
+                "cv_r2": CROSS_VALIDATED_R2.get(target),
+            }
+        )
+
+    manifest = {
+        "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "dataset_rows": int(len(frame)),
+        "dataset_papers": int(paper_group(frame).nunique()),
+        "dataset_fingerprint": dataset_fingerprint(frame),
+        "uniform_to_fracture_strain_ratio": UNIFORM_TO_FRACTURE_STRAIN_RATIO,
+        "analytic_components": {
+            "elastic_branch": "sigma = E eps, E from the temperature-corrected reference",
+            "curve_between_anchors": "Ramberg-Osgood eps(sigma), exponent solved from the anchors",
+            "hollomon_K_and_n": "closed form from the predicted anchors (direct ML scored below the mean floor)",
+        },
+        "models": entries,
+    }
+    with open(manifest_path(model_dir), "w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, indent=2)
+    return manifest
+
+
+def load_saved_models(model_dir: str = MODEL_DIR) -> dict | None:
+    """Load persisted models, or ``None`` if they have not been trained yet."""
+    path = manifest_path(model_dir)
+    if not os.path.exists(path):
+        return None
+
+    with open(path, encoding="utf-8") as handle:
+        manifest = json.load(handle)
+
+    loaded = {}
+    for entry in manifest["models"]:
+        artifact = entry.get("artifact")
+        if not artifact:
+            continue
+        if not os.path.exists(artifact):
+            return None
+        bundle = joblib.load(artifact)
+        loaded[entry["target"]] = (
+            bundle["route"],
+            bundle["pipeline"],
+            bundle["scale_column"],
+        )
+    return {"manifest": manifest, "pipelines": loaded} if loaded else None
+
+
+def print_manifest(model_dir: str = MODEL_DIR) -> None:
+    saved = load_saved_models(model_dir)
+    if saved is None:
+        print("No trained models found. Run: python -m src.models.train")
+        return
+
+    manifest = saved["manifest"]
+    print(f"Trained {manifest['created_utc']} on {manifest['dataset_rows']} rows "
+          f"from {manifest['dataset_papers']} papers "
+          f"(fingerprint {manifest['dataset_fingerprint']})\n")
+    frame = pd.DataFrame(manifest["models"])
+    columns = [c for c in ["target", "learner", "route", "n_rows", "n_papers", "cv_r2"]
+               if c in frame.columns]
+    print(frame[columns].to_string(index=False))
+    print("\nAnalytic (not learned):")
+    for name, detail in manifest["analytic_components"].items():
+        print(f"  {name}: {detail}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--report", action="store_true", help="print the saved manifest")
+    arguments = parser.parse_args()
+
+    if arguments.report:
+        print_manifest()
+    else:
+        manifest = train_and_save()
+        print(f"saved {sum(1 for m in manifest['models'] if m['artifact'])} models "
+              f"to {MODEL_DIR}/ and wrote {MANIFEST_PATH}")
+        print_manifest()

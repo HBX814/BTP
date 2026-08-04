@@ -87,12 +87,34 @@ class Prediction:
 
 
 class CurvePredictor:
-    """Fits the anchor models once, then predicts curves on demand."""
+    """Predicts curves from the trained anchor models.
 
-    def __init__(self, frame: Optional[pd.DataFrame] = None):
+    Persisted models are loaded when available and only fitted as a fallback. That
+    matters for the dashboard, which would otherwise refit every model on each
+    startup, and it means a shipped prediction comes from a specific saved artifact
+    traceable to the data it was trained on rather than from whatever the table
+    happened to contain at import time.
+    """
+
+    def __init__(
+        self, frame: Optional[pd.DataFrame] = None, use_saved: bool = True
+    ):
         self.frame = build_modeling_table() if frame is None else frame
         self.reference = load_materials_reference(MATERIALS_REFERENCE_PATH)
         self.pipelines: dict = {}
+        self.manifest: Optional[dict] = None
+        self.loaded_from_disk = False
+
+        if use_saved and frame is None:
+            from src.models.train import load_saved_models
+
+            saved = load_saved_models()
+            if saved is not None:
+                self.pipelines = saved["pipelines"]
+                self.manifest = saved["manifest"]
+                self.loaded_from_disk = True
+                return
+
         self._fit_anchor_models()
 
     def _fit_anchor_models(self) -> None:

@@ -1,0 +1,67 @@
+{
+  "created_utc": "2026-08-04T12:43:55+00:00",
+  "dataset_rows": 227,
+  "dataset_papers": 35,
+  "dataset_fingerprint": "71730737b92ac0b1",
+  "uniform_to_fracture_strain_ratio": 0.811,
+  "analytic_components": {
+    "elastic_branch": "sigma = E eps, E from the temperature-corrected reference",
+    "curve_between_anchors": "Ramberg-Osgood eps(sigma), exponent solved from the anchors",
+    "hollomon_K_and_n": "closed form from the predicted anchors (direct ML scored below the mean floor)"
+  },
+  "models": [
+    {
+      "target": "yield_MPa",
+      "learner": "LightGBM",
+      "route": "indirect",
+      "fit_target": "joint_efficiency_yield",
+      "scale_column": "base_yield_MPa",
+      "artifact": "models\\yield_MPa.joblib",
+      "n_rows": 76,
+      "n_papers": 18,
+      "cv_r2": 0.934
+    },
+    {
+      "target": "uts_MPa",
+      "learner": "LightGBM",
+      "route": "indirect",
+      "fit_target": "joint_efficiency_uts",
+      "scale_column": "base_uts_MPa",
+      "artifact": "models\\uts_MPa.joblib",
+      "n_rows": 205,
+      "n_papers": 33,
+      "cv_r2": 0.837
+    },
+    {
+      "target": "uniform_strain_pct",
+      "learner": "RandomForest",
+      "route": "direct",
+      "fit_target": "uniform_strain_pct",
+      "scale_column": null,
+      "artifact": "models\\uniform_strain_pct.joblib",
+      "n_rows": 43,
+      "n_papers": 13,
+      "cv_r2": 0.359
+    },
+    {
+      "target": "fracture_MPa",
+      "learner": "RandomForest",
+      "route": "direct",
+      "fit_target": "fracture_MPa",
+      "scale_column": null,
+      "artifact": "models\\fracture_MPa.joblib",
+      "n_rows": 43,
+      "n_papers": 13,
+      "cv_r2": 0.119
+    },
+    {
+      "target": "fracture_strain_pct",
+      "learner": null,
+      "route": "derived",
+      "derivation": "uniform_strain_pct / 0.811",
+      "artifact": null,
+      "cv_r2": 0.387,
+      "note": "predicting this independently violated eps_u < eps_f on 47 % of rows; deriving it is both consistent and more accurate"
+    }
+  ]
+}
