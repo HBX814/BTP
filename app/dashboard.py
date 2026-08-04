@@ -29,11 +29,11 @@ CURVE_COLOR = "#c0392b"
 ANCHOR_COLOR = "#1f3a93"
 
 # Built lazily, not at import. Constructing the predictor loads the dataset and the
-# saved models, which takes a few seconds -- and on a OneDrive-synced project path it
-# can stall far longer behind the sync filter. Doing it at import meant all of that
-# happened before any progress message could print, so a launch that was working
-# looked indistinguishable from a hang, and pressing Ctrl+C produced a traceback
-# inside `import gradio`.
+# saved models. Doing it at import meant that work happened before any progress
+# message could print, so a launch that was working looked indistinguishable from a
+# hang and pressing Ctrl+C produced a traceback inside `import gradio`. Measured
+# startup is 4-12 s and variable, dominated by the gradio import rather than by
+# anything here.
 _PREDICTOR: CurvePredictor | None = None
 _OPTIONS: dict | None = None
 
@@ -291,7 +291,7 @@ def main() -> None:
     # like it failed to start -- nothing is printed and no window appears.
     url = f"http://127.0.0.1:{arguments.port}"
     print("Starting the TIG weld dashboard.", flush=True)
-    print("  (first launch takes ~10-30 s; longer if OneDrive is syncing)", flush=True)
+    print("  (takes 4-12 s, mostly importing gradio)", flush=True)
     demo = build_app()
     print(f"\n  Dashboard running at: {url}", flush=True)
     print("  Press Ctrl+C to stop.\n", flush=True)
