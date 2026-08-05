@@ -170,18 +170,23 @@ figure.tight_layout()
 """
 
 _WHY_A_HAND_BUILT_VIOLATION = """\
-None of the four cases above triggered NSGA-II refinement -- `refined=False` for all
-of them in the first code cell's print, and that is expected rather than a gap in
-the demo. Now that `sigma_f` and `eps_f` are always derived rather than searched,
-two of `physics_violation`'s checks (`sigma_f > sigma_u`, `eps_f <= eps_u`) can no
-longer fire on anything this pipeline itself constructs; only a `sigma_y >= 0.98
-sigma_u` violation or an implausible implied hardening exponent remain reachable,
-and the three regressed anchors -- `sigma_y` R-squared 0.934, `sigma_u` 0.837 --
-rarely disagree badly enough in practice to trip either one. So a real parameter set
-is a poor demonstration of the optimiser: it would almost certainly show nothing
-happening. The cell below instead builds a `CurveAnchors` set by hand with `sigma_y`
-above `sigma_u`, a violation `refine_anchors` can actually repair, so the mechanism
-is shown working rather than asserted to work.
+One of the four real cases above already triggered NSGA-II refinement: `duplex
+2205`'s warning in the first code cell records it. Its raw prediction put a yield
+strength of 854 MPa above a predicted ultimate of 718 MPa -- exactly the `sigma_y
+>= 0.98 sigma_u` check this stage exists to catch, one of the three checks that can
+still fail now that `sigma_f` and `eps_f` are always derived rather than searched.
+That is not a contradiction of the couplings being structural -- the anchor that
+failed was never `sigma_f` or `eps_f`.
+
+But it is not something this notebook can rely on for a demonstration. Whether
+`sigma_y` happens to land above `sigma_u` depends on which parameter set is asked
+for, not on anything a demo controls, and the one-line warning above shows only
+that refinement fired -- not the violation score before and after, the size of the
+Pareto front, or whether the couplings survived the repair. The cell below instead
+builds a `CurveAnchors` set by hand with that same failure mode, `sigma_y` above
+`sigma_u`, so the mechanism can be shown explicitly and reproducibly -- seeded, with
+every intermediate number printed -- rather than left to whichever real case
+happens to trip it.
 """
 
 _REFINEMENT = """\
