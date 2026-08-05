@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn.metrics import r2_score
 
 from src.features.targets import FEATURE_COLUMNS_CATEGORICAL, FEATURE_COLUMNS_NUMERIC
 from src.models.scalar import (
@@ -14,6 +15,7 @@ from src.models.scalar import (
     fit_final_model,
     make_pipeline,
     model_zoo,
+    out_of_fold_predictions,
     paper_group,
 )
 
@@ -212,6 +214,35 @@ class TestBestModelPerTarget:
         best = best_model_per_target(comparison)
         real = comparison[comparison["model"] != "Mean predictor"]
         assert best["r2"].iloc[0] == pytest.approx(real["r2"].max())
+
+
+class TestOutOfFoldPredictions:
+    def test_returns_arrays_of_equal_length(self):
+        frame = synthetic_frame()
+        actual, predicted = out_of_fold_predictions(frame, "joint_efficiency_uts", "LightGBM")
+        assert len(actual) == len(predicted)
+
+    def test_length_matches_rows_with_the_target_present(self):
+        frame = synthetic_frame()
+        frame.loc[frame.index[:3], "joint_efficiency_uts"] = np.nan
+        actual, predicted = out_of_fold_predictions(frame, "joint_efficiency_uts", "LightGBM")
+        assert len(actual) == frame["joint_efficiency_uts"].notna().sum()
+
+    def test_predictions_are_finite_for_a_learnable_target(self):
+        frame = synthetic_frame()
+        _, predicted = out_of_fold_predictions(frame, "joint_efficiency_uts", "LightGBM")
+        assert np.isfinite(predicted).all()
+
+    def test_reproduces_the_r2_cross_validate_target_reports(self):
+        """The one that matters: pins the seam to the reported numbers, not just to itself."""
+        frame = synthetic_frame()
+        actual, predicted = out_of_fold_predictions(frame, "joint_efficiency_uts", "LightGBM")
+        reproduced_r2 = r2_score(actual, predicted)
+
+        scores = cross_validate_target(frame, "joint_efficiency_uts", ["LightGBM"])
+        reported_r2 = scores[scores["model"] == "LightGBM"]["r2"].iloc[0]
+
+        assert reproduced_r2 == pytest.approx(reported_r2, abs=1e-6)
 
 
 class TestFitFinalModel:

@@ -242,6 +242,23 @@ def _out_of_fold_predictions(
     return predictions
 
 
+def out_of_fold_predictions(
+    frame: pd.DataFrame, target: str, model: str
+) -> tuple[np.ndarray, np.ndarray]:
+    """Measured values and their out-of-fold predictions, grouped by paper.
+
+    A public seam over the same machinery the scoring functions use, so a diagnostic
+    caller gets held-out predictions without rebuilding the splitter -- and without a
+    second copy of the fold logic drifting away from the one that produces the
+    reported scores.
+    """
+    usable = frame[frame[target].notna()]
+    groups = paper_group(usable)
+    splitter = GroupKFold(n_splits=min(MAX_FOLDS, groups.nunique()))
+    predictions = _out_of_fold_predictions(usable, target, model, splitter, groups)
+    return usable[target].to_numpy(dtype=float), predictions
+
+
 def evaluate_absolute_target(
     frame: pd.DataFrame,
     target: str,
