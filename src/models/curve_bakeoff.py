@@ -49,11 +49,15 @@ CLEAN_CURVE_DIR = "data/curves_clean"
 # output to respond. At n=43 a 0.11 R-squared gap is well inside the noise band,
 # whereas the degeneracy is systematic. The DecisionTree result stays in the
 # comparison table as the cross-validation winner.
+#
+# fracture_MPa is absent on purpose. Direct regression on it scored R2 0.119 against
+# a -0.014 floor and violated sigma_f <= sigma_u on 5 of 43 rows; sigma_u x
+# POST_UTS_DROP_RATIO scores 0.708 on the same rows with no violations. See that
+# constant's docstring in curve.py for the full comparison.
 ANCHOR_MODELS = {
     "yield_MPa": "LightGBM",
     "uts_MPa": "LightGBM",
     "uniform_strain_pct": "RandomForest",
-    "fracture_MPa": "RandomForest",
     "fracture_strain_pct": "Ridge (baseline)",
 }
 

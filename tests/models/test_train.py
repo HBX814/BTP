@@ -25,7 +25,9 @@ class TestTrainAndSave:
     def test_writes_one_artifact_per_fitted_target(self, trained):
         manifest, directory, _ = trained
         fitted = [m for m in manifest["models"] if m["artifact"]]
-        assert len(fitted) >= 4
+        # Three: yield_MPa, uts_MPa, uniform_strain_pct. The other two anchors are
+        # derived from these by a constant ratio, so they have no artifact.
+        assert len(fitted) == 3
         for entry in fitted:
             assert os.path.exists(entry["artifact"])
 

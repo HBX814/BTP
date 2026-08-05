@@ -217,16 +217,18 @@ class CurvePredictor:
                 predicted *= scale
             values[target] = predicted
 
-        # Derived, so eps_u < eps_f holds by construction rather than by luck.
+        # Both derived, so eps_u < eps_f and sigma_f < sigma_u hold by construction
+        # rather than by luck. See the ratio docstrings in curve.py.
         uniform_strain = values["uniform_strain_pct"]
         fracture_strain = uniform_strain / UNIFORM_TO_FRACTURE_STRAIN_RATIO
+        ultimate = values["uts_MPa"]
 
         return CurveAnchors(
             E_GPa=float(row["E_GPa"].iloc[0]),
             yield_MPa=values["yield_MPa"],
-            uts_MPa=values["uts_MPa"],
+            uts_MPa=ultimate,
             uniform_strain_pct=uniform_strain,
-            fracture_MPa=values["fracture_MPa"],
+            fracture_MPa=ultimate * POST_UTS_DROP_RATIO,
             fracture_strain_pct=fracture_strain,
         )
 
