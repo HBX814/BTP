@@ -12,7 +12,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src.evaluate.shap_analysis import shap_values_for, shipped_fit_target
+from src.evaluate.shap_analysis import (
+    shap_by_alloy_class,
+    shap_by_class_figure,
+    shap_values_for,
+    shipped_fit_target,
+)
 from src.features.targets import ALL_TARGETS, build_modeling_table, target_availability
 from src.models.curve import analytic_curve
 from src.models.curve_bakeoff import (
@@ -156,6 +161,23 @@ def generate_report() -> str:
         path = f"{FIGURE_DIR}/shap_{target}.png"
         shap_notes[target] = shap_figure(frame, target, model_name, path)
 
+    breakdowns = [
+        shap_by_alloy_class(frame, target, model_name)
+        for target, model_name in [
+            ("joint_efficiency_uts", "LightGBM"),
+            ("joint_efficiency_yield", "LightGBM"),
+            ("uniform_strain_pct", "RandomForest"),
+        ]
+    ]
+    by_class = pd.concat(breakdowns, ignore_index=True)
+    by_class.to_csv("reports/shap_by_family.csv", index=False)
+    for target in by_class["target"].unique():
+        shap_by_class_figure(
+            by_class[by_class["target"] == target],
+            target,
+            f"{FIGURE_DIR}/shap_by_family_{target}.png",
+        )
+
     curve_overlay_figure(frame, f"{FIGURE_DIR}/predicted_vs_measured.png")
 
     uts_error = (
@@ -218,6 +240,19 @@ Log-space fitting is used for: {', '.join(sorted(LOG_TARGETS))}.
 
 Figures: `figures/shap_joint_efficiency_uts.png`,
 `figures/shap_joint_efficiency_yield.png`, `figures/shap_uniform_strain_pct.png`.
+
+### Feature importance by alloy class
+
+Mean |SHAP| within each class, from the same fitted models — a partition of their
+attributions, not per-class models, which 227 rows over 27 families cannot support.
+Classes below 10 rows pool into `other` rather than being dropped.
+
+Read with one caveat. `E_GPa` tops every global ranking, but it is looked up from
+alloy family and temperature-corrected, so it encodes *which alloy at what
+temperature* rather than stiffness driving strength. Within a class it varies only
+with temperature, which is what makes the class-conditional view informative.
+
+Full values: `shap_by_family.csv`. Figures: `figures/shap_by_family_*.png`.
 
 ## 3. Stage 2 — curve reconstruction bake-off
 

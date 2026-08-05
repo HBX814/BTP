@@ -91,3 +91,72 @@ class TestShapFigureExplainsTheShippedModel:
             shap_figure(
                 frame, "joint_efficiency_uts", "NoSuchModel", str(tmp_path / "s.png")
             )
+
+
+class TestAlloyClass:
+    def test_maps_the_austenitic_grades_together(self):
+        from src.evaluate.shap_analysis import alloy_class
+
+        for family in ["SS304H", "SS304", "SS316", "Super304HCu"]:
+            assert alloy_class(family) == "austenitic_stainless"
+
+    def test_every_dissimilar_family_maps_to_one_class(self):
+        from src.evaluate.shap_analysis import alloy_class
+
+        for family in [
+            "P92_SS304L_dissimilar",
+            "Al5083_Al7075_dissimilar",
+            "HEA_CoCrFeMnNi_SS304_dissimilar",
+        ]:
+            assert alloy_class(family) == "dissimilar"
+
+    def test_unmapped_and_missing_families_fall_into_other(self):
+        from src.evaluate.shap_analysis import alloy_class
+
+        assert alloy_class("SomeNewAlloy") == "other"
+        assert alloy_class(None) == "other"
+
+    def test_the_map_covers_every_family_in_the_dataset(self, frame):
+        """A new alloy must not silently vanish into 'other' unnoticed."""
+        from src.evaluate.shap_analysis import ALLOY_CLASSES
+
+        families = set(frame["alloy_family"].dropna().unique())
+        unmapped = sorted(families - set(ALLOY_CLASSES))
+        assert not unmapped, f"unmapped alloy families: {unmapped}"
+
+
+class TestShapByAlloyClass:
+    @pytest.fixture(scope="class")
+    def breakdown(self, frame):
+        from src.evaluate.shap_analysis import shap_by_alloy_class
+
+        return shap_by_alloy_class(frame, "joint_efficiency_uts", "LightGBM")
+
+    def test_has_the_declared_columns(self, breakdown):
+        assert list(breakdown.columns) == [
+            "target", "alloy_class", "feature", "mean_abs_shap", "n_rows",
+        ]
+
+    def test_thin_classes_are_pooled_into_other_not_dropped(self, breakdown, frame):
+        """Every row must be accounted for; pooling is not discarding."""
+        per_class = breakdown.groupby("alloy_class")["n_rows"].first()
+        assert per_class.sum() == int(frame["joint_efficiency_uts"].notna().sum())
+
+    def test_no_class_panel_falls_below_the_row_threshold(self, breakdown):
+        thin = breakdown[breakdown["alloy_class"] != "other"]
+        assert (thin["n_rows"] >= 10).all()
+
+    def test_the_expected_classes_clear_the_threshold(self, breakdown):
+        classes = set(breakdown["alloy_class"])
+        assert {"austenitic_stainless", "dissimilar", "aluminium",
+                "duplex_stainless"} <= classes
+
+    def test_importances_are_non_negative(self, breakdown):
+        assert (breakdown["mean_abs_shap"] >= 0).all()
+
+    def test_writes_a_figure(self, breakdown, tmp_path):
+        from src.evaluate.shap_analysis import shap_by_class_figure
+
+        path = tmp_path / "shap_by_family.png"
+        shap_by_class_figure(breakdown, "joint_efficiency_uts", str(path))
+        assert path.exists() and path.stat().st_size > 0

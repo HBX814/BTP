@@ -59,3 +59,134 @@ def shap_values_for(
     explainer = shap.TreeExplainer(estimator)
     values = np.asarray(explainer.shap_values(matrix, check_additivity=False))
     return values, names, usable
+
+
+"""Alloy families grouped into classes for the per-class SHAP breakdown.
+
+25 families carry a UTS across 205 rows and 11 of them have fewer than five such
+rows, so per-family attributions would be noise. The 2026-07-03 spec already ruled
+out per-family *models* on the same sample-size grounds; this is the reporting
+analogue of that decision.
+
+Row counts on rows carrying uts_MPa, summing to 205: austenitic_stainless 80,
+dissimilar 49, aluminium 26, duplex_stainless 24, and 26 rows across the
+ferritic/low-alloy, nickel, maraging and titanium families -- none of which clears
+the threshold on its own, so all four pool into 'other'.
+"""
+ALLOY_CLASSES = {
+    "SS304H": "austenitic_stainless",
+    "SS304": "austenitic_stainless",
+    "SS316": "austenitic_stainless",
+    "Super304HCu": "austenitic_stainless",
+    "duplex_2205": "duplex_stainless",
+    "Al6061": "aluminium",
+    "Al5083": "aluminium",
+    "Al6082": "aluminium",
+    "Al2219": "aluminium",
+    "Armour500": "ferritic_low_alloy",
+    "SA516Gr70": "ferritic_low_alloy",
+    "AISI_4130": "ferritic_low_alloy",
+    "Inconel600": "nickel",
+    "Inconel625": "nickel",
+    "Inconel690": "nickel",
+    "Inconel718": "nickel",
+    "maraging_18Ni300": "maraging",
+    "Ti6Al4V": "titanium",
+    "Al5083_Al7075_dissimilar": "dissimilar",
+    "HEA_CoCrFeMnNi_SS304_dissimilar": "dissimilar",
+    "Monel400_SS316L_dissimilar": "dissimilar",
+    "P91_P22_dissimilar": "dissimilar",
+    "P92_Inconel617_dissimilar": "dissimilar",
+    "P92_SS304L_dissimilar": "dissimilar",
+    "SDSS2507_SS316L_dissimilar": "dissimilar",
+    "SS304L_409M_dissimilar": "dissimilar",
+    "SS304_AISI1018_dissimilar": "dissimilar",
+}
+
+
+def alloy_class(family) -> str:
+    """Class for one alloy family; ``'other'`` for anything unmapped or missing."""
+    if not isinstance(family, str):
+        return "other"
+    if family in ALLOY_CLASSES:
+        return ALLOY_CLASSES[family]
+    return "dissimilar" if family.endswith("_dissimilar") else "other"
+
+
+def shap_by_alloy_class(
+    frame: pd.DataFrame, target: str, model_name: str, min_rows: int = 10
+) -> pd.DataFrame:
+    """Mean |SHAP| per feature, within each alloy class.
+
+    A partition of one model's attributions, not a set of per-class models -- with
+    27 families over 227 rows, fitting per class is exactly what the sample size
+    forbids. Classes below ``min_rows`` pool into 'other' rather than being dropped,
+    so every explained row stays accounted for.
+
+    This is also the response to a reading hazard in the global figures: ``E_GPa``
+    tops every ranking, but it is looked up from alloy family and then temperature-
+    corrected, so it encodes alloy identity rather than stiffness driving strength.
+    Within one class it varies only with temperature, which is what makes these
+    class-conditional attributions worth reading.
+    """
+    values, names, rows = shap_values_for(frame, target, model_name)
+    classes = rows["alloy_family"].map(alloy_class)
+
+    counts = classes.value_counts()
+    keep = set(counts[counts >= min_rows].index)
+    classes = classes.where(classes.isin(keep), "other")
+
+    records = []
+    for label in sorted(classes.unique()):
+        # Positional mask: rows of ``values`` align with ``rows`` in order, and
+        # ``classes`` was derived from ``rows``, so a positional boolean indexes both.
+        mask = (classes == label).to_numpy()
+        importance = np.abs(values[mask]).mean(axis=0)
+        for name, score in zip(names, importance):
+            records.append(
+                {
+                    "target": target,
+                    "alloy_class": label,
+                    "feature": name,
+                    "mean_abs_shap": float(score),
+                    "n_rows": int(mask.sum()),
+                }
+            )
+    return pd.DataFrame(records)
+
+
+def shap_by_class_figure(
+    breakdown: pd.DataFrame, target: str, path: str, top_n: int = 8
+) -> None:
+    """Grouped bars: the globally strongest features, split by alloy class."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    ranked = (
+        breakdown.groupby("feature")["mean_abs_shap"].mean()
+        .sort_values(ascending=False).head(top_n).index.tolist()
+    )
+    classes = sorted(breakdown["alloy_class"].unique())
+    positions = np.arange(len(ranked))
+    width = 0.8 / max(len(classes), 1)
+
+    figure, axis = plt.subplots(figsize=(10, 6))
+    for offset, label in enumerate(classes):
+        subset = breakdown[breakdown["alloy_class"] == label].set_index("feature")
+        heights = [float(subset["mean_abs_shap"].get(f, 0.0)) for f in ranked]
+        n_rows = int(subset["n_rows"].iloc[0]) if len(subset) else 0
+        axis.barh(
+            positions + offset * width, heights, height=width,
+            label=f"{label} (n={n_rows})",
+        )
+
+    axis.set_yticks(positions + width * (len(classes) - 1) / 2)
+    axis.set_yticklabels(ranked)
+    axis.set_xlabel("mean |SHAP value| within class")
+    axis.set_title(f"Feature importance by alloy class — {target}")
+    axis.legend(fontsize=8)
+    figure.tight_layout()
+    figure.savefig(path, dpi=110, bbox_inches="tight")
+    plt.close(figure)
