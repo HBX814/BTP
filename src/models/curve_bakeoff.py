@@ -21,6 +21,8 @@ from sklearn.model_selection import GroupKFold
 from src.curves.clean import NORMALIZED_GRID
 from src.features.targets import build_modeling_table
 from src.models.curve import (
+    POST_UTS_DROP_RATIO,
+    UNIFORM_TO_FRACTURE_STRAIN_RATIO,
     CurveAnchors,
     FunctionalPCACurveModel,
     analytic_curve,
@@ -60,6 +62,14 @@ ANCHOR_MODELS = {
     "uniform_strain_pct": "RandomForest",
     "fracture_strain_pct": "Ridge (baseline)",
 }
+
+# The subset of ANCHOR_MODELS that is actually regressed. ANCHOR_MODELS still lists
+# fracture_strain_pct because it documents the complete anchor set and the manifest
+# reports it, but predictor.py and train.py both skip it and derive it instead.
+# Iterating the dict wholesale here meant the bake-off fitted a Ridge model for it
+# and scored a pipeline no user could get, which is how the previously reported
+# end-to-end error came to describe an unshipped configuration.
+FITTED_ANCHORS = ("yield_MPa", "uts_MPa", "uniform_strain_pct")
 
 
 def default_coefficient_regressor():
@@ -120,17 +130,27 @@ def _predict_anchor(
 
 
 def _anchors_for_row(row: pd.Series, predicted: dict, index: int) -> CurveAnchors:
+    """Assemble one row's anchors exactly as the shipped predictor would.
+
+    Only the three regressed anchors are read from ``predicted``; sigma_f and eps_f
+    are derived from them, matching ``CurvePredictor.predict_anchors``. The fallbacks
+    cover a fold in which a target had too few training rows to fit.
+    """
+
     def value(name, fallback):
         candidate = predicted[name][index]
         return float(candidate) if np.isfinite(candidate) else float(fallback)
 
+    ultimate = value("uts_MPa", row["uts_MPa"])
+    uniform_strain = value("uniform_strain_pct", 5.0)
+
     return CurveAnchors(
         E_GPa=float(row["E_GPa"]),
         yield_MPa=value("yield_MPa", 0.6 * row["uts_MPa"]),
-        uts_MPa=value("uts_MPa", row["uts_MPa"]),
-        uniform_strain_pct=value("uniform_strain_pct", 5.0),
-        fracture_MPa=value("fracture_MPa", 0.9 * row["uts_MPa"]),
-        fracture_strain_pct=value("fracture_strain_pct", 15.0),
+        uts_MPa=ultimate,
+        uniform_strain_pct=uniform_strain,
+        fracture_MPa=ultimate * POST_UTS_DROP_RATIO,
+        fracture_strain_pct=uniform_strain / UNIFORM_TO_FRACTURE_STRAIN_RATIO,
     )
 
 
@@ -175,8 +195,10 @@ def run_bakeoff(
         scalar_train = frame[~paper_group(frame).isin(held_out_papers)]
 
         predicted = {
-            target: _predict_anchor(scalar_train, test_rows, target, model)
-            for target, model in ANCHOR_MODELS.items()
+            target: _predict_anchor(
+                scalar_train, test_rows, target, ANCHOR_MODELS[target]
+            )
+            for target in FITTED_ANCHORS
         }
 
         train_shapes = shapes[[name_to_row[n] for n in train_rows["curve_file"]]]
