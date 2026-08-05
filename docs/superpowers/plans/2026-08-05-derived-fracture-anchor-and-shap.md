@@ -1011,8 +1011,11 @@ class TestAlloyClass:
 
 
 class TestShapByAlloyClass:
+    # classmethod, not an instance method: pytest deprecates instance-method
+    # fixtures at class scope and the warning would leave test output non-pristine.
     @pytest.fixture(scope="class")
-    def breakdown(self, frame):
+    @classmethod
+    def breakdown(cls, frame):
         from src.evaluate.shap_analysis import shap_by_alloy_class
 
         return shap_by_alloy_class(frame, "joint_efficiency_uts", "LightGBM")
