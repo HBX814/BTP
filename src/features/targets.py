@@ -67,6 +67,7 @@ EFFICIENCY_TARGETS = [
     "joint_efficiency_uts",
     "joint_efficiency_yield",
     "ductility_ratio",
+    "post_uts_drop_ratio",
 ]
 
 # Targets measured from the cleaned curves.

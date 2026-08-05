@@ -217,6 +217,12 @@ INDIRECT_ROUTES = {
     "uts_MPa": ("joint_efficiency_uts", "base_uts_MPa"),
     "yield_MPa": ("joint_efficiency_yield", "base_yield_MPa"),
     "fracture_strain_pct": ("ductility_ratio", "base_elongation_pct"),
+    # Reporting only -- the shipped path is the constant POST_UTS_DROP_RATIO, and
+    # fracture_MPa is absent from ANCHOR_MODELS, so nothing fits this route. It is
+    # declared so evaluate_absolute_target emits the direct-vs-indirect comparison
+    # on an aligned row set. Note the scale column is a *predicted* quantity here,
+    # unlike the parent-metal columns above.
+    "fracture_MPa": ("post_uts_drop_ratio", "uts_MPa"),
 }
 
 

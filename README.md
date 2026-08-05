@@ -61,8 +61,16 @@ test:
 | Yield strength | R² 0.934 (MAE 78 MPa) |
 | Ultimate strength | R² 0.837 (MAE 101 MPa) |
 | Toughness | R² 0.807 |
+| Fracture strength | R² 0.708, derived as σ_u × 0.84 rather than regressed |
 | Curve shape, given correct anchors | 4.5 % of peak stress |
-| Curve, end to end | 14.4 % of peak stress |
+| Curve, end to end, as shipped | 14.7 % of peak stress |
+
+Two caveats on that table, both expanded in the report. The fracture-strength R² is
+scored against *measured* UTS, so it is an upper bound — at inference the scale is
+predicted UTS. And the end-to-end row quotes the shipped analytic Ramberg-Osgood
+track, which is not the most accurate of the three: `fPCA` reaches 14.3 %. R-O is
+shipped for exact anchor consistency and interpretable K and n, and the report says
+so rather than quoting the better number.
 
 Full tables, figures and limitations: `reports/final_report.md`.
 
@@ -70,10 +78,15 @@ Full tables, figures and limitations: `reports/final_report.md`.
 
 Worth being explicit, because the split is easy to mistake:
 
-- **Trained ML** predicts the anchor points: σ_y, σ_u, σ_f, ε_u.
-- **ε_f** is derived from ML-predicted ε_u via a measured constant ratio, so
-  `ε_u < ε_f` holds by construction. Predicting the two independently violated that
-  ordering on 47 % of rows.
+- **Trained ML** predicts three of the five anchor points: σ_y, σ_u, ε_u.
+- **σ_f and ε_f are derived from those**, each by a constant ratio measured over the
+  43 curves — `σ_f = σ_u × 0.84` and `ε_f = ε_u / 0.811` — so `σ_f < σ_u` and
+  `ε_u < ε_f` hold by construction rather than needing repair downstream. Both
+  couplings were adopted on measurement, not for neatness: predicting the two strains
+  independently violated their ordering on 47 % of rows, and regressing σ_f scored
+  R² 0.119 against a −0.014 floor where the constant reaches 0.708. In both cases the
+  ratio itself proved unlearnable — every model below its own mean-predictor floor —
+  which is what makes the median the best available estimator.
 - **E** comes from a handbook lookup with a temperature correction.
 - **The curve between the anchors** is Ramberg-Osgood.
 - **K and n** are solved in closed form from the predicted anchors. Direct ML
@@ -90,7 +103,7 @@ Worth being explicit, because the split is easy to mistake:
 python -m src.models.train              # retrain and save models
 python -m src.models.train --report     # show what is saved, and its provenance
 python -m src.evaluate.final_report     # regenerate reports and figures
-python -m pytest tests -q               # run the test suite (257 tests)
+python -m pytest tests -q               # run the test suite (295 tests)
 run_dashboard.bat --share               # dashboard with a public link
 run_dashboard.bat --no-browser          # do not auto-open a browser
 ```
