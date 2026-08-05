@@ -105,7 +105,13 @@ ALLOY_CLASSES = {
 
 
 def alloy_class(family) -> str:
-    """Class for one alloy family; ``'other'`` for anything unmapped or missing."""
+    """Class for one alloy family.
+
+    An unmapped family ending ``_dissimilar`` still lands in ``'dissimilar'``: every
+    such family in the dataset belongs there by definition, and a new dissimilar pair
+    added to ``data/`` should not silently dilute ``'other'`` before anyone extends
+    ``ALLOY_CLASSES``. Anything else unmapped or missing is ``'other'``.
+    """
     if not isinstance(family, str):
         return "other"
     if family in ALLOY_CLASSES:
@@ -113,8 +119,17 @@ def alloy_class(family) -> str:
     return "dissimilar" if family.endswith("_dissimilar") else "other"
 
 
+"""Fewest rows an alloy class needs before it gets a panel of its own.
+
+Below this, a class's mean |SHAP| is dominated by which handful of specimens happened
+to be digitized. Named rather than inlined because the report states the threshold and
+must state the one the code applies.
+"""
+MIN_CLASS_ROWS = 10
+
+
 def shap_by_alloy_class(
-    frame: pd.DataFrame, target: str, model_name: str, min_rows: int = 10
+    frame: pd.DataFrame, target: str, model_name: str, min_rows: int = MIN_CLASS_ROWS
 ) -> pd.DataFrame:
     """Mean |SHAP| per feature, within each alloy class.
 
@@ -158,14 +173,23 @@ def shap_by_alloy_class(
 def shap_by_class_figure(
     breakdown: pd.DataFrame, target: str, path: str, top_n: int = 8
 ) -> None:
-    """Grouped bars: the globally strongest features, split by alloy class."""
+    """Grouped bars: the globally strongest features, split by alloy class.
+
+    "Globally strongest" is a row-weighted mean of each class's mean |SHAP|, which is
+    the same quantity as mean |SHAP| over all explained rows. The unweighted mean across
+    classes gave a 10-row class the same say as an 80-row one in deciding which bars to
+    plot, so the figure could omit a feature that dominates most of the dataset.
+    """
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    weighted = breakdown.assign(
+        weighted=breakdown["mean_abs_shap"] * breakdown["n_rows"]
+    ).groupby("feature")[["weighted", "n_rows"]].sum()
     ranked = (
-        breakdown.groupby("feature")["mean_abs_shap"].mean()
+        (weighted["weighted"] / weighted["n_rows"])
         .sort_values(ascending=False).head(top_n).index.tolist()
     )
     classes = sorted(breakdown["alloy_class"].unique())

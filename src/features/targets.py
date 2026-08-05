@@ -58,11 +58,21 @@ FEATURE_COLUMNS_CATEGORICAL = [
     "post_weld_condition",
 ]
 
-# Joint efficiency transfers across alloy families far better than absolute
-# strength: a weld retaining 85 percent of its parent metal does so whether the
-# parent is 300 MPa aluminium or 2000 MPa maraging steel. Predicted efficiency times
-# known parent strength is therefore a stronger route to absolute strength than
-# regressing absolute strength directly.
+"""Ratio targets: a property expressed against the scale it is naturally measured in.
+
+For the first three the scale is the parent metal. Joint efficiency transfers across
+alloy families far better than absolute strength -- a weld retaining 85 percent of its
+parent metal does so whether the parent is 300 MPa aluminium or 2000 MPa maraging steel
+-- so predicted efficiency times known parent strength is a stronger route to absolute
+strength than regressing absolute strength directly.
+
+``post_uts_drop_ratio`` is sigma_f / sigma_u, so its scale is the weld's *own* ultimate
+rather than its parent's. It is here for the opposite reason to the others: it is
+modelled as a target so its unpredictability can be measured, and every learner scores
+below its own mean-predictor floor. That failure is what justifies taking sigma_f as the
+fixed median ratio times sigma_u -- being bounded in (0, 1], the ratio also forces
+sigma_f < sigma_u. See ``POST_UTS_DROP_RATIO`` in ``src.models.curve``.
+"""
 EFFICIENCY_TARGETS = [
     "joint_efficiency_uts",
     "joint_efficiency_yield",

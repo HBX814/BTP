@@ -49,7 +49,7 @@ scale is `uts_MPa`, which at inference is itself predicted, so its R² here is s
 against measured UTS and is an upper bound rather than an end-to-end figure.
 
 This table ranks the best *regression* per target. Two anchors are not regressed at
-all, and for one of them the table is therefore not the shipped path:
+all, so for neither of them is this table the shipped path:
 
 | target                 | model            | route    |     r2 |      rmse |      mae |   n |   n_papers |   mean_predictor_r2 |
 |:-----------------------|:-----------------|:---------|-------:|----------:|---------:|----:|-----------:|--------------------:|
@@ -69,7 +69,8 @@ all, and for one of them the table is therefore not the shipped path:
 
 - **`fracture_MPa` ships as a constant, not as the RandomForest above.** The best
   regression reaches R² 0.650; multiplying UTS by the fixed measured median
-  ratio 0.84 reaches 0.708 on the same rows, so the constant ships. See §4.
+  ratio 0.84 reaches 0.708 on the same rows — against measured UTS, so
+  an upper bound — so the constant ships. See §4.
 - **`fracture_strain_pct` likewise ships as `uniform_strain_pct / 0.811`**, not as the
   Ridge model above.
 
@@ -93,7 +94,9 @@ space; no model for it is shipped.
   a fixed ratio of UTS than as anything learned: if the ratio itself cannot be
   predicted, its median is the best available estimator, and being bounded in (0, 1]
   it also forces σ_f < σ_u. Regressing σ_f reached R² 0.119 directly and
-  0.650 through the ratio route, against 0.708 for the constant.
+  0.650 through the ratio route, against 0.708 for the constant. Both ratio
+  figures scale by *measured* UTS, so both are upper bounds rather than end-to-end
+  results; only the direct figure needs no scale.
 - `hardness_HV` is skipped: 28 rows from only 5 papers is below the minimum for
   meaningful grouped CV.
 
@@ -103,6 +106,12 @@ space; no model for it is shipped.
 - `joint_efficiency_yield`: fitted on `joint_efficiency_yield`; top drivers: E_GPa, thickness_mm, filler, heat_input_kJ_mm, test_temp_C
 - `uniform_strain_pct`: fitted on `uniform_strain_pct`; top drivers: E_GPa, thickness_mm, base_elongation_pct, travel_speed_mm_min, filler
 
+These attributions are **in-sample**: `fit_final_model` fits on every row carrying the
+target and `shap_values_for` then explains those same rows. That is standard practice
+for a global importance ranking — SHAP explains a fitted model, not its generalization —
+but it means the rankings say what each model *used*, not how well it would transfer.
+Held-out performance is the R² column in the table above.
+
 Figures: `figures/shap_joint_efficiency_uts.png`,
 `figures/shap_joint_efficiency_yield.png`, `figures/shap_uniform_strain_pct.png`.
 
@@ -110,7 +119,9 @@ Figures: `figures/shap_joint_efficiency_uts.png`,
 
 Mean |SHAP| within each class, from the same fitted models — a partition of their
 attributions, not per-class models, which 227 rows over 27 families cannot support.
-Classes below 10 rows pool into `other` rather than being dropped.
+Classes below 10 rows pool into `other` rather than being dropped. Features are ranked
+for plotting by their row-weighted mean across classes, so a thin class cannot displace
+a feature that dominates most of the dataset.
 
 Read with one caveat. `E_GPa` tops every global ranking, but it is looked up from
 alloy family and temperature-corrected, so it encodes *which alloy at what
@@ -147,16 +158,16 @@ pipeline no user could obtain.
 | analytic_RO |             14.72 |           42.93 |            11.36 |                 11.91 |           666.29 |         43 |
 
 The gap between these two tables is the headline result: the shape models are
-already good (4.49 % for the best),
+already good (4.49 % for `analytic_RO`, the best of the three),
 and end-to-end error is dominated by anchor prediction rather than by curve
 construction — a factor of roughly
 3.2x.
 
 `analytic_RO` remains the best shape model and the weakest of the three end to end,
 because it consumes every anchor structurally while the learned shapes partly absorb
-anchor error. The margin is now small: 14.72 % against
-14.34 % for `fPCA`, which is the whole spread
-across the three tracks. Coupling σ_f and ε_f to their parent anchors is what closed
+anchor error. The margin is now small: 14.72 % for the shipped
+`analytic_RO` against 14.34 % for `fPCA`, and the full spread
+across the three tracks is 0.38 points. Coupling σ_f and ε_f to their parent anchors is what closed
 most of that gap: against the figures published before those couplings — 16.52 %
 for `analytic_RO` and 14.36 % for `fPCA`, quoted as a historical record rather than
 recomputed here — the gap was 2.2 points. `analytic_RO` gained most because it was
@@ -181,8 +192,11 @@ knee-point selection on the normalized front) minimizes three conflicting object
 distance from the Stage-1 predictions, physical inconsistency, and curve roughness. A
 self-consistent anchor set is returned untouched.
 
-Two of the five consistency checks can no longer fail, because the anchors they
-constrain are now derived rather than predicted:
+Its decision vector is those same three anchors, not five. σ_f and ε_f are derived from
+each candidate's own σ_u and ε_u inside the objective evaluation, exactly as the shipped
+predictor derives them, so two of the five consistency checks are unreachable rather
+than merely usually satisfied — including for the refined anchor set the dashboard
+displays:
 
 | check | status |
 |---|---|
@@ -190,9 +204,10 @@ constrain are now derived rather than predicted:
 | `eps_u < eps_f` | structurally satisfied — ε_f is ε_u / 0.811 |
 | `sigma_y < 0.98 sigma_u` | can still fail — yield and ultimate are predicted independently |
 | `eps_u > eps_y` | can still fail — uniform strain is predicted, ε_y follows from E and σ_y |
-| hardening exponent plausible | can still fail — it is implied by all four stress/strain anchors jointly |
+| hardening exponent plausible | can still fail — implied jointly by σ_y, σ_u, ε_u and E |
 
-So the optimizer has real work left, on a narrower problem than before.
+So the optimizer has real work left, on a narrower problem than before: a
+three-dimensional search where it was five-dimensional.
 
 Both couplings were adopted on measured evidence, not for tidiness:
 
@@ -202,9 +217,12 @@ Both couplings were adopted on measured evidence, not for tidiness:
   strain R² 0.340 → 0.387).
 - Predicting σ_f directly reached R² 0.119 against a −0.014 floor and violated
   `sigma_f <= sigma_u` on 5 of 43 rows. The constant ratio 0.84 reaches 0.708 against
-  measured UTS with no violations, and the ratio itself is unpredictable (every
-  learner below its own −0.088 floor). Because the scale is predicted UTS at
-  inference, 0.708 is an upper bound; the end-to-end consequence is in §3.
+  measured UTS on 43 rows from 13 papers with 0 violations, and the ratio
+  itself is unpredictable (every learner below its own −0.088 floor). That figure is
+  scored out of fold with the median re-derived from each *training* fold, so it carries
+  no leak from the rows it scores; the shipped constant is the global median. Because the
+  scale is predicted UTS at inference, 0.708 is an upper bound rather than an
+  end-to-end figure; the end-to-end consequence is in §3.
 
 ## 5. Limitations
 
@@ -217,8 +235,8 @@ Both couplings were adopted on measured evidence, not for tidiness:
 - **14 of 43 curves have a
   reconstructed elastic branch**, flagged in `data/curve_cleaning_log.csv`. That
   region is synthetic and must not be presented as measured.
-- **A constant σ_f/σ_u ratio discards real variation.** Across the 43 curves the
-  measured ratio has standard deviation 0.180 over a range of
+- **A constant σ_f/σ_u ratio discards real variation.** Across the 43 curves that
+  carry one, the measured ratio has standard deviation 0.180 over a range of
   0.211–1.000, so how deeply a joint softens after necking genuinely
   differs between welds. Fixing it at 0.84 means the predicted post-UTS descent
   never responds to alloy, temperature or process. That variation is discarded because

@@ -190,7 +190,12 @@ def physics_violation(anchors: CurveAnchors) -> float:
 
 
 def anchor_deviation(candidate: CurveAnchors, predicted: CurveAnchors) -> float:
-    """Weighted relative distance from the Stage-1 predictions."""
+    """Weighted relative distance from the Stage-1 predictions.
+
+    Over ``ANCHOR_ORDER`` only, so sigma_f and eps_f contribute nothing directly. Their
+    deviation is a fixed multiple of sigma_u's and eps_u's, so counting them as well
+    would weigh the same two movements twice and quietly re-tune the weights.
+    """
     total = 0.0
     for name in ANCHOR_ORDER:
         reference = getattr(predicted, name)

@@ -61,7 +61,7 @@ test:
 | Yield strength | R² 0.934 (MAE 78 MPa) |
 | Ultimate strength | R² 0.837 (MAE 101 MPa) |
 | Toughness | R² 0.807 |
-| Fracture strength | R² 0.708, derived as σ_u × 0.84 rather than regressed |
+| Fracture strength | R² 0.708 against measured UTS (upper bound), derived as σ_u × 0.84 rather than regressed |
 | Curve shape, given correct anchors | 4.5 % of peak stress |
 | Curve, end to end, as shipped | 14.7 % of peak stress |
 
@@ -103,7 +103,7 @@ Worth being explicit, because the split is easy to mistake:
 python -m src.models.train              # retrain and save models
 python -m src.models.train --report     # show what is saved, and its provenance
 python -m src.evaluate.final_report     # regenerate reports and figures
-python -m pytest tests -q               # run the test suite (295 tests)
+python -m pytest tests -q               # run the test suite (305 tests)
 run_dashboard.bat --share               # dashboard with a public link
 run_dashboard.bat --no-browser          # do not auto-open a browser
 ```

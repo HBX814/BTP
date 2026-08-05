@@ -82,12 +82,15 @@ class TestShapFigureExplainsTheShippedModel:
         assert "uniform_strain_pct" in note
 
     def test_a_real_failure_is_not_swallowed_into_a_skip_note(self, frame, tmp_path):
-        """A silently skipped figure in a thesis is worse than a crash."""
-        import pytest
+        """A silently skipped figure in a thesis is worse than a crash.
 
+        KeyError specifically, from model_zoo() rejecting the name. A bare Exception
+        would also pass if shap_figure raised for some unrelated reason, which is the
+        opposite of what this pins.
+        """
         from src.evaluate.final_report import shap_figure
 
-        with pytest.raises(Exception):
+        with pytest.raises(KeyError):
             shap_figure(
                 frame, "joint_efficiency_uts", "NoSuchModel", str(tmp_path / "s.png")
             )

@@ -211,7 +211,11 @@ parent does so whether the parent is 300 MPa aluminium or 2000 MPa maraging stee
 so every row informs every other row, and the family level arrives as a known input
 rather than something to be inferred.
 
-Maps absolute target -> (ratio target, parent-property column).
+Maps absolute target -> (ratio target, scale column). For the three routes above the
+scale is a parent-metal property and therefore a known input, which is what the
+transfer argument rests on. ``fracture_MPa`` is the exception: its scale is ``uts_MPa``,
+itself predicted at inference, so its score here is an upper bound rather than an
+end-to-end figure. See its entry below.
 """
 INDIRECT_ROUTES = {
     "uts_MPa": ("joint_efficiency_uts", "base_uts_MPa"),

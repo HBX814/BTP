@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import textwrap
 import warnings
 
 import matplotlib
@@ -13,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from src.evaluate.shap_analysis import (
+    MIN_CLASS_ROWS,
     shap_by_alloy_class,
     shap_by_class_figure,
     shap_values_for,
@@ -33,6 +35,7 @@ from src.models.scalar import (
     best_model_per_target,
     build_preprocessor,
     compare_all_targets,
+    evaluate_constant_ratio_route,
     paper_group,
 )
 
@@ -141,15 +144,28 @@ def generate_report() -> str:
         .rename(columns={"r2": "mean_predictor_r2"})
     )
 
-    # The direct-route best for fracture_MPa, quoted alongside the ratio route so the
-    # constant is compared against both rather than against whichever flatters it.
-    fracture_direct_r2 = float(
-        comparison[
-            (comparison["target"] == "fracture_MPa")
-            & (comparison["route"] == "direct")
-            & (comparison["model"] != "Mean predictor")
-        ]["r2"].max()
-    )
+    # The best of each route for fracture_MPa, so the constant is compared against both
+    # rather than against whichever flatters it. Both filter on route explicitly: an
+    # unfiltered best-per-target would print the direct number under the ratio-route
+    # label on any run where the direct route happened to win.
+    def best_route_r2(route: str) -> float:
+        return float(
+            comparison[
+                (comparison["target"] == "fracture_MPa")
+                & (comparison["route"] == route)
+                & (comparison["model"] != "Mean predictor")
+            ]["r2"].max()
+        )
+
+    fracture_direct_r2 = best_route_r2("direct")
+    fracture_ratio_r2 = best_route_r2("indirect")
+
+    # The shipped route for sigma_f: a constant ratio, no regression. Measured here
+    # rather than quoted, because a literal in the generator that could have been
+    # computed is the weak form of a hand-edited number. Scored against *measured* UTS,
+    # so it is an upper bound; the caveat travels with it everywhere it is printed.
+    constant_ratio = evaluate_constant_ratio_route(frame, "fracture_MPa")
+    fracture_constant_r2 = constant_ratio["r2"]
     best_table = (
         best.merge(floor, on="target", how="left")
         .sort_values("r2", ascending=False)
@@ -176,9 +192,40 @@ def generate_report() -> str:
     best_end_to_end = str(
         predicted_summary.sort_values("median_rmse_pct")["track"].iloc[0]
     )
+    # Derived, not asserted: which track wins on shape, which loses end to end, and how
+    # wide the end-to-end field is. Stating any of those in prose beside a derived
+    # best_end_to_end is how a report comes to contradict its own table.
+    best_shape = str(oracle_summary.sort_values("median_rmse_pct")["track"].iloc[0])
+    worst_end_to_end = str(
+        predicted_summary.sort_values("median_rmse_pct")["track"].iloc[-1]
+    )
+
+    end_to_end_spread = (
+        median_rmse(predicted_summary, worst_end_to_end)
+        - median_rmse(predicted_summary, best_end_to_end)
+    )
+    if best_shape == worst_end_to_end:
+        ranking_note = (
+            f"`{best_shape}` remains the best shape model and the weakest of the three "
+            "end to end, because it consumes every anchor structurally while the "
+            "learned shapes partly absorb anchor error."
+        )
+    else:
+        ranking_note = (
+            f"`{best_shape}` is the best shape model, and the weakest end to end is "
+            f"`{worst_end_to_end}` — no longer the same track, which is worth "
+            "investigating rather than narrating."
+        )
+    # Wrapped to match the hand-wrapped prose around it; the sentence is assembled at
+    # runtime, so without this it lands as one 200-character line.
+    ranking_note = textwrap.fill(ranking_note, width=85)
 
     cleaning = pd.read_csv("data/curve_cleaning_log.csv")
     descriptors = pd.read_csv("data/curve_descriptors.csv")
+
+    # The rows every curve-derived target rests on, counted rather than quoted.
+    curve_rows = frame[frame["curve_file"].notna() & frame["fracture_MPa"].notna()]
+    n_ratio_curves = int(descriptors["post_uts_drop_ratio"].notna().sum())
 
     shap_notes = {}
     for target, model_name in [
@@ -249,13 +296,14 @@ scale is `uts_MPa`, which at inference is itself predicted, so its R² here is s
 against measured UTS and is an upper bound rather than an end-to-end figure.
 
 This table ranks the best *regression* per target. Two anchors are not regressed at
-all, and for one of them the table is therefore not the shipped path:
+all, so for neither of them is this table the shipped path:
 
 {_markdown(best_table)}
 
 - **`fracture_MPa` ships as a constant, not as the RandomForest above.** The best
   regression reaches R² {float(best.loc[best.target == 'fracture_MPa', 'r2'].iloc[0]):.3f}; multiplying UTS by the fixed measured median
-  ratio {POST_UTS_DROP_RATIO} reaches 0.708 on the same rows, so the constant ships. See §4.
+  ratio {POST_UTS_DROP_RATIO} reaches {fracture_constant_r2:.3f} on the same rows — against measured UTS, so
+  an upper bound — so the constant ships. See §4.
 - **`fracture_strain_pct` likewise ships as `uniform_strain_pct / {UNIFORM_TO_FRACTURE_STRAIN_RATIO}`**, not as the
   Ridge model above.
 
@@ -279,7 +327,9 @@ space; no model for it is shipped.
   a fixed ratio of UTS than as anything learned: if the ratio itself cannot be
   predicted, its median is the best available estimator, and being bounded in (0, 1]
   it also forces σ_f < σ_u. Regressing σ_f reached R² {fracture_direct_r2:.3f} directly and
-  {float(best.loc[best.target == 'fracture_MPa', 'r2'].iloc[0]):.3f} through the ratio route, against 0.708 for the constant.
+  {fracture_ratio_r2:.3f} through the ratio route, against {fracture_constant_r2:.3f} for the constant. Both ratio
+  figures scale by *measured* UTS, so both are upper bounds rather than end-to-end
+  results; only the direct figure needs no scale.
 - `hardness_HV` is skipped: 28 rows from only 5 papers is below the minimum for
   meaningful grouped CV.
 
@@ -287,14 +337,22 @@ space; no model for it is shipped.
 
 {chr(10).join(f'- `{target}`: {note}' for target, note in shap_notes.items())}
 
+These attributions are **in-sample**: `fit_final_model` fits on every row carrying the
+target and `shap_values_for` then explains those same rows. That is standard practice
+for a global importance ranking — SHAP explains a fitted model, not its generalization —
+but it means the rankings say what each model *used*, not how well it would transfer.
+Held-out performance is the R² column in the table above.
+
 Figures: `figures/shap_joint_efficiency_uts.png`,
 `figures/shap_joint_efficiency_yield.png`, `figures/shap_uniform_strain_pct.png`.
 
 ### Feature importance by alloy class
 
 Mean |SHAP| within each class, from the same fitted models — a partition of their
-attributions, not per-class models, which 227 rows over 27 families cannot support.
-Classes below 10 rows pool into `other` rather than being dropped.
+attributions, not per-class models, which {len(frame)} rows over {frame['alloy_family'].nunique()} families cannot support.
+Classes below {MIN_CLASS_ROWS} rows pool into `other` rather than being dropped. Features are ranked
+for plotting by their row-weighted mean across classes, so a thin class cannot displace
+a feature that dominates most of the dataset.
 
 Read with one caveat. `E_GPa` tops every global ranking, but it is looked up from
 alloy family and temperature-corrected, so it encodes *which alloy at what
@@ -323,16 +381,14 @@ pipeline no user could obtain.
 {_markdown(predicted_summary, 2)}
 
 The gap between these two tables is the headline result: the shape models are
-already good ({median_rmse(oracle_summary, 'analytic_RO'):.2f} % for the best),
+already good ({median_rmse(oracle_summary, best_shape):.2f} % for `{best_shape}`, the best of the three),
 and end-to-end error is dominated by anchor prediction rather than by curve
 construction — a factor of roughly
-{median_rmse(predicted_summary, best_end_to_end) / median_rmse(oracle_summary, 'analytic_RO'):.1f}x.
+{median_rmse(predicted_summary, best_end_to_end) / median_rmse(oracle_summary, best_shape):.1f}x.
 
-`analytic_RO` remains the best shape model and the weakest of the three end to end,
-because it consumes every anchor structurally while the learned shapes partly absorb
-anchor error. The margin is now small: {median_rmse(predicted_summary, 'analytic_RO'):.2f} % against
-{median_rmse(predicted_summary, best_end_to_end):.2f} % for `{best_end_to_end}`, which is the whole spread
-across the three tracks. Coupling σ_f and ε_f to their parent anchors is what closed
+{ranking_note} The margin is now small: {median_rmse(predicted_summary, shipped_track):.2f} % for the shipped
+`{shipped_track}` against {median_rmse(predicted_summary, best_end_to_end):.2f} % for `{best_end_to_end}`, and the full spread
+across the three tracks is {end_to_end_spread:.2f} points. Coupling σ_f and ε_f to their parent anchors is what closed
 most of that gap: against the figures published before those couplings — 16.52 %
 for `analytic_RO` and 14.36 % for `fPCA`, quoted as a historical record rather than
 recomputed here — the gap was 2.2 points. `analytic_RO` gained most because it was
@@ -357,8 +413,11 @@ knee-point selection on the normalized front) minimizes three conflicting object
 distance from the Stage-1 predictions, physical inconsistency, and curve roughness. A
 self-consistent anchor set is returned untouched.
 
-Two of the five consistency checks can no longer fail, because the anchors they
-constrain are now derived rather than predicted:
+Its decision vector is those same three anchors, not five. σ_f and ε_f are derived from
+each candidate's own σ_u and ε_u inside the objective evaluation, exactly as the shipped
+predictor derives them, so two of the five consistency checks are unreachable rather
+than merely usually satisfied — including for the refined anchor set the dashboard
+displays:
 
 | check | status |
 |---|---|
@@ -366,9 +425,10 @@ constrain are now derived rather than predicted:
 | `eps_u < eps_f` | structurally satisfied — ε_f is ε_u / {UNIFORM_TO_FRACTURE_STRAIN_RATIO} |
 | `sigma_y < 0.98 sigma_u` | can still fail — yield and ultimate are predicted independently |
 | `eps_u > eps_y` | can still fail — uniform strain is predicted, ε_y follows from E and σ_y |
-| hardening exponent plausible | can still fail — it is implied by all four stress/strain anchors jointly |
+| hardening exponent plausible | can still fail — implied jointly by σ_y, σ_u, ε_u and E |
 
-So the optimizer has real work left, on a narrower problem than before.
+So the optimizer has real work left, on a narrower problem than before: a
+three-dimensional search where it was five-dimensional.
 
 Both couplings were adopted on measured evidence, not for tidiness:
 
@@ -377,10 +437,13 @@ Both couplings were adopted on measured evidence, not for tidiness:
   {UNIFORM_TO_FRACTURE_STRAIN_RATIO} eliminates that by construction *and* improves accuracy (fracture
   strain R² 0.340 → 0.387).
 - Predicting σ_f directly reached R² 0.119 against a −0.014 floor and violated
-  `sigma_f <= sigma_u` on 5 of 43 rows. The constant ratio {POST_UTS_DROP_RATIO} reaches 0.708 against
-  measured UTS with no violations, and the ratio itself is unpredictable (every
-  learner below its own −0.088 floor). Because the scale is predicted UTS at
-  inference, 0.708 is an upper bound; the end-to-end consequence is in §3.
+  `sigma_f <= sigma_u` on 5 of 43 rows. The constant ratio {POST_UTS_DROP_RATIO} reaches {fracture_constant_r2:.3f} against
+  measured UTS on {constant_ratio['n']} rows from {constant_ratio['n_papers']} papers with {constant_ratio['n_violations']} violations, and the ratio
+  itself is unpredictable (every learner below its own −0.088 floor). That figure is
+  scored out of fold with the median re-derived from each *training* fold, so it carries
+  no leak from the rows it scores; the shipped constant is the global median. Because the
+  scale is predicted UTS at inference, {fracture_constant_r2:.3f} is an upper bound rather than an
+  end-to-end figure; the end-to-end consequence is in §3.
 
 ## 5. Limitations
 
@@ -393,15 +456,15 @@ Both couplings were adopted on measured evidence, not for tidiness:
 - **{int(cleaning['elastic_reconstructed'].sum())} of {len(cleaning)} curves have a
   reconstructed elastic branch**, flagged in `data/curve_cleaning_log.csv`. That
   region is synthetic and must not be presented as measured.
-- **A constant σ_f/σ_u ratio discards real variation.** Across the 43 curves the
-  measured ratio has standard deviation {descriptors['post_uts_drop_ratio'].std():.3f} over a range of
+- **A constant σ_f/σ_u ratio discards real variation.** Across the {n_ratio_curves} curves that
+  carry one, the measured ratio has standard deviation {descriptors['post_uts_drop_ratio'].std():.3f} over a range of
   {descriptors['post_uts_drop_ratio'].min():.3f}–{descriptors['post_uts_drop_ratio'].max():.3f}, so how deeply a joint softens after necking genuinely
   differs between welds. Fixing it at {POST_UTS_DROP_RATIO} means the predicted post-UTS descent
   never responds to alloy, temperature or process. That variation is discarded because
   it is not recoverable from these features — see the `post_uts_drop_ratio` row in §2,
   where every learner scores below its own mean-predictor floor — not because it does
   not exist.
-- **Curve-derived targets rest on 43 curves from 13 papers.** Grouped CV on so few
+- **Curve-derived targets rest on {len(curve_rows)} curves from {paper_group(curve_rows).nunique()} papers.** Grouped CV on so few
   groups gives wide uncertainty; the extreme high-temperature rows
   (`dak2025b` at 750-850 °C) dominate the worst-case errors.
 - **One paper-level discrepancy is unresolved**: `rhode2024_fig6a_cr` has a traced
