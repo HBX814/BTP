@@ -1379,6 +1379,48 @@ Done when all of the following hold:
 5. `README.md` quotes no superseded number.
 6. The new end-to-end bake-off median RMSE is stated plainly, improvement or regression.
 
+## Known follow-ups, parked at merge
+
+The final whole-branch review and its fix wave closed three blockers, two Important
+findings and ten minors. Seven items were adjudicated non-blocking and deliberately
+left. Recorded here rather than in a scratch ledger, because the next plan writes the
+thesis methodology chapter from this code and should know what is outstanding.
+
+**From the fix wave itself — do these two before the thesis chapters:**
+
+1. `src/models/nsga_refine.py` — `_evaluate` scores its roughness objective on
+   `analytic_curve(candidate.validate())`, while `refine_anchors` now returns
+   `validate_preserving_couplings(...)`. Where plain `validate()` raises ε_u to clear
+   the elastic limit the two disagree on ε_f (measured 1.2330 vs 1.4797 for
+   E 70 / σ_y 560 / σ_u 620 / ε_u 1.0), so the knee point is chosen against a slightly
+   shorter curve than the returned anchors produce. Before the fix both sites agreed;
+   the fix introduced the divergence. Bounded — it cannot break a coupling or a
+   published number — and closed by using `validate_preserving_couplings` in both.
+2. No test fails if `refine_anchors`' closing `validate_preserving_couplings` is
+   reverted to plain `.validate()`. `test_a_refined_set_still_carries_both_derived_couplings`
+   uses E 200 / ε_u 12, which never triggers the ε_u clamp, so both functions return
+   identical values there. This is the subtlest part of the σ_f work and currently the
+   most likely thing to regress silently. A unit test on the E 70 / σ_y 560 / ε_u 1.0
+   set closes it.
+
+**Triaged non-blocking by the final review, lower priority:**
+
+3. No automated test runs `run_bakeoff` end to end. The absence of one is why a
+   `KeyError` survived a whole task on this branch; a small-frame smoke test would give
+   durable cover.
+4. The non-finite anchor fallback in `_anchors_for_row` is covered for `uts_MPa` only,
+   not `yield_MPa` or `uniform_strain_pct`.
+5. `tests/models/test_train.py`'s caveat test asserts only `"measured" in note`. The
+   shipped note is substantively right, but the assertion would pass a future note that
+   keeps the word and drops the substance. Add `"upper bound"` and `"predicted"`.
+6. `final_report.py` fits and explains each SHAP target twice — once for the global
+   figure, once for the by-class breakdown. Correct, just six fits where three would do.
+7. Report §2 phrases 0.708 as what "the fixed measured median ratio 0.84" achieves.
+   Strictly the fixed 0.84 scores 0.724; 0.708 is the honest per-training-fold figure,
+   and §4 spells the distinction out. The error leans conservative — the lower number is
+   the published one — but the §2 wording is imprecise, as is the same phrasing in
+   `curve.py` and `curve_bakeoff.py`.
+
 ## Notes for the implementer
 
 - **The end-to-end number may get worse.** Task 3 removes a Ridge ε_f model the bake-off was using and the predictor was not. That model may have been flattering the score. If the number regresses, that is the correct result — the previous figure described a pipeline nobody could run. Report it, do not tune to recover it.
