@@ -242,19 +242,49 @@ def _out_of_fold_predictions(
     return predictions
 
 
+def _usable_rows_and_groups(
+    frame: pd.DataFrame, target: str
+) -> tuple[pd.DataFrame, pd.Series, int]:
+    """Row selection and paper groups shared by every grouped-CV entry point.
+
+    Drops rows missing ``target``, then -- for ``LOG_TARGETS`` -- rows that are
+    non-positive, since those targets are fit in log space and a non-positive value
+    has no log. This used to be duplicated: ``cross_validate_target`` applied the
+    filter and ``out_of_fold_predictions`` did not, so a caller asking for a
+    LOG_TARGETS member with any non-positive row got a different row set (and, in
+    practice, a crash out of sklearn's finite-value check on ``log(0)``) than the one
+    behind the reported score. One function, called from both places, so that gap
+    cannot reopen by one of the two being edited without the other.
+    """
+    usable = frame[frame[target].notna()].copy()
+    if target in LOG_TARGETS:
+        usable = usable[usable[target] > 0]
+    groups = paper_group(usable)
+    return usable, groups, groups.nunique()
+
+
 def out_of_fold_predictions(
     frame: pd.DataFrame, target: str, model: str
 ) -> tuple[np.ndarray, np.ndarray]:
     """Measured values and their out-of-fold predictions, grouped by paper.
 
-    A public seam over the same machinery the scoring functions use, so a diagnostic
-    caller gets held-out predictions without rebuilding the splitter -- and without a
-    second copy of the fold logic drifting away from the one that produces the
-    reported scores.
+    A public seam over the same machinery the scoring functions use: row selection
+    and grouping come from ``_usable_rows_and_groups``, the same helper
+    ``cross_validate_target`` calls, so a diagnostic caller gets held-out
+    predictions over the identical rows and folds behind the reported scores --
+    not a second copy of that selection logic liable to drift from it.
+
+    Raises ``ValueError`` if ``target`` has fewer than ``MIN_GROUPS_FOR_CV`` papers,
+    the same floor ``cross_validate_target`` applies before it will report a score,
+    rather than letting ``GroupKFold`` fail on too few groups to split.
     """
-    usable = frame[frame[target].notna()]
-    groups = paper_group(usable)
-    splitter = GroupKFold(n_splits=min(MAX_FOLDS, groups.nunique()))
+    usable, groups, n_groups = _usable_rows_and_groups(frame, target)
+    if n_groups < MIN_GROUPS_FOR_CV:
+        raise ValueError(
+            f"{target} has {n_groups} papers; below the {MIN_GROUPS_FOR_CV}-group "
+            "minimum for grouped CV"
+        )
+    splitter = GroupKFold(n_splits=min(MAX_FOLDS, n_groups))
     predictions = _out_of_fold_predictions(usable, target, model, splitter, groups)
     return usable[target].to_numpy(dtype=float), predictions
 
@@ -424,13 +454,7 @@ def cross_validate_target(
     scoring rather than averaging per-fold R-squared: with folds of 8-40 rows,
     per-fold R-squared is extremely unstable and averaging it is misleading.
     """
-    usable = frame[frame[target].notna()].copy()
-    if target in LOG_TARGETS:
-        # log space requires strictly positive values; a non-positive strength is a
-        # data error rather than a value to fit.
-        usable = usable[usable[target] > 0]
-    groups = paper_group(usable)
-    n_groups = groups.nunique()
+    usable, groups, n_groups = _usable_rows_and_groups(frame, target)
 
     if n_groups < MIN_GROUPS_FOR_CV:
         return pd.DataFrame(

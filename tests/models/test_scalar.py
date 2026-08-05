@@ -244,6 +244,30 @@ class TestOutOfFoldPredictions:
 
         assert reproduced_r2 == pytest.approx(reported_r2, abs=1e-6)
 
+    def test_reproduces_the_r2_for_a_log_target_with_a_non_positive_row(self):
+        """uts_MPa is a LOG_TARGETS member: cross_validate_target drops non-positive
+        rows before fitting in log space. A seam that only checks .notna() would see
+        one extra row here and score a different set than the one behind the
+        reported r2 -- this is the case that matters, not just a well-behaved target."""
+        frame = synthetic_frame()
+        frame.loc[frame.index[0], "uts_MPa"] = 0.0
+
+        actual, predicted = out_of_fold_predictions(frame, "uts_MPa", "LightGBM")
+        assert len(actual) == (frame["uts_MPa"].notna() & (frame["uts_MPa"] > 0)).sum()
+
+        reproduced_r2 = r2_score(actual, predicted)
+        scores = cross_validate_target(frame, "uts_MPa", ["LightGBM"])
+        reported_r2 = scores[scores["model"] == "LightGBM"]["r2"].iloc[0]
+        assert reproduced_r2 == pytest.approx(reported_r2, abs=1e-6)
+
+    def test_raises_a_clear_error_rather_than_an_unhandled_groupkfold_failure(self):
+        """cross_validate_target declines (returns a '(skipped)' row) below
+        MIN_GROUPS_FOR_CV rather than handing GroupKFold too few groups to split.
+        The seam must decline the same way, not let GroupKFold raise on its own."""
+        frame = synthetic_frame(n_papers=3)
+        with pytest.raises(ValueError, match=str(MIN_GROUPS_FOR_CV)):
+            out_of_fold_predictions(frame, "joint_efficiency_uts", "LightGBM")
+
 
 class TestFitFinalModel:
     def test_fits_on_every_available_row(self):
