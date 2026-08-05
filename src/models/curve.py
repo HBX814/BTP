@@ -168,6 +168,53 @@ class CurveAnchors:
         return self.elastic_limit_strain_pct() + offset_pct
 
 
+def couple_derived_anchors(
+    E_GPa: float, yield_MPa: float, uts_MPa: float, uniform_strain_pct: float
+) -> CurveAnchors:
+    """Complete the three regressed anchors into a full set, deriving sigma_f and eps_f.
+
+    The single definition of the two couplings, so the predictor, the bake-off and the
+    NSGA-II refinement cannot drift apart on what "derived" means -- which they did
+    once before, when the bake-off fitted a Ridge model for eps_f that no shipped path
+    used.
+
+    Deliberately does *not* validate. ``physics_violation`` has to see a candidate's
+    raw yield and uniform strain to score them: ``validate`` clamps sigma_y to
+    0.98 sigma_u and raises eps_u above the elastic limit, so validating first would
+    report every candidate as consistent and leave the optimiser a flat landscape.
+    """
+    return CurveAnchors(
+        E_GPa=E_GPa,
+        yield_MPa=yield_MPa,
+        uts_MPa=uts_MPa,
+        uniform_strain_pct=uniform_strain_pct,
+        fracture_MPa=uts_MPa * POST_UTS_DROP_RATIO,
+        fracture_strain_pct=uniform_strain_pct / UNIFORM_TO_FRACTURE_STRAIN_RATIO,
+    )
+
+
+def validate_preserving_couplings(anchors: CurveAnchors) -> CurveAnchors:
+    """``validate`` an anchor set, then re-derive sigma_f and eps_f from the result.
+
+    Needed because ``validate`` repairs eps_f against the *ordering* ``eps_f > eps_u``
+    and not against the ratio. If it raises eps_u to clear the elastic limit -- which
+    happens for a low-modulus alloy with a high yield, e.g. E 70 GPa with sigma_y
+    560 MPa puts the limit at 0.8 percent strain -- it then leaves eps_f at
+    1.001 x eps_u rather than eps_u / 0.811. The coupling the report calls structural
+    would hold everywhere except the one case that exercised it.
+
+    Only for anchor sets whose sigma_f and eps_f are *meant* to be derived. Measured or
+    oracle anchor sets carry their own sigma_f and must go through plain ``validate``.
+    """
+    ordered = anchors.validate()
+    return couple_derived_anchors(
+        E_GPa=ordered.E_GPa,
+        yield_MPa=ordered.yield_MPa,
+        uts_MPa=ordered.uts_MPa,
+        uniform_strain_pct=ordered.uniform_strain_pct,
+    )
+
+
 def curve_matrix(curves: dict[str, pd.DataFrame]) -> tuple[np.ndarray, list[str]]:
     """Stack cleaned curves into a normalized shape matrix ``psi(tau)``.
 

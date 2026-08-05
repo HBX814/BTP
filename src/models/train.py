@@ -31,6 +31,7 @@ from src.models.curve_bakeoff import ANCHOR_MODELS, FITTED_ANCHORS
 from src.models.predictor import POST_UTS_DROP_RATIO, UNIFORM_TO_FRACTURE_STRAIN_RATIO
 from src.models.scalar import (
     INDIRECT_ROUTES,
+    evaluate_constant_ratio_route,
     make_pipeline,
     paper_group,
 )
@@ -62,29 +63,40 @@ CROSS_VALIDATED_R2 = {
     "uniform_strain_pct": 0.359,
 }
 
-# Anchors computed from other anchors rather than fitted. Recorded in the manifest
-# anyway: a reader who found only three models where the curve needs five anchors
-# would reasonably assume two were forgotten.
-DERIVED_ANCHORS = {
-    "fracture_strain_pct": {
-        "derivation": f"uniform_strain_pct / {UNIFORM_TO_FRACTURE_STRAIN_RATIO}",
-        "cv_r2": 0.387,
-        "note": (
-            "predicting this independently violated eps_u < eps_f on 47 % of rows; "
-            "deriving it is both consistent and more accurate"
-        ),
-    },
-    "fracture_MPa": {
-        "derivation": f"uts_MPa x {POST_UTS_DROP_RATIO}",
-        "cv_r2": 0.708,
-        "note": (
-            "direct regression scored 0.119 against a -0.014 floor and put sigma_f "
-            "above sigma_u on 5 of 43 rows. The 0.708 here is scored against "
-            "measured UTS, so it is an upper bound, not an end-to-end figure: at "
-            "inference the scale is predicted UTS"
-        ),
-    },
-}
+def derived_anchor_entries(frame: pd.DataFrame) -> dict:
+    """Anchors computed from other anchors rather than fitted, with their scores.
+
+    Recorded in the manifest anyway: a reader who found only three models where the
+    curve needs five anchors would reasonably assume two were forgotten.
+
+    ``fracture_MPa``'s score is *measured* here rather than quoted, which is why this
+    is a function of the frame instead of a module constant. It is the number the
+    decision to derive sigma_f rests on, and a literal hardcoded in the generator is
+    the weak form of a hand-edited number: nothing would catch it drifting away from
+    what the data says. ``evaluate_constant_ratio_route`` re-derives the ratio from
+    each training fold, so the figure carries no leak from the fold it scores.
+    """
+    constant_route = evaluate_constant_ratio_route(frame, "fracture_MPa")
+    return {
+        "fracture_strain_pct": {
+            "derivation": f"uniform_strain_pct / {UNIFORM_TO_FRACTURE_STRAIN_RATIO}",
+            "cv_r2": 0.387,
+            "note": (
+                "predicting this independently violated eps_u < eps_f on 47 % of rows; "
+                "deriving it is both consistent and more accurate"
+            ),
+        },
+        "fracture_MPa": {
+            "derivation": f"uts_MPa x {POST_UTS_DROP_RATIO}",
+            "cv_r2": round(constant_route["r2"], 3),
+            "note": (
+                "direct regression scored 0.119 against a -0.014 floor and put sigma_f "
+                f"above sigma_u on 5 of 43 rows. The {constant_route['r2']:.3f} here is "
+                "scored against measured UTS, so it is an upper bound, not an "
+                "end-to-end figure: at inference the scale is predicted UTS"
+            ),
+        },
+    }
 
 
 def dataset_fingerprint(frame: pd.DataFrame) -> str:
@@ -147,7 +159,7 @@ def train_and_save(
     entries.extend(
         {"target": target, "learner": None, "route": "derived",
          "artifact": None, **detail}
-        for target, detail in DERIVED_ANCHORS.items()
+        for target, detail in derived_anchor_entries(frame).items()
     )
 
     manifest = {
@@ -161,8 +173,12 @@ def train_and_save(
             "elastic_branch": "sigma = E eps, E from the temperature-corrected reference",
             "curve_between_anchors": "Ramberg-Osgood eps(sigma), exponent solved from the anchors",
             "hollomon_K_and_n": "closed form from the predicted anchors (direct ML scored below the mean floor)",
+            # Interpolated, not spelled out: the sibling "derivation" fields above
+            # already interpolate the same two ratios, so a literal here could state a
+            # ratio the manifest's own post_uts_drop_ratio key contradicts.
             "derived_anchors": (
-                "sigma_f = sigma_u x 0.84 and eps_f = eps_u / 0.811, both constant "
+                f"sigma_f = sigma_u x {POST_UTS_DROP_RATIO} and "
+                f"eps_f = eps_u / {UNIFORM_TO_FRACTURE_STRAIN_RATIO}, both constant "
                 "ratios measured over the 43 curves; each beat regression and makes "
                 "its ordering constraint hold by construction"
             ),

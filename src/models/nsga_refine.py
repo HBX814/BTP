@@ -4,23 +4,37 @@ Why refinement targets the anchors
 ----------------------------------
 
 The bake-off decomposed curve error into shape error and anchor error by rerunning
-every track with measured scalars substituted for predicted ones:
+every track twice: once with the Stage-1 predicted scalars, once with each curve's
+measured scalars substituted for them.
 
-    track         shape error (oracle anchors)   end-to-end (predicted anchors)
-    analytic_RO                    4.61 %                        17.15 %
-    mean_shape                     6.03 %                        14.39 %
-    fPCA                           7.54 %                        14.36 %
+The shape models are already good -- handed the right anchors, analytic Ramberg-Osgood
+reproduces a digitized curve to under 5 percent of peak stress, the best of the three
+tracks. Handed predicted anchors its error is roughly three times that, and it becomes
+the *weakest* of the three, because it consumes every anchor structurally while the
+learned shapes partly absorb anchor error. So end-to-end error is dominated by the
+Stage-1 anchor predictions, not by the curve construction.
 
-The shape models are already good -- analytic Ramberg-Osgood reproduces a digitized
-curve to 4.6 percent of peak stress when handed the right anchors. End-to-end error
-is roughly three times that, so it is dominated by the Stage-1 anchor predictions,
-not by the curve construction.
+The figures behind those statements are in ``reports/final_report.md`` §3 and are
+regenerated from the data on every run. They are described rather than quoted here
+because they have already moved once, and a docstring copy went stale silently while
+the thesis methodology is written from these docstrings.
 
-That is what this stage addresses. The five anchors are predicted by five independent
-regressions, so nothing forces them to be mutually consistent: a predicted yield can
-exceed a predicted ultimate, a uniform strain can exceed a fracture strain, and the
+That is what this stage addresses. Three of the five anchors -- sigma_y, sigma_u and
+eps_u -- come from independent regressions, so nothing forces those three to be
+mutually consistent: a predicted yield can exceed a predicted ultimate, a uniform
+strain can fall below the strain the elastic line has already reached, and the
 hardening exponent those anchors imply can fall outside anything a metal exhibits.
 Each such case produces a visibly wrong curve.
+
+The remaining two, sigma_f and eps_f, are not searched over at all. They are derived
+from each candidate's own sigma_u and eps_u through the constant ratios in
+``src.models.curve``, exactly as ``CurvePredictor`` derives them, so
+``sigma_f <= sigma_u`` and ``eps_u < eps_f`` cannot be violated inside this
+optimiser's evaluation loop either. Searching them independently is what the earlier
+version did, and it left the two orderings breakable in the one place claiming they
+held by construction: sigma_f free to +30 percent against sigma_u free to -15 percent
+puts 0.84 x 1.30 above 0.85, i.e. a candidate with its fracture stress above its
+ultimate.
 
 NSGA-II searches for an anchor set that is simultaneously close to what the models
 predicted, physically self-consistent, and smooth. Three objectives, because they
@@ -55,36 +69,55 @@ from pymoo.optimize import minimize
 from pymoo.termination import get_termination
 
 from src.curves.clean import curve_roughness
-from src.models.curve import CurveAnchors, analytic_curve, raw_hardening_exponent
+from src.models.curve import (
+    CurveAnchors,
+    analytic_curve,
+    couple_derived_anchors,
+    raw_hardening_exponent,
+    validate_preserving_couplings,
+)
 
-# How far each anchor may move from its predicted value, as a relative fraction.
-# Strengths are predicted well (yield R2 0.934, UTS 0.837) so they are held tightly;
-# strains are predicted far less well (fracture strain R2 0.325) so they are given
-# room to move.
+"""How far each refined anchor may move from its predicted value, as a relative
+fraction.
+
+Only the three regressed anchors appear. sigma_f and eps_f are derived from sigma_u and
+eps_u inside the problem, so they already move exactly as far as their parents do and a
+bound of their own would be a bound on nothing.
+
+Strengths are predicted well (yield R2 0.934, UTS 0.837) so they are held tightly.
+Uniform strain is not (R2 0.359, and the fracture strain derived from it reaches only
+0.387), so it is given room to move.
+"""
 SEARCH_BOUNDS = {
     "yield_MPa": 0.25,
     "uts_MPa": 0.15,
     "uniform_strain_pct": 0.60,
-    "fracture_MPa": 0.30,
-    "fracture_strain_pct": 0.60,
 }
 
-# Relative weight on each anchor's deviation term, reflecting how much its Stage-1
-# prediction is trusted.
+"""Relative weight on each anchor's deviation term, reflecting how much its Stage-1
+prediction is trusted.
+
+sigma_f and eps_f carry no weight of their own: their deviation is a fixed multiple of
+sigma_u's and eps_u's, so weighting them separately would only count the same two
+movements twice.
+"""
 ANCHOR_WEIGHTS = {
     "yield_MPa": 1.0,
     "uts_MPa": 1.5,
     "uniform_strain_pct": 0.5,
-    "fracture_MPa": 0.7,
-    "fracture_strain_pct": 0.5,
 }
 
+"""The decision variables, in the order the optimiser packs them into ``x``.
+
+Three, not five. Dropping sigma_f and eps_f is what makes the derived couplings hold
+inside the search as well as outside it; it also shrinks the search space by two
+dimensions and turns two of ``physics_violation``'s terms from usually-zero into
+unreachable.
+"""
 ANCHOR_ORDER = [
     "yield_MPa",
     "uts_MPa",
     "uniform_strain_pct",
-    "fracture_MPa",
-    "fracture_strain_pct",
 ]
 
 # Hardening exponents observed in metals. Values outside this are a symptom of
@@ -110,6 +143,12 @@ def physics_violation(anchors: CurveAnchors) -> float:
     Zero when every ordering holds and the implied hardening exponent is plausible.
     Each term is relative, so the penalties are comparable across alloys spanning
     50-2159 MPa.
+
+    The sigma_f and eps_f terms cannot fire on a candidate this module constructs, since
+    both are derived from their parents. They are kept because this function is public
+    and is also called on the *raw* Stage-1 anchors by ``CurvePredictor.predict`` and on
+    hand-built sets by the tests, where nothing guarantees the couplings; a guard that
+    costs two comparisons is worth keeping over a silent assumption.
     """
     penalty = 0.0
 
@@ -163,7 +202,11 @@ def anchor_deviation(candidate: CurveAnchors, predicted: CurveAnchors) -> float:
 
 
 class CurveRefinementProblem(ElementwiseProblem):
-    """Three-objective anchor refinement for one specimen."""
+    """Three-objective refinement over the three regressed anchors of one specimen.
+
+    Three objectives and, separately, three decision variables: sigma_f and eps_f are
+    functions of sigma_u and eps_u rather than free parameters. See ``ANCHOR_ORDER``.
+    """
 
     def __init__(self, predicted: CurveAnchors):
         self.predicted = predicted
@@ -181,8 +224,13 @@ class CurveRefinementProblem(ElementwiseProblem):
         )
 
     def _candidate(self, x: np.ndarray) -> CurveAnchors:
-        values = dict(zip(ANCHOR_ORDER, x))
-        return CurveAnchors(E_GPa=self.predicted.E_GPa, **values)
+        """The anchor set one decision vector stands for, sigma_f and eps_f derived.
+
+        Unvalidated on purpose: ``_evaluate`` scores this candidate's raw sigma_y and
+        eps_u, which ``validate`` would have already repaired.
+        """
+        values = dict(zip(ANCHOR_ORDER, (float(v) for v in x)))
+        return couple_derived_anchors(E_GPa=self.predicted.E_GPa, **values)
 
     def _evaluate(self, x, out, *args, **kwargs):
         candidate = self._candidate(x)
@@ -219,9 +267,13 @@ def refine_anchors(
 ) -> RefinementResult:
     """Refine an anchor set with NSGA-II, if it needs refining.
 
-    A self-consistent anchor set is returned untouched. Running the optimiser anyway
-    would move a good prediction for no benefit, and would make the pipeline's output
-    depend on optimiser noise rather than on the models.
+    A self-consistent anchor set is returned untouched -- ordering-repaired but with
+    its own sigma_f and eps_f, not re-derived. Running the optimiser anyway would move a
+    good prediction for no benefit, and would make the pipeline's output depend on
+    optimiser noise rather than on the models.
+
+    A *refined* set, by contrast, always carries derived sigma_f and eps_f, because the
+    optimiser only ever searched the three regressed anchors.
     """
     initial_violation = physics_violation(predicted)
     if initial_violation <= violation_threshold:
@@ -249,7 +301,9 @@ def refine_anchors(
     front = np.atleast_2d(result.F)
     solutions = np.atleast_2d(result.X)
     index = knee_point(front)
-    refined = problem._candidate(solutions[index]).validate()
+    # validate_preserving_couplings, not validate: the ordering repair must not be
+    # allowed to knock eps_f off eps_u / UNIFORM_TO_FRACTURE_STRAIN_RATIO on the way out.
+    refined = validate_preserving_couplings(problem._candidate(solutions[index]))
 
     final_violation = float(front[index][1])
     return RefinementResult(

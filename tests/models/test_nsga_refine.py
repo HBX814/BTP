@@ -1,7 +1,12 @@
 import numpy as np
 import pytest
 
-from src.models.curve import CurveAnchors, raw_hardening_exponent
+from src.models.curve import (
+    POST_UTS_DROP_RATIO,
+    UNIFORM_TO_FRACTURE_STRAIN_RATIO,
+    CurveAnchors,
+    raw_hardening_exponent,
+)
 from src.models.nsga_refine import (
     ANCHOR_ORDER,
     PLAUSIBLE_N_RANGE,
@@ -65,11 +70,19 @@ class TestAnchorDeviation:
         assert anchor_deviation(far, a) > anchor_deviation(near, a)
 
     def test_weights_ultimate_more_than_strain(self):
-        """UTS is predicted far better than fracture strain, so it is trusted more."""
+        """UTS is predicted far better than uniform strain, so it is trusted more."""
         a = consistent()
+        # Both moved by the same 10 percent, so only the weights differ.
         moved_uts = CurveAnchors(200.0, 300.0, 660.0, 12.0, 520.0, 25.0)
-        moved_strain = CurveAnchors(200.0, 300.0, 600.0, 12.0, 520.0, 27.5)
+        moved_strain = CurveAnchors(200.0, 300.0, 600.0, 13.2, 520.0, 25.0)
         assert anchor_deviation(moved_uts, a) > anchor_deviation(moved_strain, a)
+
+    def test_ignores_the_derived_anchors(self):
+        """sigma_f and eps_f are functions of their parents, so counting them as well
+        would weigh the same two movements twice."""
+        a = consistent()
+        moved_derived = CurveAnchors(200.0, 300.0, 600.0, 12.0, 400.0, 40.0)
+        assert anchor_deviation(moved_derived, a) == pytest.approx(0.0)
 
 
 class TestKneePoint:
@@ -103,9 +116,37 @@ class TestRefinementProblem:
     def test_evaluates_to_three_objectives(self):
         problem = CurveRefinementProblem(consistent())
         out = {}
-        problem._evaluate(np.array([300.0, 600.0, 12.0, 520.0, 25.0]), out)
+        problem._evaluate(np.array([300.0, 600.0, 12.0]), out)
         assert len(out["F"]) == 3
         assert all(np.isfinite(out["F"]))
+
+    def test_searches_only_the_three_regressed_anchors(self):
+        """sigma_f and eps_f are derived, so they must not be decision variables.
+
+        With them free, sigma_f at +30 % against sigma_u at -15 % put a candidate's
+        fracture stress above its ultimate -- inside the very loop whose report section
+        claims that ordering cannot fail.
+        """
+        problem = CurveRefinementProblem(consistent())
+        assert problem.n_var == 3
+        assert ANCHOR_ORDER == ["yield_MPa", "uts_MPa", "uniform_strain_pct"]
+        assert "fracture_MPa" not in SEARCH_BOUNDS
+        assert "fracture_strain_pct" not in SEARCH_BOUNDS
+
+    def test_every_candidate_satisfies_both_couplings(self):
+        """Not sampled optimism: the corners of the search box are checked too."""
+        problem = CurveRefinementProblem(consistent())
+        for x in [problem.xl, problem.xu, (problem.xl + problem.xu) / 2,
+                  np.array([problem.xu[0], problem.xl[1], problem.xl[2]])]:
+            candidate = problem._candidate(np.asarray(x, dtype=float))
+            assert candidate.fracture_MPa == pytest.approx(
+                candidate.uts_MPa * POST_UTS_DROP_RATIO
+            )
+            assert candidate.fracture_strain_pct == pytest.approx(
+                candidate.uniform_strain_pct / UNIFORM_TO_FRACTURE_STRAIN_RATIO
+            )
+            assert candidate.fracture_MPa < candidate.uts_MPa
+            assert candidate.uniform_strain_pct < candidate.fracture_strain_pct
 
 
 class TestRefineAnchors:
@@ -124,11 +165,30 @@ class TestRefineAnchors:
 
     def test_improves_reversed_strains(self):
         bad = CurveAnchors(113.8, 350.0, 420.0, 20.0, 380.0, 12.0)
-        # This case needs more than the minimal budget: the feasible region is a
-        # narrow band where the two strains cross, and a 24 x 15 search misses it.
-        result = refine_anchors(bad, population_size=40, generations=40)
+        # This used to need a 40 x 40 budget: with eps_f free, the feasible region was a
+        # narrow band where the two strains cross and a 24 x 15 search missed it. Now
+        # eps_f is derived, so no candidate has reversed strains and the minimal budget
+        # suffices -- which is the search-space reduction, visible as a test cost.
+        result = refine_anchors(bad, **FAST)
         assert result.objectives["physics_violation"] < physics_violation(bad)
         assert result.anchors.fracture_strain_pct > result.anchors.uniform_strain_pct
+
+    def test_a_refined_set_still_carries_both_derived_couplings(self):
+        """The optimiser must not be able to hand back an uncoupled anchor set.
+
+        Refinement is the one path that replaces the predictor's whole anchor set, so
+        it is where 'sigma_f = 0.84 sigma_u by construction' would quietly stop being
+        true. Checked after the closing validate(), which is what could break it.
+        """
+        bad = CurveAnchors(200.0, 650.0, 600.0, 12.0, 520.0, 25.0)
+        result = refine_anchors(bad, **FAST)
+        assert result.n_pareto > 0
+        assert result.anchors.fracture_MPa == pytest.approx(
+            result.anchors.uts_MPa * POST_UTS_DROP_RATIO
+        )
+        assert result.anchors.fracture_strain_pct == pytest.approx(
+            result.anchors.uniform_strain_pct / UNIFORM_TO_FRACTURE_STRAIN_RATIO
+        )
 
     def test_pulls_an_implausible_exponent_back_toward_range(self):
         bad = CurveAnchors(200.0, 100.0, 900.0, 3.0, 800.0, 6.0)

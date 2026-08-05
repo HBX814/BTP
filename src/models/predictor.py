@@ -29,10 +29,12 @@ from src.models.curve import (
     CurveAnchors,
     PredictedCurve,
     analytic_curve,
+    couple_derived_anchors,
     hollomon_from_anchors,
     ramberg_osgood_exponent,
+    validate_preserving_couplings,
 )
-from src.models.curve_bakeoff import ANCHOR_MODELS
+from src.models.curve_bakeoff import ANCHOR_MODELS, FITTED_ANCHORS
 from src.models.nsga_refine import RefinementResult, physics_violation, refine_anchors
 from src.models.scalar import INDIRECT_ROUTES, make_pipeline
 
@@ -105,10 +107,13 @@ class CurvePredictor:
         self._fit_anchor_models()
 
     def _fit_anchor_models(self) -> None:
-        # fracture_strain_pct is derived from uniform_strain_pct, not fitted.
-        for target, model_name in ANCHOR_MODELS.items():
-            if target == "fracture_strain_pct":
-                continue
+        # FITTED_ANCHORS, not every key of ANCHOR_MODELS: which anchors are regressed
+        # is one fact, declared once, and train.py and curve_bakeoff.py read the same
+        # tuple. Skipping fracture_strain_pct by name here instead made the three
+        # agree by coincidence -- and the bake-off's copy of that coincidence is
+        # exactly what once had it score a Ridge model no user could obtain.
+        for target in FITTED_ANCHORS:
+            model_name = ANCHOR_MODELS[target]
             if target in INDIRECT_ROUTES:
                 ratio_target, scale_column = INDIRECT_ROUTES[target]
                 usable = self.frame[
@@ -217,19 +222,15 @@ class CurvePredictor:
                 predicted *= scale
             values[target] = predicted
 
-        # Both derived, so eps_u < eps_f and sigma_f < sigma_u hold by construction
-        # rather than by luck. See the ratio docstrings in curve.py.
-        uniform_strain = values["uniform_strain_pct"]
-        fracture_strain = uniform_strain / UNIFORM_TO_FRACTURE_STRAIN_RATIO
-        ultimate = values["uts_MPa"]
-
-        return CurveAnchors(
+        # sigma_f and eps_f are both derived, so eps_u < eps_f and sigma_f < sigma_u hold
+        # by construction rather than by luck. See the ratio docstrings in curve.py.
+        # Unvalidated, deliberately: predict() below scores these raw values for
+        # consistency, and validate() would have already repaired what it scores.
+        return couple_derived_anchors(
             E_GPa=float(row["E_GPa"].iloc[0]),
             yield_MPa=values["yield_MPa"],
-            uts_MPa=ultimate,
-            uniform_strain_pct=uniform_strain,
-            fracture_MPa=ultimate * POST_UTS_DROP_RATIO,
-            fracture_strain_pct=fracture_strain,
+            uts_MPa=values["uts_MPa"],
+            uniform_strain_pct=values["uniform_strain_pct"],
         )
 
     def predict(self, refine: bool = True, **kwargs) -> Prediction:
@@ -240,7 +241,9 @@ class CurvePredictor:
         raw_anchors = self.predict_anchors(row)
 
         refinement = None
-        anchors = raw_anchors.validate()
+        # Preserving, not plain validate: the ordering repair must not silently knock
+        # sigma_f or eps_f off the ratio the report calls structural.
+        anchors = validate_preserving_couplings(raw_anchors)
         if refine:
             violation = physics_violation(raw_anchors)
             if violation > 1e-6:

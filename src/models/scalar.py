@@ -325,6 +325,73 @@ def evaluate_absolute_target(
     return pd.DataFrame(results)
 
 
+def evaluate_constant_ratio_route(
+    frame: pd.DataFrame, target: str = "fracture_MPa"
+) -> dict:
+    """Score the *constant*-ratio route for one absolute target, out of fold.
+
+    This is the route the pipeline actually ships for ``fracture_MPa``: no regression
+    at all, just a fixed ratio times a scale column. It needs its own scorer because
+    ``evaluate_absolute_target`` only compares *learned* routes, so the number
+    justifying the branch's central decision -- taking sigma_f as a constant fraction
+    of sigma_u rather than regressing it -- was otherwise a literal no code reproduced.
+
+    The constant is re-derived from each training fold's median rather than taken from
+    the global ``POST_UTS_DROP_RATIO``. Using the shipped global constant here would
+    score a value fitted on the test fold's own ratios, which is exactly the leak
+    grouped CV exists to prevent; the shipped inference path may use the global median
+    because at inference there is no test fold to leak from.
+
+    Rows are aligned the same way ``evaluate_absolute_target`` aligns them -- the
+    intersection of rows carrying the absolute target and rows carrying both the ratio
+    and its scale -- so this R-squared sits beside the direct and regressed-ratio
+    figures on an identical row set.
+    """
+    if target not in INDIRECT_ROUTES:
+        raise ValueError(f"{target} has no ratio route to hold constant")
+
+    ratio_target, scale_column = INDIRECT_ROUTES[target]
+    direct_rows = frame[frame[target].notna()]
+    ratio_rows = frame[frame[ratio_target].notna() & frame[scale_column].notna()]
+    common = direct_rows.index.intersection(ratio_rows.index)
+    aligned = frame.loc[common]
+
+    groups = paper_group(aligned)
+    n_groups = groups.nunique()
+    if len(aligned) < 10 or n_groups < MIN_GROUPS_FOR_CV:
+        raise ValueError(
+            f"{target} has {len(aligned)} aligned rows over {n_groups} papers; "
+            f"below the {MIN_GROUPS_FOR_CV}-group minimum for grouped CV"
+        )
+
+    truth = aligned[target].to_numpy(dtype=float)
+    ratio = aligned[ratio_target].to_numpy(dtype=float)
+    scale = aligned[scale_column].to_numpy(dtype=float)
+
+    splitter = GroupKFold(n_splits=min(MAX_FOLDS, n_groups))
+    predictions = np.full(len(aligned), np.nan)
+    fold_constants = []
+    for train_index, test_index in splitter.split(aligned, truth, groups):
+        constant = float(np.median(ratio[train_index]))
+        fold_constants.append(constant)
+        predictions[test_index] = constant * scale[test_index]
+
+    valid = np.isfinite(predictions)
+    return {
+        "target": target,
+        "model": f"constant {ratio_target}",
+        "route": "constant",
+        "r2": float(r2_score(truth[valid], predictions[valid])),
+        "rmse": float(np.sqrt(mean_squared_error(truth[valid], predictions[valid]))),
+        "mae": float(mean_absolute_error(truth[valid], predictions[valid])),
+        "n": int(valid.sum()),
+        "n_papers": int(n_groups),
+        "n_violations": int((predictions[valid] > scale[valid]).sum()),
+        "fold_constants": [round(c, 4) for c in fold_constants],
+        "note": f"= median({ratio_target}) per training fold x {scale_column}",
+    }
+
+
 def cross_validate_target(
     frame: pd.DataFrame,
     target: str,
