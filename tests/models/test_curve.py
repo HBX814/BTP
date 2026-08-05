@@ -241,3 +241,31 @@ class TestBuildCurveFromShape:
         early = curve.strain_pct < a.yield_strain_pct() * 0.5
         slope = np.polyfit(curve.strain_pct[early], curve.stress_MPa[early], 1)[0]
         assert slope == pytest.approx(10.0 * a.E_GPa, rel=0.05)
+
+
+class TestStructuralRatios:
+    def test_both_ratios_live_in_curve_module(self):
+        from src.models.curve import (
+            POST_UTS_DROP_RATIO,
+            UNIFORM_TO_FRACTURE_STRAIN_RATIO,
+        )
+
+        assert UNIFORM_TO_FRACTURE_STRAIN_RATIO == 0.811
+        assert POST_UTS_DROP_RATIO == 0.84
+
+    def test_ratios_are_bounded_so_the_ordering_holds_by_construction(self):
+        """Both are fractions in (0, 1]; that is what makes the couplings safe."""
+        from src.models.curve import (
+            POST_UTS_DROP_RATIO,
+            UNIFORM_TO_FRACTURE_STRAIN_RATIO,
+        )
+
+        for ratio in (UNIFORM_TO_FRACTURE_STRAIN_RATIO, POST_UTS_DROP_RATIO):
+            assert 0.0 < ratio <= 1.0
+
+    def test_predictor_still_exposes_the_strain_ratio(self):
+        """src/models/train.py imports it from predictor; that must not break."""
+        from src.models.curve import UNIFORM_TO_FRACTURE_STRAIN_RATIO as canonical
+        from src.models.predictor import UNIFORM_TO_FRACTURE_STRAIN_RATIO as reexported
+
+        assert reexported is canonical

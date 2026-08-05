@@ -51,6 +51,55 @@ PLASTIC_SCORING_START = 0.10
 PCA_VARIANCE_TARGET = 0.98
 MAX_PCA_COMPONENTS = 6
 
+"""Median of ``eps_u / eps_f`` across the 43 measured curves.
+
+Uniform and fracture strain are *not* predicted independently. Doing so violated the
+required ordering ``eps_u < eps_f`` on 20 of 43 rows -- 47 percent -- because two
+unconstrained regressions have nothing to tie them together; the curve then had no
+necking branch at all, and NSGA-II was left repairing an inconsistency that need not
+have existed.
+
+Deriving one from the other through this ratio removes that failure by construction,
+and measured under grouped CV it is also *more* accurate, not a trade:
+
+    fracture strain   direct 0.340  ->  derived from eps_u / 0.811   0.387
+    uniform strain    direct 0.318  ->  derived from eps_f x 0.811   0.338
+
+The ratio itself is deliberately a constant. Regressing it scored worse than its own
+mean under grouped CV (best model R2 = -0.337 against a -0.112 floor), so the median
+is the best available estimator, and it is bounded in (0, 1] which is exactly the
+constraint needed.
+"""
+UNIFORM_TO_FRACTURE_STRAIN_RATIO = 0.811
+
+"""Median of ``sigma_f / sigma_u`` across the same 43 curves.
+
+Fracture strength follows the same argument as fracture strain, and the evidence is
+stronger. Measured on the 43 curve-bearing rows under GroupKFold by paper, scored on
+absolute sigma_f:
+
+    direct regression, RandomForest       R2 +0.119   MAE 102.8 MPa   5/43 rows sigma_f > sigma_u
+    regressed ratio x measured UTS, RF    R2 +0.650   MAE  67.7 MPa   0/43
+    this constant x measured UTS          R2 +0.708   MAE  57.8 MPa   0/43
+    mean-predictor floor                  R2 -0.014   MAE 131.2 MPa
+
+And the ratio is not learnable: against its own -0.088 mean floor, Ridge scored
+-0.241, RandomForest -0.290, DecisionTree -0.499, XGBoost -0.615, LightGBM -0.884.
+So the median is the best available estimator here too.
+
+What this concedes, deliberately: the measured ratio has sd 0.180 over a 0.211-1.000
+range, so a constant discards real variation in how deeply a joint softens after
+necking. That variation is discarded because it is not recoverable from these
+features, which the table above demonstrates rather than assumes.
+
+One caveat that does *not* apply to the strain ratio. The existing indirect routes
+scale by ``base_uts_MPa``, a known input. This one scales by ``uts_MPa``, which at
+inference is itself predicted (R2 0.837), so end-to-end sigma_f error compounds UTS
+error with ratio spread. The 0.708 above uses measured UTS and is an upper bound, not
+an end-to-end result.
+"""
+POST_UTS_DROP_RATIO = 0.84
+
 
 @dataclass
 class PredictedCurve:

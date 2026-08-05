@@ -24,6 +24,8 @@ from src.features.materials_reference import load_materials_reference
 from src.features.targets import build_modeling_table
 from src.features.temperature import modulus_at_temperature
 from src.models.curve import (
+    POST_UTS_DROP_RATIO,
+    UNIFORM_TO_FRACTURE_STRAIN_RATIO,
     CurveAnchors,
     PredictedCurve,
     analytic_curve,
@@ -35,27 +37,6 @@ from src.models.nsga_refine import RefinementResult, physics_violation, refine_a
 from src.models.scalar import INDIRECT_ROUTES, make_pipeline
 
 MATERIALS_REFERENCE_PATH = "data/materials_reference.csv"
-
-"""Median of ``eps_u / eps_f`` across the 43 measured curves.
-
-Uniform and fracture strain are *not* predicted independently. Doing so violated the
-required ordering ``eps_u < eps_f`` on 20 of 43 rows -- 47 percent -- because two
-unconstrained regressions have nothing to tie them together; the curve then had no
-necking branch at all, and NSGA-II was left repairing an inconsistency that need not
-have existed.
-
-Deriving one from the other through this ratio removes that failure by construction,
-and measured under grouped CV it is also *more* accurate, not a trade:
-
-    fracture strain   direct 0.340  ->  derived from eps_u / 0.811   0.387
-    uniform strain    direct 0.318  ->  derived from eps_f x 0.811   0.338
-
-The ratio itself is deliberately a constant. Regressing it scored worse than its own
-mean under grouped CV (best model R2 = -0.337 against a -0.112 floor), so the median
-is the best available estimator, and it is bounded in (0, 1] which is exactly the
-constraint needed.
-"""
-UNIFORM_TO_FRACTURE_STRAIN_RATIO = 0.811
 
 
 @dataclass
