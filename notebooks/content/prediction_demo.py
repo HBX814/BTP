@@ -169,24 +169,54 @@ for axis, (name, prediction) in zip(axes.ravel(), predictions.items()):
 figure.tight_layout()
 """
 
-_WHY_A_HAND_BUILT_VIOLATION = """\
-One of the four real cases above already triggered NSGA-II refinement: `duplex
-2205`'s warning in the first code cell records it. Its raw prediction put a yield
-strength of 854 MPa above a predicted ultimate of 718 MPa -- exactly the `sigma_y
->= 0.98 sigma_u` check this stage exists to catch, one of the three checks that can
-still fail now that `sigma_f` and `eps_f` are always derived rather than searched.
-That is not a contradiction of the couplings being structural -- the anchor that
-failed was never `sigma_f` or `eps_f`.
+_RAW_ANCHORS_EXPLAINED = """\
+`predict()` returns anchors *after* refinement has already replaced them, so
+nothing shown so far reveals what Stage 1 actually predicted for `duplex 2205`
+before NSGA-II touched it -- only that refinement fired. The table below calls
+`predict_anchors` directly on each case's built input row, the same method
+`predict()` calls internally, before `validate_preserving_couplings` or
+`refine_anchors` ever run. What it shows is exactly Stage 1's regression output,
+unedited.
 
-But it is not something this notebook can rely on for a demonstration. Whether
-`sigma_y` happens to land above `sigma_u` depends on which parameter set is asked
-for, not on anything a demo controls, and the one-line warning above shows only
-that refinement fired -- not the violation score before and after, the size of the
-Pareto front, or whether the couplings survived the repair. The cell below instead
-builds a `CurveAnchors` set by hand with that same failure mode, `sigma_y` above
-`sigma_u`, so the mechanism can be shown explicitly and reproducibly -- seeded, with
-every intermediate number printed -- rather than left to whichever real case
-happens to trip it.
+That is worth seeing on its own terms: a real, plausible parameter set producing a
+predicted yield strength above its predicted ultimate is one of the more
+interesting things this notebook can show. It is not a contrived failure -- it is
+two independently fitted regressions genuinely disagreeing, which is exactly the
+situation the refinement stage exists to resolve.
+"""
+
+_RAW_ANCHORS = """\
+# Stage-1 anchors before any refinement, for the cases that needed it.
+rows = []
+for name, kwargs in CASES.items():
+    raw = predictor.predict_anchors(predictor.build_input_row(**kwargs))
+    rows.append({
+        "case": name,
+        "sigma_y raw": raw.yield_MPa,
+        "sigma_u raw": raw.uts_MPa,
+        "sigma_y > sigma_u": raw.yield_MPa > raw.uts_MPa,
+        "refined": predictions[name].refinement is not None,
+    })
+pd.DataFrame(rows).set_index("case").round(3)
+"""
+
+_WHY_A_HAND_BUILT_VIOLATION = """\
+The table above shows exactly which case already triggered NSGA-II refinement, and
+why: `duplex 2205`'s raw Stage-1 prediction has `sigma_y raw` above `sigma_u raw`,
+the `sigma_y >= 0.98 sigma_u` check this stage exists to catch -- one of the three
+checks that can still fail now that `sigma_f` and `eps_f` are always derived rather
+than searched. That is not a contradiction of the couplings being structural -- the
+anchor that failed was never `sigma_f` or `eps_f`.
+
+But it is not something this notebook can rely on for a repeatable demonstration.
+Whether `sigma_y` happens to land above `sigma_u` depends on which parameter set is
+asked for, not on anything a demo controls, and the two tables above show only that
+it happened for this one case -- not the violation score before and after, the size
+of the Pareto front, or whether the couplings survived the repair. The cell below
+instead builds a `CurveAnchors` set by hand with that same failure mode, `sigma_y`
+above `sigma_u`, so the mechanism can be shown explicitly and reproducibly --
+seeded, with every intermediate number printed -- rather than left to whichever
+real case happens to trip it.
 """
 
 _REFINEMENT = """\
@@ -239,6 +269,8 @@ CELLS = [
     ("code", _COUPLINGS),
     ("md", _WHAT_THE_CURVES_SHOW),
     ("code", _CURVES),
+    ("md", _RAW_ANCHORS_EXPLAINED),
+    ("code", _RAW_ANCHORS),
     ("md", _WHY_A_HAND_BUILT_VIOLATION),
     ("code", _REFINEMENT),
     ("md", _USE_AND_MISUSE),
