@@ -290,10 +290,25 @@ In `src/models/predictor.py`, replace the body of `predict_anchors` from the `# 
 Run: `PYTHONPATH=. /c/btp-venv/Scripts/python.exe -m pytest tests/models/test_predictor.py -v`
 Expected: PASS, all six.
 
-- [ ] **Step 6: Run the full suite to catch dependants**
+- [ ] **Step 6: Run the full suite and fix the one stale assertion**
 
 Run: `PYTHONPATH=. /c/btp-venv/Scripts/python.exe -m pytest tests -q`
-Expected: `tests/models/test_train.py::TestSavedModelsMatchFreshlyFitted` fails, because its loop at line 125 lists `"fracture_MPa"` among keys compared between disk-loaded and refitted predictors, and the saved models on disk still contain a fitted `fracture_MPa`. Leave it failing; Task 4 retrains and fixes it. Note any *other* failure — that would be unexpected and needs diagnosing before continuing.
+Expected: exactly one failure — `tests/models/test_train.py::TestTrainAndSave::test_writes_one_artifact_per_fitted_target`, which asserts `len(fitted) >= 4`. That number encoded the old anchor count, and this task is what makes it false, so this task fixes it:
+
+```python
+    def test_writes_one_artifact_per_fitted_target(self, trained):
+        manifest, directory, _ = trained
+        fitted = [m for m in manifest["models"] if m["artifact"]]
+        # Three: yield_MPa, uts_MPa, uniform_strain_pct. The other two anchors are
+        # derived from these by a constant ratio, so they have no artifact.
+        assert len(fitted) == 3
+        for entry in fitted:
+            assert os.path.exists(entry["artifact"])
+```
+
+`TestPredictorUsesSavedModels::test_loads_from_disk_and_matches_a_fresh_fit` keeps passing and needs no change: both the disk-loaded and freshly-fitted predictors derive σ_f from σ_u, so a stale `fracture_MPa` pipeline still sitting in `models/` is loaded but never consulted. Task 4 deletes that artifact.
+
+Any *other* failure is unexpected — stop and diagnose rather than patching.
 
 - [ ] **Step 7: Commit**
 
@@ -601,24 +616,26 @@ DERIVED_ANCHORS = {
 }
 ```
 
-and in the loop:
-
-```python
-        if target in DERIVED_ANCHORS:
-            entries.append(
-                {"target": target, "learner": None, "route": "derived",
-                 "artifact": None, **DERIVED_ANCHORS[target]}
-            )
-            continue
-```
-
 Import `POST_UTS_DROP_RATIO` alongside the existing `UNIFORM_TO_FRACTURE_STRAIN_RATIO` import at line 31.
 
-Because `fracture_MPa` is no longer a key of `ANCHOR_MODELS`, the loop must cover the derived ones explicitly. Change the loop header to:
+Then split the loop in two, so fitting and deriving stop sharing a body with a `continue` in the middle. `fracture_MPa` is no longer a key of `ANCHOR_MODELS`, so a single loop over that dict would silently omit it — and `FITTED_ANCHORS` from Task 3 already names exactly the targets that need a model. Replace the single `for target, model_name in ANCHOR_MODELS.items():` loop with:
 
 ```python
-    for target, model_name in {**ANCHOR_MODELS, "fracture_MPa": None}.items():
+    entries = []
+    for target in FITTED_ANCHORS:
+        model_name = ANCHOR_MODELS[target]
+        ...  # the existing fitting body, unchanged, minus the derived branch
+
+    entries.extend(
+        {"target": target, "learner": None, "route": "derived",
+         "artifact": None, **detail}
+        for target, detail in DERIVED_ANCHORS.items()
+    )
 ```
+
+Delete the old `if target == "fracture_strain_pct":` branch entirely — `DERIVED_ANCHORS` replaces it, and `FITTED_ANCHORS` excludes it, so nothing reaches it any more. Import `FITTED_ANCHORS` from `src.models.curve_bakeoff` beside the existing `ANCHOR_MODELS` import.
+
+Manifest entry order changes as a result: the three fitted models now precede the two derived ones. `test_manifest_names_the_learner_and_route_per_target` iterates without assuming order, so this is safe — but check any other test that indexes `manifest["models"]` positionally before assuming the same.
 
 - [ ] **Step 5: Record both ratios on the manifest**
 
@@ -650,7 +667,9 @@ Expected: PASS. `TestSavedModelsMatchFreshlyFitted` still compares against `mode
 PYTHONPATH=. /c/btp-venv/Scripts/python.exe -m src.models.train
 PYTHONPATH=. /c/btp-venv/Scripts/python.exe -m src.models.train --report
 ```
-Expected: three `.joblib` artifacts saved (`yield_MPa`, `uts_MPa`, `uniform_strain_pct`); `models/fracture_MPa.joblib` is now stale and must be deleted (`rm models/fracture_MPa.joblib`). The report lists both derived rows with `route = derived` and no artifact.
+Expected: three `.joblib` artifacts saved (`yield_MPa`, `uts_MPa`, `uniform_strain_pct`). The report lists both derived rows with `route = derived` and no artifact.
+
+`models/fracture_MPa.joblib` is now stale. It is **tracked** in git (`git ls-files models/` confirms), so remove it with `git rm models/fracture_MPa.joblib` — that deletes the file and stages the deletion in one step. Leaving it would mean `load_saved_models` keeps loading a model the predictor never consults.
 
 - [ ] **Step 8: Run the full suite**
 
@@ -661,7 +680,6 @@ Expected: fully green. Anything still red must be diagnosed, not skipped.
 
 ```bash
 git add src/models/train.py tests/models/test_train.py models/
-git rm --cached models/fracture_MPa.joblib 2>/dev/null || true
 git commit -m "feat: manifest records both derived anchors and both ratios
 
 Two anchors are now computed rather than fitted, so the manifest has to say so:
