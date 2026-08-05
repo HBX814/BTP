@@ -49,3 +49,45 @@ class TestShapValuesFor:
     def test_attributions_are_finite(self, frame):
         values, _, _ = shap_values_for(frame, "joint_efficiency_uts", "LightGBM")
         assert np.isfinite(values).all()
+
+
+class TestShapFigureExplainsTheShippedModel:
+    """Pins the defect this module exists to fix.
+
+    Without this, reverting shap_figure to fit `target` instead of its resolved
+    fitted target leaves the whole suite green -- the figure would silently go back
+    to attributing a model absent from the pipeline.
+    """
+
+    def test_an_indirect_target_is_reported_as_its_ratio_target(self, frame, tmp_path):
+        from src.evaluate.final_report import shap_figure
+
+        note = shap_figure(frame, "uts_MPa", "LightGBM", str(tmp_path / "shap.png"))
+        assert "joint_efficiency_uts" in note
+        assert "uts_MPa`" not in note
+
+    def test_the_figure_is_written(self, frame, tmp_path):
+        from src.evaluate.final_report import shap_figure
+
+        path = tmp_path / "shap.png"
+        shap_figure(frame, "uts_MPa", "LightGBM", str(path))
+        assert path.exists() and path.stat().st_size > 0
+
+    def test_a_direct_target_is_reported_under_its_own_name(self, frame, tmp_path):
+        from src.evaluate.final_report import shap_figure
+
+        note = shap_figure(
+            frame, "uniform_strain_pct", "RandomForest", str(tmp_path / "s.png")
+        )
+        assert "uniform_strain_pct" in note
+
+    def test_a_real_failure_is_not_swallowed_into_a_skip_note(self, frame, tmp_path):
+        """A silently skipped figure in a thesis is worse than a crash."""
+        import pytest
+
+        from src.evaluate.final_report import shap_figure
+
+        with pytest.raises(Exception):
+            shap_figure(
+                frame, "joint_efficiency_uts", "NoSuchModel", str(tmp_path / "s.png")
+            )

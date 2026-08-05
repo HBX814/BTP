@@ -43,14 +43,15 @@ def _markdown(frame: pd.DataFrame, floats: int = 3) -> str:
 def shap_figure(frame: pd.DataFrame, target: str, model_name: str, path: str) -> str:
     """Global SHAP importance for the model the pipeline ships for ``target``."""
     fit_target = shipped_fit_target(target)
-    if int(frame[fit_target].notna().sum()) < 20:
-        return f"skipped: only {int(frame[fit_target].notna().sum())} rows"
+    # Only a genuine "too few rows" case is reported as "skipped" -- it and a real
+    # fitting/SHAP failure must never look the same in the shipped report, so nothing
+    # else is caught here. Do not add a broad except: a swallowed ValueError renders
+    # as an identical-looking "skipped: ValueError" and hides a broken figure.
+    available = int(frame[fit_target].notna().sum())
+    if available < 20:
+        return f"skipped: only {available} rows"
 
-    try:
-        values, names, _ = shap_values_for(frame, fit_target, model_name)
-    except Exception as error:
-        return f"skipped: {type(error).__name__}"
-
+    values, names, _ = shap_values_for(frame, fit_target, model_name)
     importance = np.abs(values).mean(axis=0)
     order = np.argsort(importance)[-15:]
 
