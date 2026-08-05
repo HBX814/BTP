@@ -67,9 +67,13 @@ Each bar is the best real model's R-squared for that target; the black tick is w
 the mean-predictor floor sits for the same target and the same rows. Green means the
 model cleared its floor and is a candidate for shipping; red means it did not, and
 that target is reported as a negative result rather than dropped from the notebook.
-Nothing here is hidden to make the average look better -- `hollomon_n`, `hollomon_K`,
-`elongation_pct` and `post_uts_drop_ratio` all sit at or below their own floor, and
-they stay in the figure.
+Nothing here is hidden to make the average look better -- `post_uts_drop_ratio` and
+`hollomon_n` both fail to clear their own floor and stay in the figure regardless,
+exactly where a report tuned to look good would have quietly stopped listing them.
+`hollomon_K` and `elongation_pct` render green here -- both technically edge past
+their own floor -- but their R-squared is itself negative, worse than a flat line
+through the data, so "beats the floor" is not the same claim as "predicts anything
+useful"; see the negative-results note below for why they are still failures.
 """
 
 _FLOOR_FIGURE = """\
@@ -251,22 +255,27 @@ pivot.round(4)
 
 _NEGATIVE_RESULTS = """\
 Two negative results are worth restating plainly rather than leaving them as rows
-that quietly sit red in the floor figure above.
+in a table above.
 
-`hollomon_n` (best real model R-squared -0.414) and `hollomon_K` (-0.052) both score
-below their own mean-predictor floor: no model here predicts the Hollomon
-hardening-law parameters from welding inputs better than guessing the training mean.
-That is not a gap to close with a bigger model -- both parameters are already
-recovered exactly, in closed form, by fitting the hardening law to each digitized
-curve (Stage 0). There is no missing signal to find; the honest floor is telling the
-truth about a target that was never meant to be predicted from parameters in the
-first place.
+`hollomon_n` (best real model R-squared -0.414 against a -0.073 floor) is decisively
+below its own mean-predictor floor. `hollomon_K` (-0.052 against a -0.057 floor)
+edges past its floor by less than a hundredth, which is noise rather than signal --
+and its R-squared is itself negative, meaning the best model is still worse than a
+flat line through the training data. Neither parameter carries any real predictive
+relationship to the welding inputs. That is not a gap to close with a bigger model --
+both are already recovered exactly, in closed form, by fitting the hardening law to
+each digitized curve (Stage 0). There is no missing signal to find; a target that
+can be solved exactly from the curve was never a candidate for regression on process
+parameters in the first place.
 
 `elongation_pct` fails despite the largest row count of any target considered here,
-167 rows, plausibly because the papers behind it do not share a gauge length
-convention -- elongation is gauge-length-dependent by definition, and pooling rows
-measured on different gauge lengths as if they were one target adds a scatter no
-welding parameter can explain.
+167 rows -- and unlike the two above it does clear its floor by a real margin (-0.071
+against -0.120), so it is not simply unlearnable the same way. The more likely
+explanation is that the papers behind it do not share a gauge length convention --
+elongation is gauge-length-dependent by definition, and pooling rows measured on
+different gauge lengths as if they were one target adds a scatter no welding
+parameter can explain, capping the R-squared any model can reach well short of
+usefulness.
 """
 
 CELLS = [
