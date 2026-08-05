@@ -1210,7 +1210,6 @@ import pandas as pd
 import pytest
 
 from src.evaluate.bibliography import (
-    data_contributing_keys,
     ieee_entry,
     load_references,
     numbered_references,
@@ -1544,7 +1543,7 @@ between builds would silently repoint every citation in the thesis."
 
 - [ ] **Step 1: Add the coverage test first**
 
-Append to `tests/evaluate/test_bibliography.py`:
+Append to `tests/evaluate/test_bibliography.py`, and add `data_contributing_keys` to that file's existing import block from `src.evaluate.bibliography` — Task 6 deliberately left it out, because an import with no user yet is dead code:
 
 ```python
 class TestCoverage:
