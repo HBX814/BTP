@@ -31,13 +31,29 @@ class TestTrainAndSave:
         for entry in fitted:
             assert os.path.exists(entry["artifact"])
 
-    def test_records_the_derived_target_rather_than_omitting_it(self, trained):
+    def test_records_both_derived_targets_rather_than_omitting_them(self, trained):
         manifest, _, _ = trained
-        derived = [m for m in manifest["models"] if m["route"] == "derived"]
-        assert len(derived) == 1
-        assert derived[0]["target"] == "fracture_strain_pct"
-        assert derived[0]["artifact"] is None
-        assert "uniform_strain_pct" in derived[0]["derivation"]
+        derived = {m["target"]: m for m in manifest["models"] if m["route"] == "derived"}
+        assert set(derived) == {"fracture_strain_pct", "fracture_MPa"}
+        for entry in derived.values():
+            assert entry["artifact"] is None
+            assert entry["derivation"]
+        assert "uniform_strain_pct" in derived["fracture_strain_pct"]["derivation"]
+        assert "uts_MPa" in derived["fracture_MPa"]["derivation"]
+
+    def test_manifest_records_both_structural_ratios(self, trained):
+        """A reader must be able to reproduce a derived anchor from the manifest."""
+        manifest, _, _ = trained
+        assert manifest["uniform_to_fracture_strain_ratio"] == 0.811
+        assert manifest["post_uts_drop_ratio"] == 0.84
+
+    def test_the_fracture_strength_entry_states_its_upper_bound_caveat(self, trained):
+        """0.708 uses measured UTS; the manifest must not imply it is end-to-end."""
+        manifest, _, _ = trained
+        entry = next(
+            m for m in manifest["models"] if m["target"] == "fracture_MPa"
+        )
+        assert "measured" in entry["note"]
 
     def test_manifest_names_the_learner_and_route_per_target(self, trained):
         manifest, _, _ = trained
@@ -124,5 +140,8 @@ class TestPredictorUsesSavedModels:
 
         from_disk = loaded.predict(**parameters).scalars
         fresh = refitted.predict(**parameters).scalars
-        for key in ["yield_MPa", "uts_MPa", "uniform_strain_pct", "fracture_MPa"]:
+        for key in ["yield_MPa", "uts_MPa", "uniform_strain_pct"]:
             assert from_disk[key] == pytest.approx(fresh[key])
+        # Derived, so equality follows from uts_MPa matching rather than from a
+        # separately persisted model.
+        assert from_disk["fracture_MPa"] == pytest.approx(fresh["fracture_MPa"])

@@ -27,8 +27,8 @@ import joblib
 import pandas as pd
 
 from src.features.targets import build_modeling_table
-from src.models.curve_bakeoff import ANCHOR_MODELS
-from src.models.predictor import UNIFORM_TO_FRACTURE_STRAIN_RATIO
+from src.models.curve_bakeoff import ANCHOR_MODELS, FITTED_ANCHORS
+from src.models.predictor import POST_UTS_DROP_RATIO, UNIFORM_TO_FRACTURE_STRAIN_RATIO
 from src.models.scalar import (
     INDIRECT_ROUTES,
     make_pipeline,
@@ -54,11 +54,36 @@ def manifest_path(model_dir: str = MODEL_DIR) -> str:
 
 # Scores measured by the Stage-1 grouped cross-validation, recorded here so the
 # manifest states each model's accuracy without having to rerun the whole comparison.
+# fracture_MPa is absent because it is no longer fitted; its derived score is recorded
+# on the manifest entry itself, together with the caveat that it uses measured UTS.
 CROSS_VALIDATED_R2 = {
     "yield_MPa": 0.934,
     "uts_MPa": 0.837,
     "uniform_strain_pct": 0.359,
-    "fracture_MPa": 0.119,
+}
+
+# Anchors computed from other anchors rather than fitted. Recorded in the manifest
+# anyway: a reader who found only three models where the curve needs five anchors
+# would reasonably assume two were forgotten.
+DERIVED_ANCHORS = {
+    "fracture_strain_pct": {
+        "derivation": f"uniform_strain_pct / {UNIFORM_TO_FRACTURE_STRAIN_RATIO}",
+        "cv_r2": 0.387,
+        "note": (
+            "predicting this independently violated eps_u < eps_f on 47 % of rows; "
+            "deriving it is both consistent and more accurate"
+        ),
+    },
+    "fracture_MPa": {
+        "derivation": f"uts_MPa x {POST_UTS_DROP_RATIO}",
+        "cv_r2": 0.708,
+        "note": (
+            "direct regression scored 0.119 against a -0.014 floor and put sigma_f "
+            "above sigma_u on 5 of 43 rows. The 0.708 here is scored against "
+            "measured UTS, so it is an upper bound, not an end-to-end figure: at "
+            "inference the scale is predicted UTS"
+        ),
+    },
 }
 
 
@@ -78,29 +103,8 @@ def train_and_save(
     os.makedirs(model_dir, exist_ok=True)
 
     entries = []
-    for target, model_name in ANCHOR_MODELS.items():
-        if target == "fracture_strain_pct":
-            # Derived from uniform_strain_pct, so there is no model to fit. Recorded
-            # in the manifest anyway, otherwise a reader would assume it was forgotten.
-            entries.append(
-                {
-                    "target": target,
-                    "learner": None,
-                    "route": "derived",
-                    "derivation": (
-                        "uniform_strain_pct / "
-                        f"{UNIFORM_TO_FRACTURE_STRAIN_RATIO}"
-                    ),
-                    "artifact": None,
-                    "cv_r2": 0.387,
-                    "note": (
-                        "predicting this independently violated eps_u < eps_f on 47 % "
-                        "of rows; deriving it is both consistent and more accurate"
-                    ),
-                }
-            )
-            continue
-
+    for target in FITTED_ANCHORS:
+        model_name = ANCHOR_MODELS[target]
         if target in INDIRECT_ROUTES:
             ratio_target, scale_column = INDIRECT_ROUTES[target]
             usable = frame[
@@ -140,16 +144,28 @@ def train_and_save(
             }
         )
 
+    entries.extend(
+        {"target": target, "learner": None, "route": "derived",
+         "artifact": None, **detail}
+        for target, detail in DERIVED_ANCHORS.items()
+    )
+
     manifest = {
         "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "dataset_rows": int(len(frame)),
         "dataset_papers": int(paper_group(frame).nunique()),
         "dataset_fingerprint": dataset_fingerprint(frame),
         "uniform_to_fracture_strain_ratio": UNIFORM_TO_FRACTURE_STRAIN_RATIO,
+        "post_uts_drop_ratio": POST_UTS_DROP_RATIO,
         "analytic_components": {
             "elastic_branch": "sigma = E eps, E from the temperature-corrected reference",
             "curve_between_anchors": "Ramberg-Osgood eps(sigma), exponent solved from the anchors",
             "hollomon_K_and_n": "closed form from the predicted anchors (direct ML scored below the mean floor)",
+            "derived_anchors": (
+                "sigma_f = sigma_u x 0.84 and eps_f = eps_u / 0.811, both constant "
+                "ratios measured over the 43 curves; each beat regression and makes "
+                "its ordering constraint hold by construction"
+            ),
         },
         "models": entries,
     }

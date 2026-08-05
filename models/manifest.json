@@ -1,13 +1,15 @@
 {
-  "created_utc": "2026-08-04T14:10:45+00:00",
+  "created_utc": "2026-08-05T11:24:17+00:00",
   "dataset_rows": 227,
   "dataset_papers": 35,
   "dataset_fingerprint": "71730737b92ac0b1",
   "uniform_to_fracture_strain_ratio": 0.811,
+  "post_uts_drop_ratio": 0.84,
   "analytic_components": {
     "elastic_branch": "sigma = E eps, E from the temperature-corrected reference",
     "curve_between_anchors": "Ramberg-Osgood eps(sigma), exponent solved from the anchors",
-    "hollomon_K_and_n": "closed form from the predicted anchors (direct ML scored below the mean floor)"
+    "hollomon_K_and_n": "closed form from the predicted anchors (direct ML scored below the mean floor)",
+    "derived_anchors": "sigma_f = sigma_u x 0.84 and eps_f = eps_u / 0.811, both constant ratios measured over the 43 curves; each beat regression and makes its ordering constraint hold by construction"
   },
   "models": [
     {
@@ -44,24 +46,22 @@
       "cv_r2": 0.359
     },
     {
-      "target": "fracture_MPa",
-      "learner": "RandomForest",
-      "route": "direct",
-      "fit_target": "fracture_MPa",
-      "scale_column": null,
-      "artifact": "models\\fracture_MPa.joblib",
-      "n_rows": 43,
-      "n_papers": 13,
-      "cv_r2": 0.119
-    },
-    {
       "target": "fracture_strain_pct",
       "learner": null,
       "route": "derived",
-      "derivation": "uniform_strain_pct / 0.811",
       "artifact": null,
+      "derivation": "uniform_strain_pct / 0.811",
       "cv_r2": 0.387,
       "note": "predicting this independently violated eps_u < eps_f on 47 % of rows; deriving it is both consistent and more accurate"
+    },
+    {
+      "target": "fracture_MPa",
+      "learner": null,
+      "route": "derived",
+      "artifact": null,
+      "derivation": "uts_MPa x 0.84",
+      "cv_r2": 0.708,
+      "note": "direct regression scored 0.119 against a -0.014 floor and put sigma_f above sigma_u on 5 of 43 rows. The 0.708 here is scored against measured UTS, so it is an upper bound, not an end-to-end figure: at inference the scale is predicted UTS"
     }
   ]
 }
