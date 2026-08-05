@@ -12,6 +12,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from src.evaluate.shap_analysis import shap_values_for, shipped_fit_target
 from src.features.targets import ALL_TARGETS, build_modeling_table, target_availability
 from src.models.curve import analytic_curve
 from src.models.curve_bakeoff import (
@@ -26,7 +27,6 @@ from src.models.scalar import (
     best_model_per_target,
     build_preprocessor,
     compare_all_targets,
-    fit_final_model,
     paper_group,
 )
 
@@ -41,50 +41,29 @@ def _markdown(frame: pd.DataFrame, floats: int = 3) -> str:
 
 
 def shap_figure(frame: pd.DataFrame, target: str, model_name: str, path: str) -> str:
-    """Global SHAP importance for one target's chosen model.
-
-    Tree SHAP is computed on the transformed matrix, because the pipeline's
-    ColumnTransformer is what the estimator actually sees.
-    """
-    import shap
-
-    usable = frame[frame[target].notna()]
-    if len(usable) < 20:
-        return f"skipped: only {len(usable)} rows"
-
-    pipeline = fit_final_model(frame, target, model_name)
-    preprocessor = pipeline.named_steps["prep"]
-    estimator = pipeline.named_steps["model"]
-    if hasattr(estimator, "regressor_"):
-        estimator = estimator.regressor_
-
-    matrix = preprocessor.transform(usable)
-    if hasattr(matrix, "toarray"):
-        matrix = matrix.toarray()
-    try:
-        names = list(preprocessor.get_feature_names_out())
-    except Exception:
-        names = [f"f{i}" for i in range(matrix.shape[1])]
+    """Global SHAP importance for the model the pipeline ships for ``target``."""
+    fit_target = shipped_fit_target(target)
+    if int(frame[fit_target].notna().sum()) < 20:
+        return f"skipped: only {int(frame[fit_target].notna().sum())} rows"
 
     try:
-        explainer = shap.TreeExplainer(estimator)
-        values = explainer.shap_values(matrix, check_additivity=False)
+        values, names, _ = shap_values_for(frame, fit_target, model_name)
     except Exception as error:
         return f"skipped: {type(error).__name__}"
 
-    importance = np.abs(np.asarray(values)).mean(axis=0)
+    importance = np.abs(values).mean(axis=0)
     order = np.argsort(importance)[-15:]
 
     figure, axis = plt.subplots(figsize=(8, 6))
-    axis.barh([names[i].split("__")[-1] for i in order], importance[order], color="#c0392b")
+    axis.barh([names[i] for i in order], importance[order], color="#c0392b")
     axis.set_xlabel("mean |SHAP value|")
-    axis.set_title(f"Feature importance for {target} ({model_name})")
+    axis.set_title(f"Feature importance for {fit_target} ({model_name})")
     figure.tight_layout()
     figure.savefig(path, dpi=110, bbox_inches="tight")
     plt.close(figure)
 
-    ranked = [names[i].split("__")[-1] for i in reversed(order[-5:])]
-    return "top drivers: " + ", ".join(ranked)
+    ranked = [names[i] for i in reversed(order[-5:])]
+    return f"fitted on `{fit_target}`; top drivers: " + ", ".join(ranked)
 
 
 def curve_overlay_figure(frame: pd.DataFrame, path: str, n_show: int = 12) -> None:
@@ -168,8 +147,11 @@ def generate_report() -> str:
     descriptors = pd.read_csv("data/curve_descriptors.csv")
 
     shap_notes = {}
-    for target in ["uts_MPa", "yield_MPa", "joint_efficiency_uts"]:
-        model_name = "LightGBM"
+    for target, model_name in [
+        ("joint_efficiency_uts", "LightGBM"),
+        ("joint_efficiency_yield", "LightGBM"),
+        ("uniform_strain_pct", "RandomForest"),
+    ]:
         path = f"{FIGURE_DIR}/shap_{target}.png"
         shap_notes[target] = shap_figure(frame, target, model_name, path)
 
@@ -233,8 +215,8 @@ Log-space fitting is used for: {', '.join(sorted(LOG_TARGETS))}.
 
 {chr(10).join(f'- `{target}`: {note}' for target, note in shap_notes.items())}
 
-Figures: `figures/shap_uts_MPa.png`, `figures/shap_yield_MPa.png`,
-`figures/shap_joint_efficiency_uts.png`.
+Figures: `figures/shap_joint_efficiency_uts.png`,
+`figures/shap_joint_efficiency_yield.png`, `figures/shap_uniform_strain_pct.png`.
 
 ## 3. Stage 2 — curve reconstruction bake-off
 
