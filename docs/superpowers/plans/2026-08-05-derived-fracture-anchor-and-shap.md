@@ -762,7 +762,53 @@ class TestShapValuesFor:
     def test_attributions_are_finite(self, frame):
         values, _, _ = shap_values_for(frame, "joint_efficiency_uts", "LightGBM")
         assert np.isfinite(values).all()
+
+
+class TestShapFigureExplainsTheShippedModel:
+    """Pins the defect this module exists to fix.
+
+    Without this, reverting shap_figure to fit `target` instead of its resolved
+    fitted target leaves the whole suite green -- the figure would silently go back
+    to attributing a model absent from the pipeline.
+    """
+
+    def test_an_indirect_target_is_reported_as_its_ratio_target(self, frame, tmp_path):
+        from src.evaluate.final_report import shap_figure
+
+        note = shap_figure(
+            frame, "uts_MPa", "LightGBM", str(tmp_path / "shap.png")
+        )
+        assert "joint_efficiency_uts" in note
+        assert "uts_MPa`" not in note
+
+    def test_the_figure_is_written(self, frame, tmp_path):
+        from src.evaluate.final_report import shap_figure
+
+        path = tmp_path / "shap.png"
+        shap_figure(frame, "uts_MPa", "LightGBM", str(path))
+        assert path.exists() and path.stat().st_size > 0
+
+    def test_a_direct_target_is_reported_under_its_own_name(self, frame, tmp_path):
+        from src.evaluate.final_report import shap_figure
+
+        note = shap_figure(
+            frame, "uniform_strain_pct", "RandomForest", str(tmp_path / "s.png")
+        )
+        assert "uniform_strain_pct" in note
+
+    def test_a_real_failure_is_not_swallowed_into_a_skip_note(self, frame, tmp_path):
+        """A silently skipped figure in a thesis is worse than a crash."""
+        import pytest
+
+        from src.evaluate.final_report import shap_figure
+
+        with pytest.raises(Exception):
+            shap_figure(
+                frame, "joint_efficiency_uts", "NoSuchModel", str(tmp_path / "s.png")
+            )
 ```
+
+`test_an_indirect_target_is_reported_as_its_ratio_target` asserts on `"uts_MPa`" ` with a trailing backtick so it does not match the `joint_efficiency_uts` substring.
 
 - [ ] **Step 2: Run test to verify it fails**
 
@@ -848,14 +894,11 @@ Replace `shap_figure` in `src/evaluate/final_report.py` with:
 def shap_figure(frame: pd.DataFrame, target: str, model_name: str, path: str) -> str:
     """Global SHAP importance for the model the pipeline ships for ``target``."""
     fit_target = shipped_fit_target(target)
-    if int(frame[fit_target].notna().sum()) < 20:
-        return f"skipped: only {int(frame[fit_target].notna().sum())} rows"
+    available = int(frame[fit_target].notna().sum())
+    if available < 20:
+        return f"skipped: only {available} rows"
 
-    try:
-        values, names, _ = shap_values_for(frame, fit_target, model_name)
-    except Exception as error:
-        return f"skipped: {type(error).__name__}"
-
+    values, names, _ = shap_values_for(frame, fit_target, model_name)
     importance = np.abs(values).mean(axis=0)
     order = np.argsort(importance)[-15:]
 
@@ -872,6 +915,10 @@ def shap_figure(frame: pd.DataFrame, target: str, model_name: str, path: str) ->
 ```
 
 Add `from src.evaluate.shap_analysis import shap_values_for, shipped_fit_target` to the imports.
+
+**No `try/except` around `shap_values_for`.** The pre-fix code caught only the `shap.TreeExplainer` call; wrapping the whole helper would newly swallow model-fitting and transform failures and render them into the thesis report as `skipped: ValueError` — visually indistinguishable from the intentional too-few-rows skip. §5.3 of the spec forbids exactly that. A genuine failure must crash `generate_report()` loudly. Only the row-count guard produces a "skipped" note, and it says why.
+
+If `shap.TreeExplainer` needs guarding for a non-tree estimator later, guard that one call inside `shap_analysis.shap_values_for` and re-raise anything else — do not widen the net here.
 
 - [ ] **Step 6: Change the caller to name the fitted targets**
 
