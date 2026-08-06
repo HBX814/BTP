@@ -1653,9 +1653,236 @@ Done when all of the following hold:
 1. `PYTHONPATH=. /c/btp-venv/Scripts/python.exe -m pytest tests -q` is green.
 2. `python -m notebooks.build` regenerates all four notebooks with no errors, and `git status` shows only expected churn.
 3. All four `notebooks/0*.ipynb` are committed with outputs, and no code cell has an `error` output.
-4. Notebook 01 prints 227 rows / 35 papers / 43 curves; notebook 02 prints a median apparent-modulus ratio of ≈0.11 across 34 curves; notebook 03 prints 0.708 / 0.119 / 0.650 for the three σ_f routes; notebook 04's coupling table reads 0.8400 and 0.8110 in every row including post-refinement.
-5. `data/references.csv` covers all 35 data-contributing paper keys, every data source has a DOI, and no cited key contributed zero rows.
+4. Notebook 01 prints 227 rows / 35 papers / 43 curves; notebook 02 prints a median apparent-modulus ratio of ≈0.11 across 43 curves from 13 papers — the 43/13 population, not the 34/9 subset that `reports/final_report.md` mixed up (see Task 8); notebook 03 prints 0.708 / 0.119 / 0.650 for the three σ_f routes; notebook 04's coupling table reads 0.8400 and 0.8110 in every row including post-refinement.
+5. `data/references.csv` covers all 35 data-contributing paper keys, every data source has a DOI or is on the allowlist with a stated reason, and no cited key contributed zero rows.
 6. `reports/thesis/07-references.md` numbers 1..N with no gaps, and its traceability table's row counts sum to 227.
+7. `reports/final_report.md`'s repair-condition/maraging, elastic-modulus and hollomon_K claims (Task 8) are computed rather than typed, and match the numbers `src/evaluate/final_report.py` actually produces.
+
+---
+
+### Task 8: Three false claims in the shipped report, and one dormant gap
+
+Not part of the original scope. Notebooks 01–04 exist to be read critically, and doing
+that surfaced three sentences in `reports/final_report.md` whose numbers do not match
+what the code computes. Each was found by an implementer checking a figure against its
+source rather than assuming it, and each was independently verified by the controller
+before being scheduled here. A fourth, related issue was found by inspection rather
+than by a wrong number: a function that feeds this report has a gap that happens not
+to be triggered by the current data.
+
+This task fixes the report generator, never the generated `.md` — that is the project's
+central rule, and hand-editing the output would just make the next regeneration
+silently revert the fix.
+
+**Files:**
+- Modify: `src/evaluate/final_report.py`, `src/curves/descriptors.py`, `src/models/scalar.py`
+- Test: `tests/evaluate/test_final_report.py` (create if absent — check first), `tests/models/test_scalar.py`
+
+**Interfaces:**
+- Consumes: `evaluate_absolute_target`, `paper_group` from `src.models.scalar`; the
+  existing `_usable_rows_and_groups` helper Task 4 of the 2026-08-05 plan extracted in
+  `src/models/scalar.py` (shared by `cross_validate_target` and
+  `out_of_fold_predictions`).
+- Produces: no new public interface. `evaluate_absolute_target` gains the same
+  non-positive-row exclusion for `LOG_TARGETS` that the sibling functions already have.
+
+- [ ] **Step 1: Repair-condition and maraging paper counts**
+
+`src/evaluate/final_report.py`'s limitations section states:
+
+```
+Repair-condition (R0/R1/R2) and maraging-steel coverage rests on 3 and 1 papers,
+```
+
+Measured directly from the modeling table: rows with a `repair_condition` other than
+`"none"` come from **2** papers (`nascimento2011`, `sakai2015`), not 3; rows with
+`alloy_family == "maraging_18Ni300"` come from **2** papers (`sakai2015`,
+`takahashi2024`), not 1; and there is no `R0` in the data at all —
+`repair_condition` takes only `{"none", "R1", "R2"}`.
+
+Replace the hardcoded sentence with one computed from the frame, inside
+`generate_report`:
+
+```python
+repaired = frame[frame["repair_condition"].notna() & (frame["repair_condition"] != "none")]
+maraging = frame[frame["alloy_family"] == "maraging_18Ni300"]
+repair_conditions = sorted(repaired["repair_condition"].unique())
+```
+
+and in the limitations f-string:
+
+```python
+- **Repair-condition ({'/'.join(repair_conditions)}) and maraging-steel coverage is
+  thin**: {len(repaired)} rows from {paper_group(repaired).nunique()} papers, and
+  {len(maraging)} rows from {paper_group(maraging).nunique()} papers respectively —
+  one paper (`sakai2015`) supplies both. Conclusions on these slices carry wide
+  uncertainty.
+```
+
+Write a test in `tests/evaluate/test_final_report.py` asserting the rendered limitations
+text contains the paper counts actually present in a real modeling table, not a fixed
+string — e.g. build the frame, compute the same two counts independently, and assert
+both appear in the generated markdown.
+
+- [ ] **Step 2: The elastic-modulus population mismatch**
+
+The same section states:
+
+```
+Across 34 curves from nine papers the apparent modulus is a median of 0.11x the
+handbook value (max 0.82), because these papers plot crosshead displacement.
+```
+
+Measured: `apparent_E_ratio` is present on **all 43** curves from **13** papers —
+median 0.1070, max 0.8202. The "34 curves from nine papers" figure is a *different*
+population, filtered additionally on `reported_yield_MPa` being present; that
+subset's own max is 0.5284, not 0.82. The sentence combines a count from one filter
+with a max from another, and a reader takes all four numbers as describing one set.
+
+Fix: state it over the population the max and median actually both come from — all
+43 curves, 13 papers. The `reported_yield_MPa` filter is irrelevant to a claim about
+modulus and should be dropped, not reconciled.
+
+```python
+with_ratio = descriptors[descriptors["apparent_E_ratio"].notna()]
+ratio = with_ratio["apparent_E_ratio"]
+ratio_papers = with_ratio["paper_id"].str.replace(r"_.*", "", regex=True).nunique()
+```
+
+```python
+- **The source figures' elastic regions are unusable.** Across {len(with_ratio)}
+  curves from {ratio_papers} papers the apparent modulus is a median of
+  {ratio.median():.2f}x the handbook value (max {ratio.max():.2f}), because these
+  papers plot crosshead displacement. ...
+```
+
+Test: assert the rendered count, paper count, median and max are internally consistent
+— i.e. recompute all four from the single filtered population the test constructs, and
+assert the markdown contains each, so a future change that reintroduces a second
+filter would show up as a assertion failure rather than a silent drift.
+
+- [ ] **Step 3: The stale docstring in `descriptors.py`**
+
+`src/curves/descriptors.py` module docstring says "a median of 0.12 times the handbook
+value". Measured value is 0.107. Update the docstring to state the source of the
+number rather than a hardcoded figure that will drift again — e.g. "see
+`reports/final_report.md`'s limitations section for the current measured ratio" or
+recompute it in a doctest-style comment if the module already has one. Do not simply
+retype `0.107`; that is the same failure mode one level down.
+
+- [ ] **Step 4: The `hollomon_K` floor claim**
+
+The "what did not work" section states:
+
+```
+`hollomon_n` (best real model R² ...) and `hollomon_K` (R² ...) are not predictable
+from these features — both fall below the mean-predictor floor.
+```
+
+Measured: `hollomon_n` best R² is −0.414 against a −0.073 floor (genuinely below).
+`hollomon_K` best R² is −0.052 against a **−0.057** floor — it *beats* its floor by
+0.005. Both are still negative and unusable, so the conclusion (solve both in closed
+form) is right; the stated reason for `hollomon_K` is wrong.
+
+Fix the wording to state what is actually true — neither is usable, but for different
+reasons:
+
+```python
+- `hollomon_n` (best real model R² {n_r2:.3f} against a {n_floor:.3f} floor) is not
+  predictable from these features. `hollomon_K` (R² {k_r2:.3f} against a
+  {k_floor:.3f} floor) technically clears its own floor, but both scores are still
+  negative — neither model explains more variance than a constant would, and K's
+  margin over its floor is well inside the noise band at n=43. Both are solved in
+  closed form from the predicted anchor points instead, which also guarantees the
+  fitted law passes exactly through them.
+```
+
+Also check the neighboring `elongation_pct` sentence ("fails despite 167 rows") against
+its own floor — measured R² −0.071 against a −0.120 floor, so it also *beats* its floor
+while remaining unusable. If the existing wording already avoids claiming it falls
+below its floor, leave it; if it makes the same claim `hollomon_K` made, fix it the
+same way.
+
+Test: assert the rendered sentence's `beats_floor` claims match
+`best.loc[best.target == 'hollomon_K', 'r2'] > floor.loc[floor.target == 'hollomon_K', 'mean_predictor_r2']`
+computed independently in the test, for both `hollomon_n` and `hollomon_K`.
+
+- [ ] **Step 5: Close the dormant `LOG_TARGETS` gap in `evaluate_absolute_target`**
+
+`out_of_fold_predictions` and `cross_validate_target` both exclude non-positive rows
+for `LOG_TARGETS` members before deriving groups and folds, via the shared
+`_usable_rows_and_groups` helper. `evaluate_absolute_target` — which feeds
+`reports/scalar_model_comparison.csv` and the Stage-1 table — does not: it derives its
+own `direct_rows`/`ratio_rows`/`common` intersection independently and has no
+non-positive filter.
+
+Measured: currently **zero** rows are non-positive across every `LOG_TARGETS` member
+in the modeling table, so today's published numbers are unaffected. This is a latent
+correctness gap, not a live wrong number — fix it defensively rather than because a
+current figure is wrong.
+
+`evaluate_absolute_target`'s row-selection shape genuinely differs from the other two
+functions (it intersects a direct set with an indirect set rather than filtering one
+column), so do not force it through `_usable_rows_and_groups` verbatim. Add the same
+non-positive exclusion inline, applied to `direct_rows` before the intersection:
+
+```python
+    direct_rows = frame[frame[target].notna()]
+    if target in LOG_TARGETS:
+        direct_rows = direct_rows[direct_rows[target] > 0]
+    ratio_rows = frame[frame[ratio_target].notna() & frame[scale_column].notna()]
+    common = direct_rows.index.intersection(ratio_rows.index)
+```
+
+Test in `tests/models/test_scalar.py`: construct a synthetic frame where a
+`LOG_TARGETS` member has one non-positive row, and assert `evaluate_absolute_target`
+excludes it from both `n` and the fitted rows — mirroring the test shape Task 4 of the
+2026-08-05 plan used to catch the same gap in `out_of_fold_predictions`.
+
+- [ ] **Step 6: Regenerate and verify**
+
+```bash
+PYTHONPATH=. /c/btp-venv/Scripts/python.exe -m pytest tests -q
+PYTHONPATH=. /c/btp-venv/Scripts/python.exe -m src.evaluate.final_report
+```
+
+Read the four changed passages in the regenerated `reports/final_report.md`. Confirm:
+repair/maraging counts read 2 and 2 with no `R0`; the elastic-modulus sentence reads
+43 curves / 13 papers with a max matching that population; `hollomon_K`'s sentence no
+longer claims it falls below its floor; `elongation_pct`'s sentence is checked and
+fixed if it has the same problem.
+
+Then re-run notebook 02, since it independently computes the 43/13 population and
+should already agree — this is a cross-check, not a source of new numbers:
+
+```bash
+PYTHONPATH=. /c/btp-venv/Scripts/python.exe -m notebooks.build 02
+```
+
+- [ ] **Step 7: Commit**
+
+```bash
+git add src/evaluate/final_report.py src/curves/descriptors.py src/models/scalar.py \
+        tests/evaluate/test_final_report.py tests/models/test_scalar.py \
+        reports/final_report.md
+git commit -m "fix: three report claims contradicted their own tables
+
+repair-condition and maraging paper counts said 3 and 1; measured are 2 and 2,
+and the data has no R0 at all. The elastic-modulus sentence quoted a count and
+paper count from one filter and a max from a different, larger population --
+34/nine-papers/median 0.11 alongside a max of 0.82 that actually belongs to all
+43 curves. hollomon_K was said to fall below its mean-predictor floor; it clears
+it by 0.005, though both are still negative and unusable.
+
+All three found by implementers on this branch checking a figure against its
+source rather than assuming it, and all three are now computed rather than
+typed, so they cannot drift out of step with the tables above them again.
+
+Also closes a dormant gap: evaluate_absolute_target lacked the non-positive-row
+exclusion for LOG_TARGETS that its two sibling functions already have. Currently
+untriggered -- zero non-positive rows exist today -- fixed defensively rather
+than because a published number is wrong."
+```
 
 ## Notes for the implementer
 
