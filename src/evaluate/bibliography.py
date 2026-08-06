@@ -108,6 +108,23 @@ def data_contributing_keys(frame: pd.DataFrame) -> set[str]:
     return set(paper_group(frame).dropna().unique())
 
 
+# Task 7 found no local PDF in research_paper/ for these six data-contributing
+# keys, despite an exhaustive search of every file in that directory. Each was
+# instead verified against its Crossref registration record (title, full author
+# list, DOI) and corroborated against the dataset's own source_paper citation
+# and alloy/process subject match. That is a real, weaker form of verification
+# than reading a paper's own front matter, so it is surfaced in the generated
+# chapter rather than left to live only in a report outside the thesis. This
+# set is intentionally a hardcoded literal, not a CSV column: adding a
+# provenance column would be a schema change touching Task 6's contract, and
+# six known exceptions do not warrant it. If a PDF for one of these surfaces
+# later, remove its key here once the row has been re-verified against it.
+CROSSREF_VERIFIED_ONLY = frozenset({
+    "ghosh2026", "guo2025", "moradi2025", "narayanan2025", "sauraw2021",
+    "yelamasetti2024b",
+})
+
+
 def references_chapter(
     refs: pd.DataFrame, row_counts: dict[str, int] | None = None
 ) -> str:
@@ -121,6 +138,21 @@ def references_chapter(
     for _, row in refs.iterrows():
         lines.append(f'[{int(row["number"])}] {ieee_entry(row)}')
         lines.append("")
+
+    crossref_only = [
+        (key, number)
+        for key, number in sorted(
+            paper_key_numbers(refs).items(), key=lambda kv: kv[1]
+        )
+        if key in CROSSREF_VERIFIED_ONLY
+    ]
+    if crossref_only:
+        cited = ", ".join(f"`{key}` [{number}]" for key, number in crossref_only)
+        lines += [
+            "No local PDF was available for these data sources; they were "
+            f"verified against their Crossref record instead: {cited}.",
+            "",
+        ]
 
     lines += [
         "## Data-source traceability",

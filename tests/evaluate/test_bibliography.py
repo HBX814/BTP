@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 from src.evaluate.bibliography import (
+    CROSSREF_VERIFIED_ONLY,
     _surname,
     data_contributing_keys,
     ieee_entry,
@@ -233,6 +234,25 @@ class TestReferencesChapter:
         )
         assert "| `alpha2019` | [1] | 50 |" in chapter
 
+    def test_flags_crossref_only_verified_keys_in_a_footnote(self):
+        """A key with no local PDF was verified against Crossref instead; that
+        weaker form of verification must be visible in the chapter itself, not
+        only in a report outside the thesis.
+        """
+        key = next(iter(CROSSREF_VERIFIED_ONLY))
+        frame = pd.DataFrame([
+            _row(paper_key="alpha2019", authors="A. Alpha", year=2019),
+            _row(paper_key=key, authors="Z. Zzz", year=2020),
+        ])
+        chapter = references_chapter(numbered_references(frame))
+        assert f"`{key}`" in chapter
+        assert "Crossref" in chapter
+
+    def test_does_not_render_a_crossref_footnote_when_no_such_key_is_present(self):
+        frame = pd.DataFrame([_row(paper_key="alpha2019", authors="A. Alpha")])
+        chapter = references_chapter(numbered_references(frame))
+        assert "Crossref" not in chapter
+
 
 class TestCoverage:
     """Every paper that contributed a row must be citable.
@@ -266,6 +286,13 @@ class TestCoverage:
         )
 
     def test_every_data_source_carries_a_doi(self, refs):
+        # These two have no DOI to give: singh2013 is a WASET paper that prints none
+        # (confirmed: no doi.org link anywhere on its page), and sakai2015 is a PhD
+        # thesis, which has no DOI by nature. Any OTHER data source missing one is a
+        # real gap this test still has to catch.
+        KNOWN_DOI_LESS = frozenset({"singh2013", "sakai2015"})
         sources = refs[refs["is_data_source"]]
-        missing = sources[sources["doi"].str.strip() == ""]["paper_key"].tolist()
-        assert not missing, f"data sources without a DOI: {missing}"
+        missing = set(
+            sources[sources["doi"].str.strip() == ""]["paper_key"]
+        ) - KNOWN_DOI_LESS
+        assert not missing, f"data sources without a DOI: {sorted(missing)}"

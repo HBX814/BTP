@@ -127,7 +127,7 @@ python -m src.models.train              # retrain and save models
 python -m src.models.train --report     # show what is saved, and its provenance
 python -m src.evaluate.final_report     # regenerate reports and figures
 python -m notebooks.build               # regenerate the four exploratory notebooks
-python -m pytest tests -q               # run the test suite (356 tests)
+python -m pytest tests -q               # run the test suite (361 tests)
 run_dashboard.bat --share               # dashboard with a public link
 run_dashboard.bat --no-browser          # do not auto-open a browser
 ```

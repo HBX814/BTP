@@ -88,6 +88,8 @@ Numbered in IEEE style, ordered by first-author surname then year.
 
 [43] B. Yelamasetti, M. Sandeep, S. S. Narella, V. V. Tiruchanur, T. Sonar, C. Prakash, S. Shelare, N. M. Mubarak, and S. Kumar, "Optimization of TIG welding process parameters using Taguchi technique for the joining of dissimilar metals of AA5083 and AA7075," Scientific Reports, vol. 14, 2024, doi: 10.1038/s41598-024-74458-6.
 
+No local PDF was available for these data sources; they were verified against their Crossref record instead: `ghosh2026` [10], `guo2025` [11], `moradi2025` [24], `narayanan2025` [25], `sauraw2021` [35], `yelamasetti2024b` [43].
+
 ## Data-source traceability
 
 Every `paper_id` in the dataset reduces to a `paper_key` (its prefix), and each key maps to the reference below. A trailing `b` distinguishes a second work by the same author and year; the first is not necessarily in the corpus.
