@@ -13,6 +13,7 @@ between builds every citation in the document would silently repoint.
 from __future__ import annotations
 
 import os
+import re
 
 import pandas as pd
 
@@ -41,14 +42,30 @@ def load_references(path: str = REFERENCES_PATH) -> pd.DataFrame:
     return frame
 
 
+_FIRST_AUTHOR_BREAK = re.compile(r",| and ")
+
+
 def _surname(authors: str) -> str:
     """Sort key: the first author's surname, lowercased.
 
-    IEEE gives initials before surname ("A. Saha"), so the surname is the last token
-    of the first author, not the first.
+    IEEE gives initials before surname ("A. Saha"), so the surname is the last
+    whitespace token of the first author, not the first. That token must come
+    from the first author in isolation, cut at whichever delimiter appears
+    *first* -- a comma or " and " -- not at the sole " and ". With three or
+    more authors the CSV joins them in Oxford form ("A, B, C, ..., and Z"), so
+    cutting on " and " alone keeps everything up to that one join point: every
+    author except the last, plus the join's own trailing comma. The surname
+    extracted is then whoever sits second-to-last, not the first author, and a
+    stray comma rides along into the sort key besides. Cutting at the first
+    comma-or-" and " instead isolates exactly the first author regardless of
+    how many follow.
+
+    A first-author particle surname (e.g. "A. R. G. de Azevedo") still keys on
+    the final token ("azevedo") rather than "de azevedo" -- a known, accepted
+    limitation, not handled here.
     """
-    first = str(authors).split(" and ")[0].strip()
-    return first.split()[-1].lower() if first else ""
+    first = _FIRST_AUTHOR_BREAK.split(str(authors).strip(), maxsplit=1)[0].strip()
+    return first.split()[-1].strip(",.;:").lower() if first else ""
 
 
 def ieee_entry(row: pd.Series) -> str:

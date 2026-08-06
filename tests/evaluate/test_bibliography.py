@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 from src.evaluate.bibliography import (
+    _surname,
     ieee_entry,
     load_references,
     numbered_references,
@@ -55,6 +56,35 @@ class TestIeeeEntry:
         assert '"Pulsed TIG welding of SS304H,"' in ieee_entry(_row())
 
 
+class TestSurnameExtraction:
+    """The sort key is the *first* author's surname.
+
+    The bug this guards against took the text before the sole ``" and "`` --
+    every author except the last -- once the CSV used the Oxford ``", and "``
+    form. Isolating the first author *before* extracting a surname (split on
+    whichever comes first, a comma or ``" and "``) is what makes 1-, 2- and
+    3+-author strings all key correctly; a first-author particle surname (e.g.
+    "A. R. G. de Azevedo") is a known, accepted exception -- see
+    TestNumbering's real-corpus test.
+    """
+
+    @pytest.mark.parametrize(
+        "authors, expected",
+        [
+            ("A. Saha", "saha"),
+            ("A. Saha and B. Roy", "saha"),
+            ("A. Saha, B. Roy and C. Das", "saha"),
+            (
+                "G. Dak, K. Guguloth, S. Sirohi, M. S. Adin, and C. Pandey",
+                "dak",
+            ),
+            ("", ""),
+        ],
+    )
+    def test_extracts_the_first_authors_surname(self, authors, expected):
+        assert _surname(authors) == expected
+
+
 class TestNumbering:
     @staticmethod
     def _frame():
@@ -62,6 +92,29 @@ class TestNumbering:
             _row(paper_key="zhang2020", authors="C. Zhang", year=2020),
             _row(paper_key="alpha2019", authors="A. Alpha", year=2019),
             _row(paper_key="alpha2021", authors="A. Alpha", year=2021),
+        ])
+
+    @staticmethod
+    def _multiauthor_frame():
+        """Three real, 3+-author, Oxford-comma citation strings.
+
+        The old ``_surname`` took the author before the sole ``" and "``, so
+        every one of these rows keyed on the wrong author; only a frame like
+        this one would have caught it -- the module's other fixtures are all
+        1- or 2-author and passed throughout the bug's lifetime.
+        """
+        return pd.DataFrame([
+            _row(paper_key="saha2025", year=2025, authors=(
+                "S. Saha, B. Haldar, H. Joardar, S. Das, S. Mondal, and "
+                "S. Tadepalli"
+            )),
+            _row(paper_key="dak2025b", year=2025, authors=(
+                "G. Dak, K. Guguloth, S. Sirohi, M. S. Adin, and C. Pandey"
+            )),
+            _row(paper_key="generoso2023", year=2023, authors=(
+                "V. M. A. Generoso, L. M. de Souza, E. C. Pereira, "
+                "S. N. Monteiro, and A. R. G. de Azevedo"
+            )),
         ])
 
     def test_numbers_from_one_with_no_gaps(self):
@@ -76,6 +129,25 @@ class TestNumbering:
         """Chapters cite [n]; a reorder between builds would repoint every citation."""
         forward = numbered_references(self._frame())
         backward = numbered_references(self._frame().iloc[::-1].reset_index(drop=True))
+        assert forward["paper_key"].tolist() == backward["paper_key"].tolist()
+
+    def test_orders_multiauthor_rows_by_first_author_surname(self):
+        """Dak < Generoso < Saha alphabetically; none of these keys are 1- or
+        2-author, so this is the case the old ``_surname`` got wrong.
+        """
+        numbered = numbered_references(self._multiauthor_frame())
+        assert numbered["paper_key"].tolist() == [
+            "dak2025b", "generoso2023", "saha2025",
+        ]
+
+    def test_is_stable_against_input_order_with_multiauthor_rows(self):
+        """The 1-/2-author stability test above would have passed throughout
+        this bug's lifetime; only a multi-author fixture exercises it.
+        """
+        forward = numbered_references(self._multiauthor_frame())
+        backward = numbered_references(
+            self._multiauthor_frame().iloc[::-1].reset_index(drop=True)
+        )
         assert forward["paper_key"].tolist() == backward["paper_key"].tolist()
 
     def test_maps_paper_keys_to_their_numbers(self):
@@ -119,6 +191,14 @@ class TestAgainstTheRealCorpus:
     def test_every_data_source_has_a_paper_key(self, refs):
         sources = refs[refs["is_data_source"]]
         assert (sources["paper_key"].astype(str).str.strip() != "").all()
+
+    def test_numbers_the_committed_rows_by_correct_first_author_surname(self, refs):
+        """Pins the artifact the thesis actually consumes: all three committed
+        rows have 3+ authors in Oxford-comma form, which is exactly what the
+        numbering bug got wrong. Alphabetically Dak < Generoso < Saha.
+        """
+        mapping = paper_key_numbers(numbered_references(refs))
+        assert mapping == {"dak2025b": 1, "generoso2023": 2, "saha2025": 3}
 
 
 class TestReferencesChapter:
