@@ -41,8 +41,17 @@ from src.models.scalar import (
 
 warnings.filterwarnings("ignore")
 
-FIGURE_DIR = "reports/figures"
-REPORT_PATH = "reports/final_report.md"
+"""Where a default (unparameterized) run writes: the committed, tracked artifacts.
+
+Every path inside ``generate_report`` is derived from its ``output_dir`` argument
+instead of from these, so a test can regenerate into ``tmp_path``. It used not to be:
+running the suite rewrote `final_report.md`, `scalar_model_comparison.csv`,
+`curve_bakeoff.csv` and every report figure in place, leaving tracked files dirty
+with last-significant-figure float noise and costing `git status` its value as a
+clean-tree signal. `REPORT_PATH` remains the one thing a caller outside this module
+needs -- the path of the report a default run produces."""
+OUTPUT_DIR = "reports"
+REPORT_PATH = f"{OUTPUT_DIR}/final_report.md"
 
 
 def _markdown(frame: pd.DataFrame, floats: int = 3) -> str:
@@ -130,13 +139,23 @@ def curve_overlay_figure(frame: pd.DataFrame, path: str, n_show: int = 12) -> No
     plt.close(figure)
 
 
-def generate_report() -> str:
-    os.makedirs(FIGURE_DIR, exist_ok=True)
+def generate_report(output_dir: str = OUTPUT_DIR) -> str:
+    """Write the report, its tables and its figures under ``output_dir``.
+
+    ``output_dir`` exists so the test suite can regenerate into a temp directory
+    rather than dirtying the committed artifacts under ``reports/``. The figure
+    references inside the report stay relative (``figures/...``), so a report
+    generated anywhere renders against the figures written beside it.
+    """
+    figure_dir = os.path.join(output_dir, "figures")
+    report_path = os.path.join(output_dir, "final_report.md")
+    os.makedirs(figure_dir, exist_ok=True)
     frame = build_modeling_table()
 
     availability = target_availability(frame)
     comparison = compare_all_targets(frame, ALL_TARGETS)
-    comparison.to_csv("reports/scalar_model_comparison.csv", index=False)
+    comparison.to_csv(os.path.join(output_dir, "scalar_model_comparison.csv"),
+                      index=False)
     best = best_model_per_target(comparison)
 
     floor = (
@@ -189,7 +208,9 @@ def generate_report() -> str:
 
     predicted = run_bakeoff(frame, output_path=None)
     oracle = run_bakeoff(frame, output_path=None, oracle_anchors=True)
-    pd.concat([predicted, oracle]).to_csv("reports/curve_bakeoff.csv", index=False)
+    pd.concat([predicted, oracle]).to_csv(
+        os.path.join(output_dir, "curve_bakeoff.csv"), index=False
+    )
 
     predicted_summary = summarize_bakeoff(predicted)
     oracle_summary = summarize_bakeoff(oracle)
@@ -256,7 +277,7 @@ def generate_report() -> str:
         ("joint_efficiency_yield", "LightGBM"),
         ("uniform_strain_pct", "RandomForest"),
     ]:
-        path = f"{FIGURE_DIR}/shap_{target}.png"
+        path = os.path.join(figure_dir, f"shap_{target}.png")
         shap_notes[target] = shap_figure(frame, target, model_name, path)
 
     breakdowns = [
@@ -268,15 +289,15 @@ def generate_report() -> str:
         ]
     ]
     by_class = pd.concat(breakdowns, ignore_index=True)
-    by_class.to_csv("reports/shap_by_family.csv", index=False)
+    by_class.to_csv(os.path.join(output_dir, "shap_by_family.csv"), index=False)
     for target in by_class["target"].unique():
         shap_by_class_figure(
             by_class[by_class["target"] == target],
             target,
-            f"{FIGURE_DIR}/shap_by_family_{target}.png",
+            os.path.join(figure_dir, f"shap_by_family_{target}.png"),
         )
 
-    curve_overlay_figure(frame, f"{FIGURE_DIR}/predicted_vs_measured.png")
+    curve_overlay_figure(frame, os.path.join(figure_dir, "predicted_vs_measured.png"))
 
     uts_error = (
         (cleaning["peak_stress_MPa"] - cleaning["reported_uts_MPa"]).abs()
@@ -502,9 +523,9 @@ Both couplings were adopted on measured evidence, not for tidiness:
   uncertainty.
 """
 
-    with open(REPORT_PATH, "w", encoding="utf-8") as handle:
+    with open(report_path, "w", encoding="utf-8") as handle:
         handle.write(report)
-    return REPORT_PATH
+    return report_path
 
 
 if __name__ == "__main__":

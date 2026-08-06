@@ -1,5 +1,7 @@
 """Cells for 01_dataset_exploration.ipynb."""
 
+from src.models.scalar import MIN_GROUPS_FOR_CV
+
 _INTRO = """# 1. Dataset exploration
 
 Where the data comes from, what it covers, and where it is thin.
@@ -101,7 +103,7 @@ axes[2].set_title("Post-weld condition")
 figure.tight_layout()
 """
 
-_WHY_SOME_TARGETS = """\
+_WHY_SOME_TARGETS = f"""\
 This table is why the modeling pipeline fits some targets and not others. `uts_MPa`
 and `elongation_pct` are available on most of the corpus and get the most reliable
 cross-validated scores. Curve-derived targets -- uniform strain, fracture stress,
@@ -109,17 +111,32 @@ the Hollomon constants -- exist only where a curve was digitized, which caps the
 43 rows from 13 papers; that is still enough for grouped CV, if with wider
 uncertainty than the reported targets carry.
 
-`hardness_HV`, by contrast, is not modeled at all: it is available on far fewer
-papers than any target that is. The working floor observed across this project sits
-at roughly ten papers -- below it, leave-one-paper-out folds become too few and too
-unbalanced to say anything about generalization rather than about which paper
-happened to get held out.
+`hardness_HV`, by contrast, is not modeled at all, and the reason is a gate rather
+than a judgement call: `MIN_GROUPS_FOR_CV = {MIN_GROUPS_FOR_CV}` in
+`src.models.scalar`. A target carried by fewer than {MIN_GROUPS_FOR_CV} distinct
+papers is refused grouped CV outright, because every fold would then train on a
+handful of labs and the resulting score would say more about which paper happened to
+get held out than about generalization. `hardness_HV` is the only target that gate
+excludes. The cell below prints its paper count beside the gate, and beside the
+thinnest target that does clear it, so the comparison sits on the page as measured
+numbers rather than as an assertion here.
 """
 
 _AVAILABILITY = """\
 from src.features.targets import ALL_TARGETS
+from src.models.scalar import MIN_GROUPS_FOR_CV
 
 availability = target_availability(frame)
+
+# The gate is imported, not restated: a target below MIN_GROUPS_FOR_CV distinct
+# papers is skipped by src.models.scalar rather than scored.
+clears = availability["n_papers"] >= MIN_GROUPS_FOR_CV
+print(f"grouped-CV gate: n_papers >= MIN_GROUPS_FOR_CV = {MIN_GROUPS_FOR_CV}")
+for _, row in availability[~clears].iterrows():
+    print(f"  below the gate: {row['target']} "
+          f"({int(row['n_papers'])} papers, {int(row['n_available'])} rows)")
+print(f"  fewest papers among targets that clear it: "
+      f"{int(availability.loc[clears, 'n_papers'].min())}")
 availability
 """
 

@@ -20,9 +20,9 @@ Numbered in IEEE style, ordered by first-author surname then year.
 
 [9] V. M. A. Generoso, L. M. de Souza, E. C. Pereira, S. N. Monteiro, and A. R. G. de Azevedo, "Influence of Pulsed Arc Parameters on the Tig Welding Process for the Stainless Steel Duplex UNS S31803," Materials, vol. 16, 2023, doi: 10.3390/ma16216870.
 
-[10] N. Ghosh and A. Roy, "Taguchi Optimization of Microstructure and Mechanical Properties in Dissimilar TIG Welding of AISI 304L-409M Stainless Steel," Scientific Reports, vol. 16, 2026, doi: 10.1038/s41598-026-49082-1.
+[10]† N. Ghosh and A. Roy, "Taguchi Optimization of Microstructure and Mechanical Properties in Dissimilar TIG Welding of AISI 304L-409M Stainless Steel," Scientific Reports, vol. 16, 2026, doi: 10.1038/s41598-026-49082-1.
 
-[11] W. Guo, X. Zhao, Y. Zhao, Y. Liu, H. Li, and B. Han, "Research on optimal heat input parameter for TIG welding of thin plate 5083 aluminum alloy," Scientific Reports, vol. 15, 2025, doi: 10.1038/s41598-025-99836-6.
+[11]† W. Guo, X. Zhao, Y. Zhao, Y. Liu, H. Li, and B. Han, "Research on optimal heat input parameter for TIG welding of thin plate 5083 aluminum alloy," Scientific Reports, vol. 15, 2025, doi: 10.1038/s41598-025-99836-6.
 
 [12] K. Han, X. Hu, X. Zhang, H. Chen, J. Liu, X. Zhang, P. Chen, H. Li, Y. Lei, and J. Xi, "Effect of Inconel 718 Filler on the Microstructure and Mechanical Properties of Inconel 690 Joint by Ultrasonic Frequency Pulse Assisted TIG Welding," Materials, vol. 17, 2024, doi: 10.3390/ma17122857.
 
@@ -48,9 +48,9 @@ Numbered in IEEE style, ordered by first-author surname then year.
 
 [23] P. S. Minh, V.-T. Nguyen, T. T. Do, T. M. T. Uyen, H. D. S. Toan, H. T. T. Linh, and V. T. T. Nguyen, "Parameter Optimization in Orbital TIG Welding of SUS 304 Stainless Steel Pipe," Metals, vol. 14, 2024, doi: 10.3390/met14010005.
 
-[24] A. Moradi, F. M. Najafi, Y. Chen, and M. Chizari, "Evaluation of Mechanical Characteristics of Tungsten Inert Gas (TIG) Welded Butt Joint of Inconel 600," Journal of Manufacturing and Materials Processing, vol. 9, no. 6, 2025, doi: 10.3390/jmmp9060177.
+[24]† A. Moradi, F. M. Najafi, Y. Chen, and M. Chizari, "Evaluation of Mechanical Characteristics of Tungsten Inert Gas (TIG) Welded Butt Joint of Inconel 600," Journal of Manufacturing and Materials Processing, vol. 9, no. 6, 2025, doi: 10.3390/jmmp9060177.
 
-[25] R. Narayanan, K. Rameshkumar, A. Sumesh, B. Shankar, and D. T. Thekkuden, "Effect of Nano TiO2 Flux on Depth of Penetration and Mechanical Properties of TIG-Welded SA516 Grade 70 Steel Joints-An Experimental Investigation," Metals, vol. 15, no. 4, 2025, doi: 10.3390/met15040399.
+[25]† R. Narayanan, K. Rameshkumar, A. Sumesh, B. Shankar, and D. T. Thekkuden, "Effect of Nano TiO2 Flux on Depth of Penetration and Mechanical Properties of TIG-Welded SA516 Grade 70 Steel Joints-An Experimental Investigation," Metals, vol. 15, no. 4, 2025, doi: 10.3390/met15040399.
 
 [26] M. P. Nascimento, H. J. C. Voorwald, and J. da C. Payao Filho, "Fatigue strength of tungsten inert gas-repaired weld joints in airplane critical structures," Journal of Materials Processing Technology, vol. 211, pp. 1126-1135, 2011, doi: 10.1016/j.jmatprotec.2011.01.016.
 
@@ -70,7 +70,7 @@ Numbered in IEEE style, ordered by first-author surname then year.
 
 [34] P. R. Sakai, "Caracterizacao de juntas soldadas em PAW e GTAW de chapas finas em aco maraging 300 submetidas a varios reparos [Characterization of PAW and GTAW welded joints in thin maraging 300 steel plates subjected to multiple repairs]," Ph.D. dissertation, Universidade Estadual Paulista (UNESP), Faculdade de Engenharia de Guaratingueta, Brazil, 2015.
 
-[35] A. Sauraw, A. K. Sharma, D. Fydrych, S. Sirohi, A. Gupta, A. Swierczynska, C. Pandey, and G. Rogalski, "Study on Microstructural Characterization, Mechanical Properties and Residual Stress of GTAW Dissimilar Joints of P91 and P22 Steels," Materials, vol. 14, no. 21, 2021, doi: 10.3390/ma14216591.
+[35]† A. Sauraw, A. K. Sharma, D. Fydrych, S. Sirohi, A. Gupta, A. Swierczynska, C. Pandey, and G. Rogalski, "Study on Microstructural Characterization, Mechanical Properties and Residual Stress of GTAW Dissimilar Joints of P91 and P22 Steels," Materials, vol. 14, no. 21, 2021, doi: 10.3390/ma14216591.
 
 [36] Q. Shao, Y. Shi, X. Wang, M. Li, Y. Chang, Y. Gan, and B. Cai, "Study of repair welding on microstructure, mechanical properties and corrosion resistance of dissimilar welded joints of SUS304 and Q345B steel," Journal of Materials Research and Technology, vol. 23, pp. 4173-4189, 2023, doi: 10.1016/j.jmrt.2023.02.061.
 
@@ -86,9 +86,9 @@ Numbered in IEEE style, ordered by first-author surname then year.
 
 [42] B. Yelamasetti, B. N. R. Karuna, T. Vishnu Vardhan, A. Dasore, K. K. Saxena, F. A. Faroque, V. Revathi, and D. Abduvalieva, "Mechanical and micro-structural studies of pulsed and constant current TIG weldments of super duplex stainless steels and Austenitic stainless steels," High Temperature Materials and Processes, vol. 43, 2024, doi: 10.1515/htmp-2024-0003.
 
-[43] B. Yelamasetti, M. Sandeep, S. S. Narella, V. V. Tiruchanur, T. Sonar, C. Prakash, S. Shelare, N. M. Mubarak, and S. Kumar, "Optimization of TIG welding process parameters using Taguchi technique for the joining of dissimilar metals of AA5083 and AA7075," Scientific Reports, vol. 14, 2024, doi: 10.1038/s41598-024-74458-6.
+[43]† B. Yelamasetti, M. Sandeep, S. S. Narella, V. V. Tiruchanur, T. Sonar, C. Prakash, S. Shelare, N. M. Mubarak, and S. Kumar, "Optimization of TIG welding process parameters using Taguchi technique for the joining of dissimilar metals of AA5083 and AA7075," Scientific Reports, vol. 14, 2024, doi: 10.1038/s41598-024-74458-6.
 
-No local PDF was available for these data sources; they were verified against their Crossref record instead: `ghosh2026` [10], `guo2025` [11], `moradi2025` [24], `narayanan2025` [25], `sauraw2021` [35], `yelamasetti2024b` [43].
+> **† Verification note.** No copy of record was available locally for these data sources. Each was verified instead against its Crossref registration record — title, full author list and DOI — and corroborated against the dataset's own source citation and its alloy/process subject match. That is a weaker form of verification than reading a paper's own front matter, so it is disclosed here rather than left implicit: `ghosh2026` [10]†, `guo2025` [11]†, `moradi2025` [24]†, `narayanan2025` [25]†, `sauraw2021` [35]†, `yelamasetti2024b` [43]†.
 
 ## Data-source traceability
 

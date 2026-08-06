@@ -213,7 +213,15 @@ quality = pd.DataFrame({
 })
 print(quality.describe().round(4))
 print()
-print("curves whose traced peak is more than 5 % from the reported UTS:")
+
+# The heading is computed, not asserted: only one of the 43 curves is actually over
+# the 5 % threshold, so labelling three rows as though they all cleared it would be
+# a claim this cell's own output contradicts.
+PEAK_ERROR_THRESHOLD_PCT = 5.0
+over_threshold = quality["peak_error_pct"] > PEAK_ERROR_THRESHOLD_PCT
+print(f"curves whose traced peak is more than {PEAK_ERROR_THRESHOLD_PCT:g} % from "
+      f"the reported UTS: {int(over_threshold.sum())} of {len(log)}")
+print("the three largest disagreements between traced peak and reported UTS:")
 log.assign(err=quality["peak_error_pct"]).nlargest(3, "err")[
     ["name", "peak_stress_MPa", "reported_uts_MPa", "err"]
 ]

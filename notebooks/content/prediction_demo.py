@@ -42,8 +42,13 @@ tested at 650 C, is deliberately placed near the edge of what the corpus covers 
 dissimilar-metal welds and elevated-temperature tests are both thin slices of the 35
 papers behind this project. It is included *because* it sits there, not despite it:
 a demo that only shows cases the models are comfortable with would hide exactly the
-behaviour a user needs to see before trusting an unfamiliar input. Any warnings this
-case prints are the point of including it, not a defect in the notebook.
+behaviour a user needs to see before trusting an unfamiliar input.
+
+What the cell below actually prints for it is more informative than a warning would
+have been: **zero** warnings, while the in-envelope `duplex 2205` case prints one.
+Nothing in this predictor checks whether an input is covered by the corpus, so a
+corpus-edge case is silent by construction -- see the closing section for exactly
+what the `warnings` list does and does not carry.
 """
 
 _CASES = """\
@@ -250,11 +255,26 @@ stress-strain response inside the process envelope those papers cover: the alloy
 families, current/voltage/travel-speed ranges and temperatures already seen above.
 It extrapolates poorly outside that envelope -- unfamiliar alloy combinations,
 dissimilar joints, or elevated test temperatures, exactly where the fourth case
-above sits and warns. Two parts of every curve are not predictions at all: the
-elastic branch is drawn analytically from a looked-up modulus, never learned from
-data, and the post-UTS descent depth is a fixed ratio measured across 43 curves, not
-a per-weld estimate. Do not read either as evidence the model learned that
-behaviour for a specific joint.
+above sits.
+
+**And that case printed no warning.** Worth being blunt about, because it is the
+opposite of reassuring: the `warnings` list is not a coverage check. It carries
+exactly two kinds of thing -- that no `data/materials_reference.csv` row existed for
+the requested alloy family, or that its temperature knockdown could not be applied
+(both raised in `build_input_row`); and that Stage-1's anchors came out mutually
+inconsistent and NSGA-II repaired them (`predict`). `P92_SS304L_dissimilar` has a
+reference row, 650 C sits inside the stiffness-reduction curve, and its Stage-1
+anchors happened to be self-consistent, so none of those fired. The only case that
+warned is `duplex 2205` -- squarely *inside* the envelope, flagged for an internal
+disagreement between two regressions rather than for being unfamiliar. Read silence
+as "no internal inconsistency was detected", never as "this input is well covered";
+judging coverage is the reader's job, from notebook 01's coverage tables.
+
+Two parts of every curve are not predictions at all: the elastic branch is drawn
+analytically from a looked-up modulus, never learned from data, and the post-UTS
+descent depth is a fixed ratio measured across 43 curves, not a per-weld estimate.
+Do not read either as evidence the model learned that behaviour for a specific
+joint.
 """
 
 CELLS = [

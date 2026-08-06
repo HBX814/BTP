@@ -262,11 +262,22 @@ below its own mean-predictor floor. `hollomon_K` (-0.052 against a -0.057 floor)
 edges past its floor by less than a hundredth, which is noise rather than signal --
 and its R-squared is itself negative, meaning the best model is still worse than a
 flat line through the training data. Neither parameter carries any real predictive
-relationship to the welding inputs. That is not a gap to close with a bigger model --
-both are already recovered exactly, in closed form, by fitting the hardening law to
-each digitized curve (Stage 0). There is no missing signal to find; a target that
-can be solved exactly from the curve was never a candidate for regression on process
-parameters in the first place.
+relationship to the welding inputs, and neither ships as a regression. Both are
+solved in closed form from the *predicted* anchors instead: `hollomon_from_anchors`
+in `src.models.curve` puts `sigma = K eps_p**n` through the predicted yield and
+ultimate points, so two points fix two parameters, with `n` then clamped to
+[0.01, 0.6] to keep the exponent physically plausible. That route also guarantees
+the fitted law passes exactly through the anchors the rest of the pipeline predicted,
+which a regression on K and n could not.
+
+Two things this is *not*. It is not a claim that K and n can be read off the curve
+at inference time -- a new weld has no digitized curve at all, which is precisely
+why a closed-form route from the predicted anchors is needed rather than a reason
+the regression was unnecessary. And it is not the same operation that produced the
+training targets: those came from `fit_hollomon` in `src.curves.descriptors`, a
+log-log least-squares fit over each cleaned curve's rising branch (Stage 0b). That
+is an earlier, different and approximate step -- a fit, not an exact recovery -- and
+conflating it with the closed-form solve above makes both sound like one thing.
 
 `elongation_pct` fails despite the largest row count of any target considered here,
 167 rows -- and unlike the two above it does clear its floor by a real margin (-0.071

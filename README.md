@@ -97,9 +97,13 @@ Worth being explicit, because the split is easy to mistake:
   which is what makes the median the best available estimator.
 - **E** comes from a handbook lookup with a temperature correction.
 - **The curve between the anchors** is Ramberg-Osgood.
-- **K and n** are solved in closed form from the predicted anchors. Direct ML
-  regression on them scored *below* a mean predictor (−0.414 and −0.052), so it was
-  dropped rather than shipped.
+- **K and n** are solved in closed form from the predicted anchors, which also
+  guarantees the fitted law passes exactly through them. Direct ML regression on both
+  was dropped, but not for the same reason: `hollomon_n` (R² −0.414 against a −0.073
+  floor) falls below its own mean predictor, while `hollomon_K` (−0.052 against a
+  −0.057 floor) technically clears its floor by a margin well inside the noise band at
+  n=43. Both R² are negative either way, so neither explains more variance than a
+  constant would and neither is usable. See §2 of `reports/final_report.md`.
 - **The elastic branch is analytic, never learned from the source figures.** Those
   plot crosshead displacement, so their apparent modulus is a median of 0.11x the
   handbook value — the figures' elastic regions are fixture compliance, not specimen
@@ -114,7 +118,7 @@ Worth being explicit, because the split is easy to mistake:
 | `01_dataset_exploration.ipynb` | Dataset coverage, and where it is thin |
 | `02_curve_conditioning.ipynb` | Curve cleaning and the compliance finding in the elastic branch |
 | `03_model_diagnostics.ipynb` | Per-target model comparison and the fracture-anchor evidence |
-| `04_prediction_demo.ipynb` | The shipped predictor end to end, with IEEE-numbered citations |
+| `04_prediction_demo.ipynb` | The shipped predictor end to end |
 
 They quote counts, scores and figures measured live from the dataset and trained
 models, so a hand edit would just go stale. Regenerate with `python -m notebooks.build`
@@ -127,7 +131,7 @@ python -m src.models.train              # retrain and save models
 python -m src.models.train --report     # show what is saved, and its provenance
 python -m src.evaluate.final_report     # regenerate reports and figures
 python -m notebooks.build               # regenerate the four exploratory notebooks
-python -m pytest tests -q               # run the test suite (361 tests)
+python -m pytest tests -q               # run the test suite (411 tests)
 run_dashboard.bat --share               # dashboard with a public link
 run_dashboard.bat --no-browser          # do not auto-open a browser
 ```

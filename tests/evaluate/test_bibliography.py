@@ -4,10 +4,13 @@ Numbering must be deterministic: the thesis chapters cite [n], so a reordering
 between builds would silently repoint every citation in the document.
 """
 
+import re
+
 import pandas as pd
 import pytest
 
 from src.evaluate.bibliography import (
+    CROSSREF_MARKER,
     CROSSREF_VERIFIED_ONLY,
     _surname,
     data_contributing_keys,
@@ -17,6 +20,8 @@ from src.evaluate.bibliography import (
     paper_key_numbers,
     references_chapter,
 )
+
+THESIS_CHAPTER_PATH = "reports/thesis/07-references.md"
 
 
 def _row(**overrides):
@@ -152,6 +157,45 @@ class TestNumbering:
         )
         assert forward["paper_key"].tolist() == backward["paper_key"].tolist()
 
+    @staticmethod
+    def _surname_year_tie_frame():
+        """Two rows sharing both surname and year, differing only in title.
+
+        This is the real corpus's one genuine tie: `yelamasetti2024` and
+        `yelamasetti2024b` share a first author and a year, so only the third
+        sort key -- `"title"` -- decides which gets the lower number. The
+        existing stability tests all use distinct surnames, and the test pinning
+        the real corpus's numbers covers three keys none of which would move if
+        `"title"` were dropped, so nothing until now exercised the tie-break at
+        all: removing that key would silently swap two committed citation
+        numbers and the suite would stay green.
+        """
+        return pd.DataFrame([
+            _row(paper_key="yelamasetti2024b", year=2024,
+                 authors="V. Yelamasetti and T. Vardhan",
+                 title="Optimization of TIG parameters for dissimilar joints"),
+            _row(paper_key="yelamasetti2024", year=2024,
+                 authors="V. Yelamasetti and T. Vardhan",
+                 title="Mechanical properties of dissimilar TIG welds"),
+        ])
+
+    def test_breaks_a_surname_and_year_tie_on_title(self):
+        numbered = numbered_references(self._surname_year_tie_frame())
+        # "Mechanical..." < "Optimization..." so the plain key precedes the `b`.
+        assert numbered["paper_key"].tolist() == [
+            "yelamasetti2024", "yelamasetti2024b",
+        ]
+        assert numbered["number"].tolist() == [1, 2]
+
+    def test_a_surname_and_year_tie_is_stable_against_input_order(self):
+        """Without the title key this passes by input order alone on one
+        ordering and fails on the other; with it, both agree."""
+        forward = numbered_references(self._surname_year_tie_frame())
+        backward = numbered_references(
+            self._surname_year_tie_frame().iloc[::-1].reset_index(drop=True)
+        )
+        assert forward["paper_key"].tolist() == backward["paper_key"].tolist()
+
     def test_maps_paper_keys_to_their_numbers(self):
         mapping = paper_key_numbers(numbered_references(self._frame()))
         assert mapping == {"alpha2019": 1, "alpha2021": 2, "zhang2020": 3}
@@ -209,6 +253,27 @@ class TestAgainstTheRealCorpus:
             5, 9, 33,
         )
 
+    def test_the_corpus_has_exactly_one_surname_and_year_tie(self, refs):
+        """`yelamasetti2024`/`yelamasetti2024b` are the only pair the third sort
+        key decides. If a CSV edit ever adds another, the tie-break unit test
+        above is the thing that has to keep covering it.
+        """
+        numbered = numbered_references(refs)
+        keyed = numbered.assign(surname=numbered["authors"].map(_surname))
+        tied = keyed.groupby(["surname", "year"]).filter(lambda g: len(g) > 1)
+        assert sorted(tied["paper_key"]) == ["yelamasetti2024", "yelamasetti2024b"]
+
+    def test_the_one_real_tie_is_ordered_by_title(self, refs):
+        """Both share surname and year, so `"title"` alone puts them at 42 and 43
+        in that order. Dropping that sort key would swap two committed citation
+        numbers with nothing else in the suite noticing.
+        """
+        mapping = paper_key_numbers(numbered_references(refs))
+        assert mapping["yelamasetti2024"] < mapping["yelamasetti2024b"]
+
+        titles = refs.set_index("paper_key")["title"]
+        assert titles["yelamasetti2024"] < titles["yelamasetti2024b"]
+
 
 class TestReferencesChapter:
     def test_renders_numbered_entries_in_order(self):
@@ -248,10 +313,96 @@ class TestReferencesChapter:
         assert f"`{key}`" in chapter
         assert "Crossref" in chapter
 
+        # The note has to say what was checked, not just that something was:
+        # "verified against Crossref" is not a scope a reader can evaluate.
+        assert "title" in chapter and "author list" in chapter and "DOI" in chapter
+        assert "Verification note" in chapter
+
+    def test_marks_the_crossref_only_entrys_own_number(self):
+        """A reader reaching an affected entry must see the distinction there,
+        not only in a note printed after the last entry in the list.
+        """
+        key = next(iter(CROSSREF_VERIFIED_ONLY))
+        frame = pd.DataFrame([
+            _row(paper_key="alpha2019", authors="A. Alpha", year=2019),
+            _row(paper_key=key, authors="Z. Zzz", year=2020),
+        ])
+        chapter = references_chapter(numbered_references(frame))
+        assert f"[2]{CROSSREF_MARKER} Z. Zzz" in chapter
+        # The unaffected entry must stay unmarked.
+        assert "[1] A. Alpha" in chapter
+        assert f"[1]{CROSSREF_MARKER}" not in chapter
+
     def test_does_not_render_a_crossref_footnote_when_no_such_key_is_present(self):
         frame = pd.DataFrame([_row(paper_key="alpha2019", authors="A. Alpha")])
         chapter = references_chapter(numbered_references(frame))
         assert "Crossref" not in chapter
+        assert CROSSREF_MARKER not in chapter
+
+
+class TestTheCommittedChapterIsNotStale:
+    """`reports/thesis/07-references.md` is a generated artifact, and until now
+    nothing asserted it matched its generator. An edit to `data/references.csv`
+    without regenerating would ship a chapter whose `[n]` no longer matched the
+    CSV -- and every citation in the thesis body points at those numbers -- with
+    the suite green throughout.
+
+    Renders and compares rather than calling `write_references_chapter`, so the
+    test never writes into the tracked tree.
+    """
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def rendered(cls):
+        from src.features.targets import build_modeling_table
+        from src.models.scalar import paper_group
+
+        row_counts = paper_group(
+            build_modeling_table(output_path=None)
+        ).value_counts().to_dict()
+        return references_chapter(numbered_references(load_references()), row_counts)
+
+    def test_the_committed_chapter_equals_a_fresh_render(self, rendered):
+        with open(THESIS_CHAPTER_PATH, encoding="utf-8") as handle:
+            committed = handle.read()
+
+        committed_lines = committed.splitlines()
+        fresh_lines = rendered.splitlines()
+        first_difference = next(
+            (
+                index
+                for index, (a, b) in enumerate(zip(committed_lines, fresh_lines))
+                if a != b
+            ),
+            None,
+        )
+        assert first_difference is None, (
+            f"{THESIS_CHAPTER_PATH} line {first_difference + 1} is stale:\n"
+            f"  committed: {committed_lines[first_difference]!r}\n"
+            f"  fresh:     {fresh_lines[first_difference]!r}\n"
+            "Regenerate with "
+            "`python -c \"from src.evaluate.bibliography import "
+            "write_references_chapter; write_references_chapter()\"`."
+        )
+        assert len(committed_lines) == len(fresh_lines), (
+            f"{THESIS_CHAPTER_PATH} has {len(committed_lines)} lines, a fresh "
+            f"render has {len(fresh_lines)}."
+        )
+
+    def test_every_crossref_only_key_is_marked_beside_its_own_number(self, rendered):
+        """The six affected entries in the real chapter, not a two-row fixture."""
+        mapping = paper_key_numbers(numbered_references(load_references()))
+        for key in sorted(CROSSREF_VERIFIED_ONLY):
+            number = mapping[key]
+            assert f"[{number}]{CROSSREF_MARKER} " in rendered, (
+                f"{key} is Crossref-only but [{number}] carries no marker"
+            )
+
+    def test_no_other_entry_carries_the_marker(self, rendered):
+        marked = set(re.findall(rf"^\[(\d+)\]{CROSSREF_MARKER} ", rendered, re.M))
+        mapping = paper_key_numbers(numbered_references(load_references()))
+        expected = {str(mapping[key]) for key in CROSSREF_VERIFIED_ONLY}
+        assert marked == expected
 
 
 class TestCoverage:

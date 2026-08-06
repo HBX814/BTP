@@ -124,6 +124,11 @@ CROSSREF_VERIFIED_ONLY = frozenset({
     "yelamasetti2024b",
 })
 
+"""Marker appended to a Crossref-only entry's own number, so the distinction is
+visible at the entry rather than only in a footnote after the last one. An examiner
+reading [10] must not have to reach entry [43] to learn it was verified differently."""
+CROSSREF_MARKER = "†"  # dagger
+
 
 def references_chapter(
     refs: pd.DataFrame, row_counts: dict[str, int] | None = None
@@ -136,7 +141,12 @@ def references_chapter(
         "",
     ]
     for _, row in refs.iterrows():
-        lines.append(f'[{int(row["number"])}] {ieee_entry(row)}')
+        marker = (
+            CROSSREF_MARKER
+            if str(row["paper_key"]).strip() in CROSSREF_VERIFIED_ONLY
+            else ""
+        )
+        lines.append(f'[{int(row["number"])}]{marker} {ieee_entry(row)}')
         lines.append("")
 
     crossref_only = [
@@ -147,10 +157,22 @@ def references_chapter(
         if key in CROSSREF_VERIFIED_ONLY
     ]
     if crossref_only:
-        cited = ", ".join(f"`{key}` [{number}]" for key, number in crossref_only)
+        cited = ", ".join(
+            f"`{key}` [{number}]{CROSSREF_MARKER}" for key, number in crossref_only
+        )
+        # A blockquote, and stating what was actually checked: as ordinary prose
+        # between the reference list and the traceability table it read as a
+        # paragraph of the document rather than as a note about it, and it never
+        # said what "verified against Crossref" covered -- that scope lived only in
+        # this module's docstring, which no thesis reader sees.
         lines += [
-            "No local PDF was available for these data sources; they were "
-            f"verified against their Crossref record instead: {cited}.",
+            f"> **{CROSSREF_MARKER} Verification note.** No copy of record was "
+            "available locally for these data sources. Each was verified instead "
+            "against its Crossref registration record — title, full author list "
+            "and DOI — and corroborated against the dataset's own source citation "
+            "and its alloy/process subject match. That is a weaker form of "
+            "verification than reading a paper's own front matter, so it is "
+            f"disclosed here rather than left implicit: {cited}.",
             "",
         ]
 

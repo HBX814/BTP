@@ -7,6 +7,12 @@ independently (from the modeling table, the curve descriptors, and the scalar
 model comparison the report itself writes to disk) and assert the *rendered*
 markdown agrees, so a future edit that reintroduces a stale or mismatched
 number fails loudly instead of drifting silently.
+
+Every assertion below except one runs against a report the fixture regenerates
+into a temp directory. That leaves a gap the fixture cannot close on its own --
+a *committed* report that had drifted from its generator would satisfy all of
+them -- so `TestTheCommittedReportIsNotStale` compares the tracked artifact
+against that fresh regeneration directly.
 """
 
 import re
@@ -20,13 +26,24 @@ from src.models.scalar import best_model_per_target, paper_group
 
 
 @pytest.fixture(scope="module")
-def report_text():
-    """Generate the report exactly once and share the text across every test
-    below -- the slow part is the curve bake-off inside generate_report(),
-    not any individual assertion."""
-    generate_report()
-    with open(REPORT_PATH, encoding="utf-8") as handle:
-        return handle.read()
+def report_dir(tmp_path_factory):
+    """Regenerate the whole report into a temp directory, exactly once.
+
+    Into ``tmp_path``, not the tracked ``reports/`` tree: the fixture used to
+    rewrite `final_report.md`, `scalar_model_comparison.csv`, `curve_bakeoff.csv`
+    and every report figure in place, so merely running the suite left tracked
+    files dirty with last-significant-figure float noise and `git status` stopped
+    meaning anything. The slow part is the curve bake-off inside
+    generate_report(), so it runs once and every test below shares the result.
+    """
+    directory = tmp_path_factory.mktemp("final_report")
+    generate_report(output_dir=str(directory))
+    return directory
+
+
+@pytest.fixture(scope="module")
+def report_text(report_dir):
+    return (report_dir / "final_report.md").read_text(encoding="utf-8")
 
 
 @pytest.fixture(scope="module")
@@ -40,13 +57,62 @@ def descriptors():
 
 
 @pytest.fixture(scope="module")
-def comparison(report_text):
+def comparison(report_dir):
     """The exact scalar comparison generate_report() just wrote. Reading it
     back and re-deriving `best`/`floor` here -- rather than hardcoding the
     report's own numbers -- is the independent recomputation these tests
     exist to perform; re-running the grouped CV a second time would only
     duplicate several minutes of work for the same answer."""
-    return pd.read_csv("reports/scalar_model_comparison.csv")
+    return pd.read_csv(report_dir / "scalar_model_comparison.csv")
+
+
+class TestTheCommittedReportIsNotStale:
+    """Every other test in this file asserts against a report the fixture just
+    regenerated, so a *committed* report that had drifted from what the
+    generator now produces would pass all of them. This is the assertion that
+    catches that: the tracked artifact must equal a fresh run.
+
+    Compared line by line rather than as one string so a failure names the
+    diverging line instead of dumping 200 lines of markdown. The report rounds
+    every number it prints, so it is byte-stable across runs even though the
+    raw CSVs it writes alongside are not (they carry last-significant-figure
+    float noise from run to run).
+    """
+
+    def test_committed_report_matches_a_fresh_regeneration(self, report_text):
+        with open(REPORT_PATH, encoding="utf-8") as handle:
+            committed = handle.read()
+
+        fresh_lines = report_text.splitlines()
+        committed_lines = committed.splitlines()
+        first_difference = next(
+            (
+                index
+                for index, (a, b) in enumerate(zip(committed_lines, fresh_lines))
+                if a != b
+            ),
+            None,
+        )
+        assert first_difference is None, (
+            f"{REPORT_PATH} line {first_difference + 1} is stale:\n"
+            f"  committed: {committed_lines[first_difference]!r}\n"
+            f"  fresh:     {fresh_lines[first_difference]!r}\n"
+            "Regenerate with `python -m src.evaluate.final_report`."
+        )
+        assert len(committed_lines) == len(fresh_lines), (
+            f"{REPORT_PATH} has {len(committed_lines)} lines, a fresh run has "
+            f"{len(fresh_lines)}. Regenerate with "
+            "`python -m src.evaluate.final_report`."
+        )
+
+    def test_generating_elsewhere_does_not_touch_the_committed_tree(self, report_dir):
+        """The fixture's whole point: the artifacts land under tmp_path."""
+        for name in [
+            "final_report.md", "scalar_model_comparison.csv", "curve_bakeoff.csv",
+            "shap_by_family.csv",
+        ]:
+            assert (report_dir / name).exists(), f"{name} not written to output_dir"
+        assert (report_dir / "figures" / "predicted_vs_measured.png").exists()
 
 
 class TestRepairAndMaragingCounts:
