@@ -80,11 +80,13 @@ space; no model for it is shipped.
 
 ### What did not work, and is reported rather than hidden
 
-- `hollomon_n` (best real model R² -0.414)
-  and `hollomon_K` (R² -0.052) are
-  not predictable from these features — both fall below the mean-predictor floor. They
-  are therefore solved in closed form from the predicted anchor points instead, which
-  also guarantees the fitted law passes exactly through them.
+- `hollomon_n` (best real model R² -0.414 against a -0.073 floor) is not
+  predictable from these features. `hollomon_K` (R² -0.052 against a
+  -0.057 floor) technically clears its own floor, but both scores are still
+  negative — neither model explains more variance than a constant would, and K's
+  margin over its floor is well inside the noise band at n=43. Both are solved in
+  closed form from the predicted anchor points instead, which also guarantees the
+  fitted law passes exactly through them.
 - `elongation_pct` fails despite 167 rows, plausibly because gauge length is not
   consistent across the 24 papers reporting it. The curve-measured uniform and
   fracture strains are used in its place.
@@ -226,9 +228,10 @@ Both couplings were adopted on measured evidence, not for tidiness:
 
 ## 5. Limitations
 
-- **The source figures' elastic regions are unusable.** Across 34 curves from nine
-  papers the apparent modulus is a median of 0.11x the handbook value
-  (max 0.82), because these papers plot crosshead displacement. Elastic modulus and
+- **The source figures' elastic regions are unusable.** Across 43
+  curves from 13 papers the apparent modulus is a median of
+  0.11x the handbook value (max 0.82), because these
+  papers plot crosshead displacement. Elastic modulus and
   yield strength therefore come from the papers and handbooks, and the predicted
   curve's elastic branch is drawn analytically. Total strain is unaffected: cleaned
   fracture strain matches reported elongation to a median of 11 %.
@@ -248,5 +251,8 @@ Both couplings were adopted on measured evidence, not for tidiness:
   (`dak2025b` at 750-850 °C) dominate the worst-case errors.
 - **One paper-level discrepancy is unresolved**: `rhode2024_fig6a_cr` has a traced
   peak 10 % below its reported UTS, flagged rather than adjusted.
-- Repair-condition (R0/R1/R2) and maraging-steel coverage rests on 3 and 1 papers,
-  so conclusions on those slices carry wide uncertainty.
+- **Repair-condition (R1/R2) and maraging-steel coverage is
+  thin**: 6 rows from 2 papers, and
+  7 rows from 2 papers respectively —
+  one paper (`sakai2015`) supplies both. Conclusions on these slices carry wide
+  uncertainty.

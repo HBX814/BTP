@@ -9,10 +9,12 @@ Elastic modulus and yield strength are deliberately **not** derived here
 ----------------------------------------------------------------------
 
 The strain axis of a published weld tensile figure is not specimen strain. Across
-all 34 curves in this dataset that carry a reported yield strength -- drawn from
-nine independent papers -- the apparent modulus implied by the figure's own strain
-axis has a median of 0.12 times the handbook value for that alloy, and never
-exceeds 0.44:
+every curve in this dataset that carries an ``apparent_E_ratio``, the modulus
+implied by the figure's own strain axis sits far below the handbook value for that
+alloy -- see `reports/final_report.md`'s limitations section for the current
+measured median and maximum, recomputed from `data/curve_descriptors.csv` each
+time the report is built rather than restated here as a number that would go
+stale again. Three representative rows:
 
     dak2022_fig23c_vgroove_aw     E_apparent   7.0 GPa vs handbook 192.0  (0.04)
     alzahrani2025_fig11a          E_apparent   6.3 GPa vs handbook  70.0  (0.09)

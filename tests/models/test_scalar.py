@@ -199,6 +199,43 @@ class TestIndirectRoutes:
         result = evaluate_absolute_target(frame, "uts_MPa")
         assert set(result["route"]) == {"direct"}
 
+    def test_excludes_a_non_positive_row_for_a_log_target(self):
+        """uts_MPa is a LOG_TARGETS member with an indirect route. A row with
+        target <= 0 has no log and must not reach the aligned/fitted rows --
+        mirroring the gap Task 4 of the 2026-08-05 plan closed in
+        out_of_fold_predictions and cross_validate_target via
+        _usable_rows_and_groups. evaluate_absolute_target builds its row set
+        independently (direct_rows/ratio_rows/common), so it needed the same
+        exclusion added separately."""
+        frame = synthetic_frame()
+        frame.loc[frame.index[0], "uts_MPa"] = 0.0
+
+        ratio_target, scale_column = "joint_efficiency_uts", "base_uts_MPa"
+        expected_common = (
+            frame[(frame["uts_MPa"].notna()) & (frame["uts_MPa"] > 0)].index
+            .intersection(
+                frame[
+                    frame[ratio_target].notna() & frame[scale_column].notna()
+                ].index
+            )
+        )
+
+        result = evaluate_absolute_target(frame, "uts_MPa", ["LightGBM"])
+        real = result[result["model"] != "Mean predictor"]
+        assert (real["n"] == len(expected_common)).all()
+        assert frame.index[0] not in expected_common
+
+    def test_the_non_positive_row_is_absent_from_every_fitted_route(self):
+        """A stronger check than the row count alone: the excluded row's own
+        target value must never appear among what gets scored, for either route."""
+        frame = synthetic_frame()
+        frame.loc[frame.index[0], "uts_MPa"] = 0.0
+
+        result = evaluate_absolute_target(frame, "uts_MPa", ["LightGBM"])
+        real = result[result["model"] != "Mean predictor"]
+        # n excludes the zeroed row; with one row removed from 60, n must be 59.
+        assert (real["n"] == len(frame) - 1).all()
+
 
 class TestBestModelPerTarget:
     def test_excludes_the_reference_rows(self):

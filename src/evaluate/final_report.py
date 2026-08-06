@@ -144,6 +144,21 @@ def generate_report() -> str:
         .rename(columns={"r2": "mean_predictor_r2"})
     )
 
+    # Measured rather than typed: which papers contribute repair-condition and
+    # maraging-steel rows, so the limitations prose cannot drift from this table.
+    repaired = frame[frame["repair_condition"].notna() & (frame["repair_condition"] != "none")]
+    maraging = frame[frame["alloy_family"] == "maraging_18Ni300"]
+    repair_conditions = sorted(repaired["repair_condition"].unique())
+
+    # hollomon_n and hollomon_K's best real-model R2 against their own mean-predictor
+    # floor, so the "what did not work" prose states whichever relationship
+    # (falls below / clears) is actually true instead of assuming both fail the
+    # same way.
+    n_r2 = float(best.loc[best.target == "hollomon_n", "r2"].iloc[0])
+    n_floor = float(floor.loc[floor.target == "hollomon_n", "mean_predictor_r2"].iloc[0])
+    k_r2 = float(best.loc[best.target == "hollomon_K", "r2"].iloc[0])
+    k_floor = float(floor.loc[floor.target == "hollomon_K", "mean_predictor_r2"].iloc[0])
+
     # The best of each route for fracture_MPa, so the constant is compared against both
     # rather than against whichever flatters it. Both filter on route explicitly: an
     # unfiltered best-per-target would print the direct number under the ratio-route
@@ -222,6 +237,14 @@ def generate_report() -> str:
 
     cleaning = pd.read_csv("data/curve_cleaning_log.csv")
     descriptors = pd.read_csv("data/curve_descriptors.csv")
+
+    # The population the elastic-modulus claim below is actually about: every curve
+    # carrying an apparent_E_ratio, regardless of whether reported_yield_MPa is also
+    # present. That extra filter is irrelevant to a claim about modulus and, if
+    # applied, would silently swap in a different max than the one quoted alongside it.
+    with_ratio = descriptors[descriptors["apparent_E_ratio"].notna()]
+    ratio = with_ratio["apparent_E_ratio"]
+    ratio_papers = with_ratio["paper_id"].str.replace(r"_.*", "", regex=True).nunique()
 
     # The rows every curve-derived target rests on, counted rather than quoted.
     curve_rows = frame[frame["curve_file"].notna() & frame["fracture_MPa"].notna()]
@@ -313,11 +336,13 @@ space; no model for it is shipped.
 
 ### What did not work, and is reported rather than hidden
 
-- `hollomon_n` (best real model R² {float(best.loc[best.target == 'hollomon_n', 'r2'].iloc[0]):.3f})
-  and `hollomon_K` (R² {float(best.loc[best.target == 'hollomon_K', 'r2'].iloc[0]):.3f}) are
-  not predictable from these features — both fall below the mean-predictor floor. They
-  are therefore solved in closed form from the predicted anchor points instead, which
-  also guarantees the fitted law passes exactly through them.
+- `hollomon_n` (best real model R² {n_r2:.3f} against a {n_floor:.3f} floor) is not
+  predictable from these features. `hollomon_K` (R² {k_r2:.3f} against a
+  {k_floor:.3f} floor) technically clears its own floor, but both scores are still
+  negative — neither model explains more variance than a constant would, and K's
+  margin over its floor is well inside the noise band at n=43. Both are solved in
+  closed form from the predicted anchor points instead, which also guarantees the
+  fitted law passes exactly through them.
 - `elongation_pct` fails despite 167 rows, plausibly because gauge length is not
   consistent across the 24 papers reporting it. The curve-measured uniform and
   fracture strains are used in its place.
@@ -447,9 +472,10 @@ Both couplings were adopted on measured evidence, not for tidiness:
 
 ## 5. Limitations
 
-- **The source figures' elastic regions are unusable.** Across 34 curves from nine
-  papers the apparent modulus is a median of 0.11x the handbook value
-  (max 0.82), because these papers plot crosshead displacement. Elastic modulus and
+- **The source figures' elastic regions are unusable.** Across {len(with_ratio)}
+  curves from {ratio_papers} papers the apparent modulus is a median of
+  {ratio.median():.2f}x the handbook value (max {ratio.max():.2f}), because these
+  papers plot crosshead displacement. Elastic modulus and
   yield strength therefore come from the papers and handbooks, and the predicted
   curve's elastic branch is drawn analytically. Total strain is unaffected: cleaned
   fracture strain matches reported elongation to a median of 11 %.
@@ -469,8 +495,11 @@ Both couplings were adopted on measured evidence, not for tidiness:
   (`dak2025b` at 750-850 °C) dominate the worst-case errors.
 - **One paper-level discrepancy is unresolved**: `rhode2024_fig6a_cr` has a traced
   peak 10 % below its reported UTS, flagged rather than adjusted.
-- Repair-condition (R0/R1/R2) and maraging-steel coverage rests on 3 and 1 papers,
-  so conclusions on those slices carry wide uncertainty.
+- **Repair-condition ({'/'.join(repair_conditions)}) and maraging-steel coverage is
+  thin**: {len(repaired)} rows from {paper_group(repaired).nunique()} papers, and
+  {len(maraging)} rows from {paper_group(maraging).nunique()} papers respectively —
+  one paper (`sakai2015`) supplies both. Conclusions on these slices carry wide
+  uncertainty.
 """
 
     with open(REPORT_PATH, "w", encoding="utf-8") as handle:

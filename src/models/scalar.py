@@ -306,6 +306,8 @@ def evaluate_absolute_target(
 
     ratio_target, scale_column = INDIRECT_ROUTES[target]
     direct_rows = frame[frame[target].notna()]
+    if target in LOG_TARGETS:
+        direct_rows = direct_rows[direct_rows[target] > 0]
     ratio_rows = frame[frame[ratio_target].notna() & frame[scale_column].notna()]
     common = direct_rows.index.intersection(ratio_rows.index)
     if len(common) < 10:
