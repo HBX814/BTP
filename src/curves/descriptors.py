@@ -16,7 +16,7 @@ measured median and maximum, recomputed from `data/curve_descriptors.csv` each
 time the report is built rather than restated here as a number that would go
 stale again. Three representative rows:
 
-    dak2022_fig23c_vgroove_aw     E_apparent   7.0 GPa vs handbook 192.0  (0.04)
+    dak2022_fig23c_vgroove_aw     E_apparent  16.3 GPa vs handbook 192.0  (0.08)
     alzahrani2025_fig11a          E_apparent   6.3 GPa vs handbook  70.0  (0.09)
     dewangan2024_fig10_platea     E_apparent  46.0 GPa vs handbook 113.8  (0.40)
 

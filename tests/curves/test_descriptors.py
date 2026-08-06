@@ -1,6 +1,10 @@
+import re
+
 import numpy as np
+import pandas as pd
 import pytest
 
+from src.curves import descriptors as descriptors_module
 from src.curves.descriptors import (
     YIELD_OFFSET_PCT,
     apparent_modulus,
@@ -174,3 +178,53 @@ class TestDescribeCurve:
         row = describe_curve("analytic", *hollomon_curve(), 200.0).as_row()
         assert row["name"] == "analytic"
         assert all(not isinstance(v, (list, dict)) for v in row.values())
+
+
+class TestModuleDocstringExampleRowsMatchTheData:
+    """The module docstring illustrates the elastic-modulus distortion with three
+    representative rows instead of a hardcoded aggregate -- an aggregate was the
+    original defect (Task 8, Step 3). But a literal in a docstring can drift from
+    the data even when it is "just" an example, and one of these three already
+    had: `dak2022_fig23c_vgroove_aw` said 7.0 GPa (0.04) when the data says 16.3
+    GPa (0.08). Nothing caught that because nothing checked these rows against
+    `data/curve_descriptors.csv`. This walks all three by name and asserts the
+    docstring's numbers still match what is measured, so a future drift here
+    fails a test instead of sitting unnoticed in prose.
+    """
+
+    ROWS = [
+        "dak2022_fig23c_vgroove_aw",
+        "alzahrani2025_fig11a",
+        "dewangan2024_fig10_platea",
+    ]
+
+    # classmethod, not an instance method: pytest deprecates instance-method
+    # fixtures at class scope and the warning would leave test output non-pristine.
+    @pytest.fixture(scope="class")
+    @classmethod
+    def descriptors_frame(cls):
+        return pd.read_csv("data/curve_descriptors.csv")
+
+    def test_every_illustrative_row_still_exists_in_the_data(self, descriptors_frame):
+        names = set(descriptors_frame["name"])
+        for curve_name in self.ROWS:
+            assert f"{curve_name}.csv" in names
+
+    def test_each_illustrative_rows_numbers_match_the_docstring(self, descriptors_frame):
+        doc = descriptors_module.__doc__
+        for curve_name in self.ROWS:
+            row = descriptors_frame.loc[
+                descriptors_frame["name"] == f"{curve_name}.csv"
+            ].iloc[0]
+
+            match = re.search(
+                rf"{re.escape(curve_name)}\s+E_apparent\s+([\d.]+) GPa vs handbook\s+"
+                rf"([\d.]+)\s+\(([\d.]+)\)",
+                doc,
+            )
+            assert match is not None, f"{curve_name} not found in module docstring"
+            doc_apparent, doc_handbook, doc_ratio = (float(g) for g in match.groups())
+
+            assert doc_apparent == round(float(row["apparent_E_GPa"]), 1)
+            assert doc_handbook == round(float(row["E_GPa"]), 1)
+            assert doc_ratio == round(float(row["apparent_E_ratio"]), 2)
