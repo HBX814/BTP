@@ -9,6 +9,7 @@ import pytest
 
 from src.evaluate.bibliography import (
     _surname,
+    data_contributing_keys,
     ieee_entry,
     load_references,
     numbered_references,
@@ -193,12 +194,19 @@ class TestAgainstTheRealCorpus:
         assert (sources["paper_key"].astype(str).str.strip() != "").all()
 
     def test_numbers_the_committed_rows_by_correct_first_author_surname(self, refs):
-        """Pins the artifact the thesis actually consumes: all three committed
-        rows have 3+ authors in Oxford-comma form, which is exactly what the
-        numbering bug got wrong. Alphabetically Dak < Generoso < Saha.
+        """Pins the artifact the thesis actually consumes: these three rows all
+        have 3+ authors in Oxford-comma form, which is exactly what the numbering
+        bug got wrong. Task 6 fixed these numbers when the CSV held only these
+        three rows (1, 2, 3); Task 7 populated the other 40 references, so their
+        absolute numbers shifted -- 5, 9 and 33 reflect where Dak, Generoso and
+        Saha now fall among the full, alphabetically-ordered corpus, not a
+        regression of the surname-extraction fix this test guards.
         """
         mapping = paper_key_numbers(numbered_references(refs))
-        assert mapping == {"dak2025b": 1, "generoso2023": 2, "saha2025": 3}
+        assert mapping["dak2025b"] < mapping["generoso2023"] < mapping["saha2025"]
+        assert (mapping["dak2025b"], mapping["generoso2023"], mapping["saha2025"]) == (
+            5, 9, 33,
+        )
 
 
 class TestReferencesChapter:
@@ -224,3 +232,40 @@ class TestReferencesChapter:
             numbered_references(frame), row_counts={"alpha2019": 50}
         )
         assert "| `alpha2019` | [1] | 50 |" in chapter
+
+
+class TestCoverage:
+    """Every paper that contributed a row must be citable.
+
+    Without this, a paper could contribute 50 rows to the results and appear nowhere
+    in the bibliography -- which in a thesis is a citation failure, not a typo.
+    """
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def corpus(cls):
+        from src.features.targets import build_modeling_table
+
+        return build_modeling_table(output_path=None)
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def refs(cls):
+        return load_references()
+
+    def test_every_data_contributing_paper_is_cited(self, refs, corpus):
+        cited = set(refs["paper_key"].astype(str).str.strip()) - {""}
+        contributing = data_contributing_keys(corpus)
+        assert not (contributing - cited), sorted(contributing - cited)
+
+    def test_no_paper_key_is_cited_that_contributed_nothing(self, refs, corpus):
+        """A key with no rows means a typo in the CSV or a stale entry."""
+        cited = set(refs["paper_key"].astype(str).str.strip()) - {""}
+        assert not (cited - data_contributing_keys(corpus)), sorted(
+            cited - data_contributing_keys(corpus)
+        )
+
+    def test_every_data_source_carries_a_doi(self, refs):
+        sources = refs[refs["is_data_source"]]
+        missing = sources[sources["doi"].str.strip() == ""]["paper_key"].tolist()
+        assert not missing, f"data sources without a DOI: {missing}"
