@@ -1,11 +1,16 @@
 # TIG Weld Stress-Strain Curve Prediction
 
-Predicts the full engineering stress-strain curve of a TIG-welded joint from welding
-parameters, weld geometry, alloy family, post-weld condition and test temperature.
+B.Tech project (BTP). Predicts the full engineering stress-strain curve of a
+TIG-welded joint from welding parameters, weld geometry, alloy family, post-weld
+condition and test temperature — trained on 227 specimens digitized and transcribed
+from 35 published papers.
 
 ```
 input data  ->  ML models  ->  predicted properties  ->  curve model  ->  curve
 ```
+
+A Gradio dashboard (`app/dashboard.py`) takes the welding parameters as input and
+returns the predicted curve, so no code needs to be written to use the model.
 
 ## Quick start
 
@@ -50,6 +55,9 @@ warning if it is missing.
 | 3 | `src/models/nsga_refine.py` | NSGA-II refinement when predicted anchors are mutually inconsistent |
 | — | `src/models/predictor.py` | End-to-end: parameters in, curve out |
 | — | `app/dashboard.py` | Gradio front end |
+| — | `src/evaluate/final_report.py` | Regenerates `reports/final_report.md`, its tables and figures |
+| — | `src/evaluate/bibliography.py` | IEEE-numbered bibliography, derived from `data/references.csv` |
+| — | `notebooks/build.py` | Generates the four exploratory notebooks from the live dataset and models |
 
 ## Results
 
@@ -97,29 +105,51 @@ Worth being explicit, because the split is easy to mistake:
   handbook value — the figures' elastic regions are fixture compliance, not specimen
   strain.
 
+## Notebooks
+
+`notebooks/` holds four exploratory notebooks, generated rather than hand-authored:
+
+| Notebook | Covers |
+|---|---|
+| `01_dataset_exploration.ipynb` | Dataset coverage, and where it is thin |
+| `02_curve_conditioning.ipynb` | Curve cleaning and the compliance finding in the elastic branch |
+| `03_model_diagnostics.ipynb` | Per-target model comparison and the fracture-anchor evidence |
+| `04_prediction_demo.ipynb` | The shipped predictor end to end, with IEEE-numbered citations |
+
+They quote counts, scores and figures measured live from the dataset and trained
+models, so a hand edit would just go stale. Regenerate with `python -m notebooks.build`
+after retraining or changing the data.
+
 ## Common tasks
 
 ```
 python -m src.models.train              # retrain and save models
 python -m src.models.train --report     # show what is saved, and its provenance
 python -m src.evaluate.final_report     # regenerate reports and figures
-python -m pytest tests -q               # run the test suite (305 tests)
+python -m notebooks.build               # regenerate the four exploratory notebooks
+python -m pytest tests -q               # run the test suite (356 tests)
 run_dashboard.bat --share               # dashboard with a public link
 run_dashboard.bat --no-browser          # do not auto-open a browser
 ```
 
-## Data layout
+## Project layout
 
 ```
 data/raw_extracted_specimens.csv   transcribed from the papers, one row per specimen
 data/materials_reference.csv       per-alloy constants and parent-metal strengths
+data/references.csv                curated citation data for the bibliography
 data/digitized_curves/             raw traced curves, as digitized
 data/curves_clean/                 conditioned curves, 200-point shared grid
 data/curve_cleaning_log.csv        every transformation applied to every curve
 data/curve_descriptors.csv         scalars measured from the cleaned curves
 data/dataset.csv                   assembled specimen table
+src/                               extraction, feature building, models, curve reconstruction, evaluation
+app/                               Gradio dashboard
+notebooks/                         generated exploratory notebooks (see below)
 models/                            trained models plus a provenance manifest
-reports/                           results, tables and figures
+reports/                           results, tables and figures (final_report.md is the full writeup)
+tests/                             test suite
+docs/                              design specs and plans behind each change
 ```
 
 `data/curve_cleaning_log.csv` records which curves had an elastic branch
