@@ -4,7 +4,7 @@
 
 **Goal:** Given target yield strength, UTS and elongation, recover the welding parameters, weld geometry and repair condition that reach them — by searching the existing forward model, not by regressing the inverse map.
 
-**Architecture:** A new `src/inverse/` package that consumes the forward pipeline unchanged. NSGA-II searches six welding variables; the forward model scores each candidate; three conflicting objectives (property error, distance outside the observed envelope, heat input) produce a Pareto front of recipes rather than a single fabricated answer. The direct property→parameter regressor is also built, measured, and reported as the negative result that justifies the search design.
+**Architecture:** A new `src/inverse/` package that consumes the forward pipeline unchanged. NSGA-II searches six welding variables; the forward model scores each candidate; three conflicting objectives (property error, distance outside the observed envelope, heat input) produce a Pareto front of recipes rather than a single fabricated answer. The direct property→parameter regressor is also built, measured, and reported as the negative result that justifies the search design — the measured claim being that no target is *usable* (best R² 0.055), not that every score is negative.
 
 **Tech Stack:** Python 3, pandas, numpy, scikit-learn, pymoo (NSGA-II), joblib, Gradio, pytest, nbformat/nbclient. All already in `requirements.txt` — no new dependencies.
 

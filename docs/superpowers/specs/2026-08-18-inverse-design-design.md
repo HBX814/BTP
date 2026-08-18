@@ -21,24 +21,39 @@ The obvious construction — train models with the mechanical properties as feat
 and the welding parameters as targets — was built and measured before designing
 anything else. Under the protocol every other model in this project is judged by
 (`GroupKFold` by paper, pooled out-of-fold predictions, scored against a
-mean-predictor floor) it fails on every output:
+mean-predictor floor, best of the full five-learner zoo) no output is usable:
 
-| target | n / papers | best R² | mean floor |
-|---|---|---|---|
-| `current_A` | 44 / 9 | −1.302 | −0.448 |
-| `voltage_V` | 15 / 6 | −0.482 | −0.953 |
-| `travel_speed_mm_min` | 15 / 6 | −0.493 | −0.484 |
-| `heat_input_kJ_mm` | 39 / 9 | −0.120 | −0.452 |
-| `bevel_angle_deg` | 40 / 8 | −0.584 | −0.325 |
-| `root_gap_mm` | 31 / 6 | −0.960 | −0.563 |
-| `haz_width_mm` | 8 / 4 | — | below the 6-paper CV floor |
-| `filler` (25 classes) | 52 / 9 | 0.019 acc | 0.019 |
-| `repair_condition` | 60 / 13 | 1.000 acc | 0.933 |
+| target | n / papers | best model | best R² / acc | floor |
+|---|---|---|---|---|
+| `current_A` | 44 / 9 | RandomForest | −1.302 | −0.448 |
+| `voltage_V` | 15 / 6 | RandomForest | −0.482 | −0.953 |
+| `travel_speed_mm_min` | 15 / 6 | DecisionTree | **+0.055** | −0.484 |
+| `heat_input_kJ_mm` | 39 / 9 | RandomForest | −0.120 | −0.452 |
+| `bevel_angle_deg` | 40 / 8 | RandomForest | −0.584 | −0.325 |
+| `root_gap_mm` | 31 / 6 | DecisionTree | −0.161 | −0.563 |
+| `haz_width_mm` | 8 / 4 | (skipped) | — | only 4 papers |
+| `filler` (25 classes) | 52 / 9 | DecisionTree | 0.019 acc | 0.019 |
+| `repair_condition` | 60 / 13 | DecisionTree | 1.000 acc | 0.933 |
 
-Every regression R² is negative: worse than predicting the mean. The two
-classification rows look healthy and are not — `repair_condition` reaches 1.000 by
-answering `none` every time against a 0.933 floor, and `filler` is at chance across
-25 classes.
+Five of the six scored regression targets fall below R² = 0 — worse than predicting
+the mean. The sixth does not, and the distinction is worth stating precisely rather
+than rounding away: travel speed reaches **+0.055** with a decision tree, clearing its
+own −0.484 floor, on 15 rows from 6 papers. It explains 5 % of the variance. That is
+not a number to set a travel speed from, but it is not "below a mean predictor"
+either, and the report says so.
+
+Four of the six beat their own floors while sitting far below zero — better than a
+constant, still worse than useless in absolute terms. Both are reported, rather than
+whichever half flatters the argument. This is the same care §2 already takes with
+`hollomon_K`, which clears its floor by a margin inside the noise band and is still
+unusable.
+
+The two classification rows look healthy and are not: `repair_condition` reaches 1.000
+by answering `none` every time against a 0.933 floor, and `filler` lands exactly on
+its floor across 25 classes.
+
+The bar the module declares is `USABLE_R2 = 0.5` — generous, since it still leaves
+half the variance unexplained — and nothing here comes near it.
 
 The cause is structural rather than a tuning failure. Welding parameters in this
 dataset are **paper-level constants**: the share of each parameter's total variance
@@ -64,7 +79,7 @@ recovers a recipe from that.
 Widening the dataset would address the root cause, but it is a data-collection
 project rather than a modelling one and it does not change what is buildable today.
 
-The failed regressor is **kept**, not discarded. It ships as `src/inverse/baseline.py`
+The regressor is **kept**, not discarded. It ships as `src/inverse/baseline.py`
 and its table appears in the report, because it is the evidence for every design
 decision below. This follows the treatment `sigma_f`, `hollomon_K` and `hollomon_n`
 already receive in `reports/final_report.md` §2: the negative result is the argument.
