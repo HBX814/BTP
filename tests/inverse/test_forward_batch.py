@@ -24,6 +24,17 @@ CONTEXT = dict(
     bevel_angle_deg=60.0,
 )
 
+# CONTEXT plus a process recipe, for the cases that sweep something other than the
+# process parameters and so need them supplied rather than carried by the candidates.
+FULL_CONTEXT = dict(
+    CONTEXT,
+    current_A=150.0,
+    voltage_V=14.0,
+    travel_speed_mm_min=150.0,
+    root_gap_mm=1.5,
+    n_passes=2,
+)
+
 CANDIDATES = [
     dict(current_A=120.0, voltage_V=12.0, travel_speed_mm_min=100.0,
          root_gap_mm=1.0, n_passes=2, filler="ER308L"),
@@ -71,6 +82,50 @@ class TestBatchShape:
     def test_an_empty_candidate_list_is_refused(self, predictor):
         with pytest.raises(ValueError):
             build_batch(predictor, CONTEXT, [])
+
+    def test_a_field_outside_the_search_set_is_still_applied(self, predictor):
+        """The bug this test exists for: build_batch used to write only the six
+        fields the search varies, so identifiability's sweeps over bevel angle and
+        HAZ width were silently no-ops reporting a 0.0 response for parameters that
+        had never been varied."""
+        base = {
+            key: value for key, value in FULL_CONTEXT.items() if key != "bevel_angle_deg"
+        }
+        batch = build_batch(
+            predictor, base, [{"bevel_angle_deg": 30.0}, {"bevel_angle_deg": 75.0}]
+        )
+        assert batch["bevel_angle_deg"].tolist() == [30.0, 75.0]
+
+    def test_a_categorical_field_outside_the_search_set_is_applied(self, predictor):
+        base = {
+            key: value
+            for key, value in FULL_CONTEXT.items()
+            if key != "repair_condition"
+        }
+        batch = build_batch(
+            predictor, base, [{"repair_condition": "none"}, {"repair_condition": "R2"}]
+        )
+        assert batch["repair_condition"].tolist() == ["none", "R2"]
+
+    def test_a_field_the_model_row_does_not_have_is_refused(self, predictor):
+        """Silently dropping it would look exactly like a parameter with no effect."""
+        with pytest.raises(KeyError):
+            build_batch(predictor, CONTEXT, [{"not_a_real_column": 1.0}])
+
+    def test_a_candidate_omitting_a_field_keeps_the_template_value(self, predictor):
+        batch = build_batch(
+            predictor, FULL_CONTEXT, [{"current_A": 200.0}, {"voltage_V": 20.0}]
+        )
+        template = predictor.build_input_row(**FULL_CONTEXT)
+        assert batch["current_A"].iloc[1] == template["current_A"].iloc[0]
+        assert batch["voltage_V"].iloc[0] == template["voltage_V"].iloc[0]
+
+    def test_a_context_without_a_process_recipe_leaves_heat_input_empty(self, predictor):
+        """A caller sweeping bevel angle alone should not have to supply V, I and v.
+        The forward path leaves heat input unset there and lets the model impute; this
+        must do the same rather than raise."""
+        batch = build_batch(predictor, CONTEXT, [{"bevel_angle_deg": 45.0}])
+        assert batch["heat_input_kJ_mm"].isna().all()
 
 
 class TestParityWithTheShippedPath:

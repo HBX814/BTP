@@ -117,6 +117,16 @@ job is a first repair or a second. The search honours them as fixed context. HAZ
 width is reported as an outcome this dataset cannot determine, with its evidence
 shown rather than a fabricated number.
 
+HAZ width is excluded for a different reason from the other two, and the distinction
+matters. Bevel angle and repair condition are excluded because the forward model does
+not respond to them at all. HAZ width it *does* respond to — a 65 MPa UTS swing across
+a plausible range — but that response rests on 16 rows from 7 papers, leaving 93 % of
+the corpus median-imputed for that column, and a HAZ width is something measured on a
+section after welding rather than a number anyone dials in beforehand. The search
+therefore leaves it unset and lets the model impute, exactly as the forward path does
+when a user supplies no value. A test pins this reasoning so the swing column cannot
+later be read as grounds for promoting it to a searched output.
+
 All nine of the block's quantities still appear on the recipe card, each labelled with
 how it was obtained.
 `R0` is the schema's name (`src/extraction/schema.py`) for what the dataset stores as
