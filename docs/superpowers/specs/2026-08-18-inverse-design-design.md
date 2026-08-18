@@ -242,6 +242,26 @@ Recipes are then deduplicated and chosen for spread by farthest-point selection.
 converged population holds many copies of one good solution, and printing them as
 separate rows claims several ways to reach the target where there is one.
 
+**Reproducibility needed more than a seed.** `seed=42` is necessary and was not
+sufficient: LightGBM backs two of the three anchors and predicts with `n_jobs=-1`, so
+floating-point accumulation order follows thread scheduling and the forward model is
+not bit-reproducible. Summed predictions agreed to ten decimal places across processes
+while the raw bytes did not. NSGA-II has no way to know a difference in the fifteenth
+digit is meaningless, and a pairwise comparison decided by one sent the whole search
+elsewhere — three identical runs returned recipes 3 A apart. Objectives are quantised
+to `OBJECTIVE_DECIMALS = 9` so two candidates the forward model cannot actually
+distinguish compare equal, which is what makes the seed mean what it claims.
+
+**Recipes come from the whole search, not the final front.** With comparisons stable
+the Pareto front collapsed to two points, because by the last generation every member
+shares one process recipe and differs only in geometry. A candidate dominated solely by
+carrying fractionally more heat is still a perfectly good procedure that reaches the
+target, so selection draws on every candidate evaluated — the front, the final
+population and the generation history — filtered to feasible and to within
+`ACCEPTABLE_ERROR_MULTIPLE` of the best miss. That is the difference between reporting
+a family of two and the eight distinct procedures spanning 152–166 A, one to seven
+passes and three fillers that actually reach the target.
+
 Selection reuses `knee_point` from `nsga_refine.py` — the same documented,
 reproducible rule already used in the forward pipeline — with `seed=42` to match the
 project's reproducibility convention.

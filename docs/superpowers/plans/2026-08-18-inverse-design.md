@@ -3435,3 +3435,39 @@ One addition beyond the spec's file list: `src/inverse/forward_batch.py` (Task 2
 **Type consistency.** `SearchSpace.bounds`/`.envelope` are `dict[str, tuple[float, float]]` throughout. `Recipe.achieved` and `DesignTargets.specified()` both key on `yield_MPa`/`uts_MPa`/`elongation_pct`. `predict_properties` returns those plus `uniform_strain_pct`; `property_error` reads only the three. `RecipeSet.reachable`/`.verdict` are declared in Task 6 Step 3 before Task 6's tests read them, and Task 8/9 read them after. `predictor.pipelines` is `target -> (route, pipeline, scale_column)`, matching `CurvePredictor`.
 
 **Ordering constraint.** Task 3 imports `forward_batch` inside `forward_sensitivity` rather than at module top, so Task 3 depends on Task 2 being done first. Tasks must run in order 1 → 10.
+
+
+---
+
+## What changed during implementation
+
+This plan is the intent recorded before the work; the design of record is the spec,
+which has been updated. The differences are all cases where reading the search's actual
+output contradicted something the plan assumed, and each is documented at its site:
+
+1. **The heat-input constant was wrong here.** The plan wrote `0.06·V·I/v`;
+   `compute_heat_input_kj_mm` carries a 0.6 arc efficiency, so the shipped identity is
+   `0.036·V·I/v`. Caught by Task 2's parity test failing on the value the plan asserted.
+2. **The envelope became a constraint, not a third objective.** As an objective it
+   competes directly with minimising heat input, so every recipe returned was an
+   extrapolation recommending 0.065 kJ/mm on 6 mm plate — a lack-of-fusion defect.
+   Two objectives under `envelope_distance ≤ 0` gives what was wanted.
+3. **A point envelope is not evidence.** Families observed at one value of a parameter
+   (SS304's root gap, Al6061's voltage) had a zero-width envelope no real-valued search
+   can enter, marking every recipe an extrapolation. They get a tolerance band.
+4. **Heat input needed an envelope of its own**, and root gap needed capping at the
+   plate thickness — the corpus-wide 0–12 mm range produced 10.9 mm gaps on 6 mm plate.
+5. **`seed=42` did not give reproducibility.** LightGBM's threaded prediction is not
+   bit-reproducible and NSGA-II amplified ~1e-13 noise into recipes 3 A apart.
+   Objectives are quantised.
+6. **Recipes are selected from the whole search**, not the final Pareto front, which
+   converges onto a single process recipe and understated the family as two.
+7. **`build_batch` applied only the six searched fields**, so identifiability's sweeps
+   over the parameters it deliberately excludes were silently no-ops reporting zero
+   response for parameters never varied.
+8. **"Every regression R² is negative" was false.** It held for the two-learner probe
+   this plan was written from; the full five-learner zoo reaches +0.055 on travel speed.
+   The claim is now "nothing is usable", against a declared `USABLE_R2 = 0.5`.
+
+Test counts in the task headers were estimates and ran slightly higher. The suite went
+from 411 to 543.
