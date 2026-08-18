@@ -6,11 +6,15 @@ condition and test temperature — trained on 227 specimens digitized and transc
 from 35 published papers.
 
 ```
-input data  ->  ML models  ->  predicted properties  ->  curve model  ->  curve
+forward:  input data  ->  ML models  ->  predicted properties  ->  curve model  ->  curve
+inverse:  target properties  ->  NSGA-II search over those same models  ->  welding recipes
 ```
 
-A Gradio dashboard (`app/dashboard.py`) takes the welding parameters as input and
-returns the predicted curve, so no code needs to be written to use the model.
+A Gradio dashboard (`app/dashboard.py`) runs both directions, so no code needs to be
+written to use either: the **forward** tab takes welding parameters and returns the
+predicted curve, and the **inverse** tab takes the properties you need and returns
+welding parameters that reach them. See [Inverse design](#inverse-design) for what that
+second direction can and cannot recover.
 
 ## Quick start
 
@@ -54,10 +58,11 @@ warning if it is missing.
 | 2 | `src/models/curve.py` | Reconstruct the curve from predicted anchors |
 | 3 | `src/models/nsga_refine.py` | NSGA-II refinement when predicted anchors are mutually inconsistent |
 | — | `src/models/predictor.py` | End-to-end: parameters in, curve out |
-| — | `app/dashboard.py` | Gradio front end |
+| — | `app/dashboard.py` | Gradio front end, forward and inverse tabs |
+| — | `src/inverse/` | Inverse design: target properties in, welding recipe out, by NSGA-II search over the forward model |
 | — | `src/evaluate/final_report.py` | Regenerates `reports/final_report.md`, its tables and figures |
 | — | `src/evaluate/bibliography.py` | IEEE-numbered bibliography, derived from `data/references.csv` |
-| — | `notebooks/build.py` | Generates the four exploratory notebooks from the live dataset and models |
+| — | `notebooks/build.py` | Generates the five exploratory notebooks from the live dataset and models |
 
 ## Results
 
@@ -109,9 +114,48 @@ Worth being explicit, because the split is easy to mistake:
   handbook value — the figures' elastic regions are fixture compliance, not specimen
   strain.
 
+## Inverse design
+
+The dashboard's second tab runs the pipeline backwards: give it a target yield
+strength, ultimate strength and elongation, and it returns welding parameters that
+reach them.
+
+Not by regressing parameters on properties. That was built first and measured, and on
+this corpus nothing it produces is usable — 5 of the 6 scored regression targets fall
+below R² 0, and the one that does not, travel speed, reaches 0.055 against a −0.484
+floor, which explains 5 % of the variance. Four of the six beat their own floors while
+sitting far below zero: better than a constant, still worse than useless. The cause is
+structural. Welding parameters here are paper-level constants, with 89–100 % of their
+variance lying between papers rather than within them, so grouping by paper asks the
+model to reproduce an unseen lab's recipe — and only 60 rows from 13 papers carry all
+three properties at once. That regressor ships in `src/inverse/baseline.py` and is
+reported rather than used, because it is the evidence for the design that replaced it.
+
+What ships instead searches the *forward* model with NSGA-II for parameter sets whose
+predicted properties match the request, over two objectives — property error weighted
+by each model's cross-validated R², and heat input — under a hard constraint that the
+recipe stay inside the settings that alloy family was actually welded at. Because the
+inverse problem is genuinely one-to-many, it returns the family of recipes that reach a
+target rather than a single answer.
+
+Three of the requested outputs carry no recoverable signal and are handled as such
+rather than fabricated. **Bevel angle** moves the forward model by 0.4 MPa and no paper
+varies it within itself, and **repair condition** moves it by 0.0 MPa on 3 R1 and 3 R2
+rows, so both become inputs you set. **HAZ width** is excluded for a different reason:
+the model does respond to it, but on 16 rows from 7 papers, and a HAZ width is measured
+on a section after welding rather than dialled in beforehand.
+`src/inverse/identifiability.py` measures all of this at runtime and the test suite
+asserts the declared roles still match the evidence, so a parameter that becomes
+recoverable as the dataset grows fails a test instead of staying excluded.
+
+A request the models cannot reach — 900 MPa from Al6061 — is reported as outside the
+reachable envelope with the closest achievable properties named, not answered.
+
+Full evidence: §6 of `reports/final_report.md`, and `notebooks/05_inverse_design.ipynb`.
+
 ## Notebooks
 
-`notebooks/` holds four exploratory notebooks, generated rather than hand-authored:
+`notebooks/` holds five exploratory notebooks, generated rather than hand-authored:
 
 | Notebook | Covers |
 |---|---|
@@ -119,6 +163,7 @@ Worth being explicit, because the split is easy to mistake:
 | `02_curve_conditioning.ipynb` | Curve cleaning and the compliance finding in the elastic branch |
 | `03_model_diagnostics.ipynb` | Per-target model comparison and the fracture-anchor evidence |
 | `04_prediction_demo.ipynb` | The shipped predictor end to end |
+| `05_inverse_design.ipynb` | Why the inverse regression fails, and the search that replaces it |
 
 They quote counts, scores and figures measured live from the dataset and trained
 models, so a hand edit would just go stale. Regenerate with `python -m notebooks.build`
@@ -130,8 +175,8 @@ after retraining or changing the data.
 python -m src.models.train              # retrain and save models
 python -m src.models.train --report     # show what is saved, and its provenance
 python -m src.evaluate.final_report     # regenerate reports and figures
-python -m notebooks.build               # regenerate the four exploratory notebooks
-python -m pytest tests -q               # run the test suite (411 tests)
+python -m notebooks.build               # regenerate the five exploratory notebooks
+python -m pytest tests -q               # run the test suite
 run_dashboard.bat --share               # dashboard with a public link
 run_dashboard.bat --no-browser          # do not auto-open a browser
 ```

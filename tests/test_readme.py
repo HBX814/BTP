@@ -91,3 +91,95 @@ class TestNotebookTable:
         assert "bibliography" not in source.lower()
         assert "IEEE" not in source
         assert "references.csv" not in source
+
+
+class TestInverseDesignClaims:
+    """The README's inverse-design claims, held against the measurements behind them.
+
+    Same reason as the Hollomon block above: these numbers are quoted in prose, and
+    prose does not notice when the data moves. This branch already had to correct two
+    such claims -- "every regression R2 is negative" and the heat-input constant --
+    both written before they were measured.
+    """
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def frame(cls):
+        from src.features.targets import build_modeling_table
+
+        return build_modeling_table(output_path=None)
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def inverse_baseline(cls, frame):
+        from src.inverse.baseline import inverse_baseline_table
+
+        return inverse_baseline_table(frame)
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def section(cls, readme):
+        assert "## Inverse design" in readme
+        return readme.split("## Inverse design", 1)[1].split("\n## ", 1)[0]
+
+    def test_the_readme_quotes_the_counts_the_baseline_measures(
+        self, section, inverse_baseline
+    ):
+        scored = inverse_baseline[
+            (inverse_baseline["kind"] == "regression")
+            & (inverse_baseline["model"] != "(skipped)")
+        ]
+        below = int((scored["score"] < 0).sum())
+        beat = int(scored["beats_floor"].sum())
+        assert f"{below} of the {len(scored)} scored regression targets" in section
+        assert f"Four of the six" in section or f"{beat} of the {len(scored)}" in section
+
+    def test_the_readme_names_the_one_target_that_clears_zero(
+        self, section, inverse_baseline
+    ):
+        """The claim this branch had to correct. If a target scores above zero the
+        README must name it rather than saying every score is negative."""
+        scored = inverse_baseline[
+            (inverse_baseline["kind"] == "regression")
+            & (inverse_baseline["model"] != "(skipped)")
+        ]
+        above = scored[scored["score"] >= 0]
+        assert len(above) == 1, "README names exactly one target that clears zero"
+        best = above.iloc[0]
+        assert best["target"].replace("_mm_min", "").replace("_", " ") in section
+        assert f"{best['score']:.3f}" in section
+        assert f"{best['floor']:.3f}".replace("-", "−") in section
+
+    def test_the_readme_does_not_claim_every_score_is_negative(self, section):
+        assert "every regression" not in section.lower()
+
+    def test_the_readme_quotes_the_repair_row_counts_it_has(self, section, frame):
+        counts = frame["repair_condition"].value_counts()
+        assert f"{int(counts.get('R1', 0))} R1" in section
+        assert f"{int(counts.get('R2', 0))} R2" in section
+
+    def test_the_readme_quotes_the_haz_availability_it_has(self, section, frame):
+        from src.models.scalar import paper_group
+
+        rows = frame[frame["haz_width_mm"].notna()]
+        assert f"{len(rows)} rows from {paper_group(rows).nunique()} papers" in section
+
+    def test_the_readme_quotes_the_eligible_row_count_it_has(self, section, frame):
+        from src.models.scalar import paper_group
+
+        eligible = frame[
+            frame[["yield_MPa", "uts_MPa", "elongation_pct"]].notna().all(axis=1)
+        ]
+        assert (
+            f"{len(eligible)} rows from {paper_group(eligible).nunique()} papers"
+            in section
+        )
+
+    def test_the_readme_lists_the_inverse_package_and_notebook(self, readme):
+        assert "`src/inverse/`" in readme
+        assert "`05_inverse_design.ipynb`" in readme
+
+    def test_the_readme_describes_the_envelope_as_a_constraint(self, section):
+        """It was an objective and produced lack-of-fusion welds; the README must not
+        describe the version that was replaced."""
+        assert "constraint" in section
