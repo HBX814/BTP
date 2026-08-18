@@ -196,6 +196,25 @@ class TestRecipes:
         for recipe in result.recipes:
             assert low - 1e-6 <= recipe.heat_input_kJ_mm <= high + 1e-6
 
+    def test_a_plate_thinner_than_the_observed_root_gap_still_searches(
+        self, predictor, space
+    ):
+        """SS304's observed root gap is 2.4 mm and the corpus contains 0.89 mm plate.
+
+        Capping only the upper bound inverted the range and pymoo asserted, which
+        would have crashed the dashboard for any thin-plate request.
+        """
+        result = search_recipes(
+            predictor,
+            DesignTargets(uts_MPa=560.0),
+            FixedContext(alloy_family="SS304", thickness_mm=0.89),
+            space,
+            **FAST,
+        )
+        assert result.recipes
+        for recipe in result.recipes:
+            assert 0.0 <= recipe.root_gap_mm <= 0.89 + 1e-6
+
     def test_the_root_gap_never_exceeds_the_plate_thickness(self, predictor, space):
         """A root opening wider than the plate is not a groove weld. Al6061 inherits
         the corpus-wide 0-12 mm range and produced 10.9 mm gaps on 6 mm plate."""

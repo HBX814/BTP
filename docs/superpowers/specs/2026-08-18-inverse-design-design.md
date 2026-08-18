@@ -205,7 +205,7 @@ repair condition are fixed context.
 1. **`property_error`** — weighted mean relative distance between the forward model's
    predicted `(sigma_y, sigma_u, eps_f)` and the requested targets. Weights are read
    from `manifest.json`'s `cv_r2` entries (yield 0.934, UTS 0.837, uniform strain
-   0.359) rather than hardcoded, so the least reliable model pulls least and
+   0.318) rather than hardcoded, so the least reliable model pulls least and
    retraining updates the weights automatically. A target left unspecified drops out
    of the average.
 2. **`heat_input_kJ_mm`** — minimised. Within what is proven, lower heat input means
@@ -348,7 +348,7 @@ and a worked example.
 3. **The spread across returned recipes is a lower bound on non-uniqueness, not a
    confidence interval.** It reflects what the optimiser found within the envelope, not
    the full set of recipes that would work in a real shop.
-4. **Ductility targets are the weakest.** The uniform-strain model scores R² 0.359, so
+4. **Ductility targets are the weakest.** The uniform-strain model scores R² 0.318, so
    an elongation target is honoured far more loosely than a strength target. The
    `cv_r2` weighting makes this explicit rather than hiding it.
 

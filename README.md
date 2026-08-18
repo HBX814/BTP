@@ -5,30 +5,71 @@ TIG-welded joint from welding parameters, weld geometry, alloy family, post-weld
 condition and test temperature — trained on 227 specimens digitized and transcribed
 from 35 published papers.
 
+It runs in both directions over the same dataset and the same trained models:
+
 ```
 forward:  input data  ->  ML models  ->  predicted properties  ->  curve model  ->  curve
 inverse:  target properties  ->  NSGA-II search over those same models  ->  welding recipes
 ```
 
-A Gradio dashboard (`app/dashboard.py`) runs both directions, so no code needs to be
-written to use either: the **forward** tab takes welding parameters and returns the
-predicted curve, and the **inverse** tab takes the properties you need and returns
-welding parameters that reach them. See [Inverse design](#inverse-design) for what that
-second direction can and cannot recover.
+A Gradio dashboard (`app/dashboard.py`) runs both, so no code needs to be written to
+use either: the **forward** tab takes welding parameters and returns the predicted
+curve, and the **inverse** tab takes the properties you need and returns welding
+parameters that reach them.
+
+Two things to know before trusting either direction:
+
+- **Held-out accuracy is good for strength, weak for ductility.** Yield reaches
+  R² 0.934 and ultimate 0.837 under leave-one-paper-out CV; uniform strain reaches
+  0.318. The [Results](#results--how-well-does-it-actually-work) section gives the
+  full table.
+- **Three of the inverse tab's nine outputs cannot be recovered at all**, and the tool
+  says so rather than inventing them. See [Inverse design](#inverse-design).
+
+---
 
 ## Quick start
 
-Run once:
+Run once, from a terminal in the project folder:
 
 ```
 setup_env.bat
 ```
 
-Then, to open the dashboard:
+That creates a virtualenv at `C:\btp-venv`, installs `requirements.txt`, and trains
+and saves the models. It takes a few minutes, mostly `pip install`.
+
+Then, any time you want the dashboard:
 
 ```
 run_dashboard.bat
 ```
+
+Your browser opens at `http://127.0.0.1:7860`. Startup is 4–12 s, dominated by
+`import gradio` rather than by anything in this project — the terminal prints progress
+so a working launch is distinguishable from a hang.
+
+### Running the dashboard: options and troubleshooting
+
+`run_dashboard.bat` passes any flags straight through:
+
+```
+run_dashboard.bat                  open at http://127.0.0.1:7860 and launch a browser
+run_dashboard.bat --no-browser     start the server but do not open a browser
+run_dashboard.bat --share          also create a temporary public gradio.live link
+run_dashboard.bat --port 7870      use a different port
+```
+
+Press `Ctrl+C` in the terminal to stop it.
+
+| symptom | cause and fix |
+|---|---|
+| `No virtualenv found. Run setup_env.bat first.` | The environment has not been created yet. Run `setup_env.bat`. |
+| Terminal prints `Note: using .venv inside OneDrive` | The external environment is missing, so it fell back to `.venv`. It works; run `setup_env.bat` once to move the dependencies out of the sync set. |
+| Nothing appears for 10+ seconds | Normal. `import gradio` dominates startup. The terminal prints `loading dataset and trained models...` then `models ready`. |
+| Startup hangs for minutes, or `Ctrl+C` shows a traceback inside `import gradio` | You are running from a virtualenv inside OneDrive. See [why the virtualenv lives outside the project folder](#why-the-virtualenv-lives-outside-the-project-folder). |
+| Port already in use | Another copy is running, or something else holds 7860. Use `run_dashboard.bat --port 7870`. |
+| `models ready (from a fresh fit)` instead of `from saved artifacts` | `models/` is missing or incomplete, so the models were refitted in memory. Run `python -m src.models.train`. |
 
 ### Why the virtualenv lives outside the project folder
 
@@ -48,44 +89,202 @@ from `requirements.txt` at any time.
 `run_dashboard.bat` prefers the external environment and falls back to `.venv` with a
 warning if it is missing.
 
-## What the pipeline does
+---
 
-| Stage | Module | Purpose |
-|---|---|---|
-| 0 | `src/curves/clean.py` | Condition 43 digitized curves: unify stress conventions, cut tracing artifacts, rebuild missing elastic branches, smooth onto a shared grid |
-| 0b | `src/curves/descriptors.py` | Measure scalar descriptors from the cleaned curves |
-| 1 | `src/models/scalar.py` | Predict mechanical properties. Decision Tree / Random Forest / XGBoost / LightGBM against a Ridge baseline, `GroupKFold` by paper |
-| 2 | `src/models/curve.py` | Reconstruct the curve from predicted anchors |
-| 3 | `src/models/nsga_refine.py` | NSGA-II refinement when predicted anchors are mutually inconsistent |
-| — | `src/models/predictor.py` | End-to-end: parameters in, curve out |
-| — | `app/dashboard.py` | Gradio front end, forward and inverse tabs |
-| — | `src/inverse/` | Inverse design: target properties in, welding recipe out, by NSGA-II search over the forward model |
-| — | `src/evaluate/final_report.py` | Regenerates `reports/final_report.md`, its tables and figures |
-| — | `src/evaluate/bibliography.py` | IEEE-numbered bibliography, derived from `data/references.csv` |
-| — | `notebooks/build.py` | Generates the five exploratory notebooks from the live dataset and models |
+## Using the dashboard
 
-## Results
+The dashboard has two tabs. Both read the same saved models, loaded once at startup.
 
-Under `GroupKFold` grouped by source paper, so no paper appears in both training and
-test:
+### Forward tab — welding parameters to curve
 
-| quantity | result |
+Set what you are welding on the left; the curve and properties update on the right.
+
+**Inputs, left column**
+
+| group | fields |
 |---|---|
-| Yield strength | R² 0.934 (MAE 78 MPa) |
-| Ultimate strength | R² 0.837 (MAE 101 MPa) |
-| Toughness | R² 0.807 |
-| Fracture strength | R² 0.708 against measured UTS (upper bound), derived as σ_u × 0.84 rather than regressed |
-| Curve shape, given correct anchors | 4.5 % of peak stress |
-| Curve, end to end, as shipped | 14.7 % of peak stress |
+| Material and condition | Alloy family, TIG variant, Post-weld condition, Repair condition, Test temperature (25–900 °C) |
+| Welding parameters | Current (A), Voltage (V), Travel speed (mm/min), Shielding gas flow (L/min) |
+| Joint geometry | Plate thickness (mm), Bevel angle (°), Root gap (mm), Number of passes |
+| Option | *Apply NSGA-II refinement when anchors are inconsistent* — leave on |
 
-Two caveats on that table, both expanded in the report. The fracture-strength R² is
-scored against *measured* UTS, so it is an upper bound — at inference the scale is
-predicted UTS. And the end-to-end row quotes the shipped analytic Ramberg-Osgood
-track, which is not the most accurate of the three: `fPCA` reaches 14.3 %. R-O is
-shipped for exact anchor consistency and interpretable K and n, and the report says
-so rather than quoting the better number.
+You never type alloy constants. Elastic modulus, Poisson ratio, density and
+parent-metal strengths are looked up from `data/materials_reference.csv` for the alloy
+family you pick, and the modulus is corrected down to the test temperature.
 
-Full tables, figures and limitations: `reports/final_report.md`.
+**Outputs, right column**
+
+- **The curve**, with σ_y, σ_u and σ_f marked, dropped guide lines to both axes, and a
+  dashed line showing the elastic slope at the reported modulus. The title carries
+  Ramberg-Osgood *K* and *n* and the toughness.
+- **A property table**: modulus, yield strength and strain, ultimate strength, uniform
+  strain, fracture strength and strain, *K*, *n*, toughness, joint efficiency.
+- **Notes**, which say whether NSGA-II refinement fired. If the three independently
+  predicted anchors were already mutually consistent it was not needed, and the note
+  says so. If they were not — a predicted yield above a predicted ultimate, say —
+  refinement repaired them and the note reports the change.
+- **A CSV download** of the predicted curve.
+
+It recomputes when a dropdown changes or a slider is released, so the curve tracks
+your inputs without firing on every intermediate value.
+
+**How to read it.** The elastic branch is drawn analytically from the handbook
+modulus. It is *not* learned from the source figures — those plot crosshead
+displacement, so their apparent modulus is a median of 0.11× the handbook value and
+their elastic regions are fixture compliance rather than specimen strain.
+
+### Inverse tab — target properties to welding parameters
+
+Set the properties you need; press **Find welding parameters**.
+
+**Inputs, left column**
+
+| group | fields |
+|---|---|
+| Target properties | Target yield strength, Target ultimate strength, Target elongation. **A slider at 0 means "ignore this property"** — set only what you actually care about. |
+| Joint you are welding | Alloy family, TIG variant, Post-weld condition, Repair condition (R0/R1/R2), Test temperature, Plate thickness, Bevel angle, Shielding gas flow |
+| Search budget | Population and Generations. The 60/60 default takes roughly 10–15 s; raise it for a wider search, lower it for a quicker look. |
+
+Bevel angle and repair condition are **inputs you set, not outputs**. Neither is
+recoverable from mechanical properties in this corpus, and the panel under the results
+shows the measurement behind that. Plate thickness also caps the root size the search
+may recommend — a root opening wider than the plate is not a groove weld.
+
+It runs on the button rather than on every slider release, because a search is seconds
+of work rather than milliseconds — firing one per intermediate slider value would queue
+runs you never asked for.
+
+**Outputs, right column**
+
+1. **The verdict**, first and in bold. Either *Reachable*, with how far the best recipe
+   misses and what it delivers, or *Not reachable for &lt;alloy&gt;*, naming the closest
+   properties the model can actually reach. Read this before the table.
+2. **The recipe table** — several distinct procedures, balanced recommendation first:
+
+   | column | meaning |
+   |---|---|
+   | Current, Voltage, Travel speed | the searched process parameters |
+   | Heat input | derived exactly as η·0.06·V·I/v, not searched, so it always agrees with the row carrying it |
+   | Root size, Passes, Filler | searched geometry and consumable; filler is restricted to those observed with your alloy |
+   | Yield, UTS, Elongation | what the forward model predicts this recipe delivers |
+   | Miss (%) | weighted distance from what you asked for |
+   | In envelope | whether the recipe sits inside settings this alloy was actually welded at |
+
+3. **The curve** the top recipe is predicted to produce, drawn by pushing it back
+   through the full forward pipeline — the same path the search optimised against.
+4. **The identifiability panel**, showing for every quantity how it was obtained
+   (searched / derived / looked up / you set it / not determinable) with the measured
+   evidence beside it.
+
+**How to read it.** The spread *down* the table is the point, not just the first row.
+The inverse problem is one-to-many: several genuinely different procedures reach the
+same properties, and the table shows that rather than hiding it behind one answer. A
+recipe is *a* way to reach your target, not *the* way — see
+[Results](#inverse-design-round-trip) for how far the recommended recipe sits from what
+papers actually used.
+
+---
+
+## Results — how well does it actually work?
+
+Everything below is measured under `GroupKFold` grouped by source paper, so no paper
+appears in both training and test. Out-of-fold predictions are pooled before scoring
+rather than averaging per-fold R², which at 8–40 rows per fold would be misleading.
+Every figure is regenerated by `python -m src.evaluate.final_report`.
+
+### Stage 1 — the mechanical properties (what actually ships)
+
+| quantity | learner | route | R² | MAE | mean-predictor floor | rows / papers |
+|---|---|---|---|---|---|---|
+| Yield strength σ_y | LightGBM | efficiency × parent | **0.934** | 78 MPa | −0.093 | 76 / 18 |
+| Ultimate strength σ_u | LightGBM | efficiency × parent | **0.837** | 101 MPa | −0.059 | 205 / 33 |
+| Uniform strain ε_u | RandomForest | direct | **0.318** | 7.0 % | −0.098 | 43 / 13 |
+| Fracture strength σ_f | *derived* σ_u × 0.84 | — | 0.708 | 58 MPa | −0.014 | 43 / 13 |
+| Fracture strain ε_f | *derived* ε_u / 0.811 | — | 0.387 | — | −0.104 | 45 / 14 |
+| Toughness | DecisionTree | direct | 0.807 | 27.8 MJ/m³ | −0.108 | 43 / 13 |
+
+Read the floor column. It is the R² a mean predictor achieves out of fold, and it is
+negative because paper-level means differ from the global mean — so "beats zero" and
+"beats a constant" are different bars, and both are reported.
+
+Three caveats that matter:
+
+- **σ_f's 0.708 is an upper bound**, not an end-to-end figure. It is scored against
+  *measured* UTS; at inference the scale is predicted UTS, so the error compounds.
+- **The strength models earn their scores from the ratio route.** Predicting absolute
+  strength directly scores 0.317 for UTS and 0.679 for yield. Predicting the fraction
+  of parent-metal strength the joint retains, then multiplying by the known parent
+  value, reaches 0.837 and 0.934 on the same rows.
+- **Ductility is the weak link at 0.318**, and everything downstream of it inherits
+  that — including any elongation target you set on the inverse tab.
+
+### Stage 2 — the curve
+
+Leave-one-paper-out, error as a percentage of peak stress, measured over the plastic
+region only (the elastic regions of the source figures are fixture compliance).
+
+| | analytic Ramberg-Osgood (shipped) | fPCA | mean shape |
+|---|---|---|---|
+| **Shape only**, given measured anchors | **4.49 %** | 7.54 % | 6.03 % |
+| **End to end**, from predicted anchors | 14.72 % | 14.34 % | 14.37 % |
+
+The gap between those two rows is the headline result: handed correct anchors the
+shape model is very good, and end-to-end error is roughly **3.3× larger**, so it is
+dominated by anchor prediction rather than curve construction. Improving this project
+means improving Stage 1, not Stage 2.
+
+The shipped track is not the best end-to-end one — `fPCA` reaches 14.34 % against
+14.72 %, a spread of 0.38 points across all three. Ramberg-Osgood is shipped anyway,
+for exact anchor consistency and interpretable *K* and *n*, and the report says so
+rather than quoting the better number.
+
+### Inverse design round-trip
+
+The only aggregate measure of the inverse tab. It asks the tool for the *measured*
+properties of 13 real specimens — one per paper, 12 alloy families — and compares what
+comes back with what that paper actually did.
+
+| measure | value |
+|---|---|
+| median miss of the recommended recipe | **16.4 %** |
+| median miss of the **forward model** given the paper's own real recipe | **42.4 %** (n = 5) |
+| specimens where the search matched or beat the real recipe | **4 of 5** |
+| requests judged reachable | 4 of 13 |
+| median miss among those | 9.3 % |
+| top recipe inside the observed envelope | 12 of 13 |
+| median distance from the paper's actual current | 20 A (n = 9) |
+
+Three readings, in order of importance:
+
+- **The search is not the bottleneck.** On 4 of the 5 specimens where the comparison is
+  possible, the recommended recipe matches the requested properties *at least as well
+  as the recipe the paper actually used*, scored by the same forward model. The
+  residual is Stage 1's error, and no search over a model can beat the model.
+- **9 of 13 requests are refused, and that is correct behaviour.** Reproducing one
+  lab's exact measured triple demands the forward model land within 12 % of that
+  specimen, which for most rows it cannot. The tool reports that instead of returning a
+  confident-looking recipe.
+- **The recommended recipe is not the paper's recipe**, and is not meant to be. It sits
+  a median of 20 A away. The inverse problem is one-to-many; the search finds *a*
+  procedure reaching the target, and §6.1 of the report is the measurement showing that
+  recovering *the* procedure is not possible on this corpus.
+
+Two caveats: the round trip runs at a reduced search budget (30 population, 20
+generations) because it runs one search per specimen, so it is a floor rather than a
+description of the shipped budget; and the specimens are those carrying all three
+properties, which is the better-reported end of the corpus.
+
+### Where the numbers come from
+
+| artifact | contents |
+|---|---|
+| `reports/final_report.md` | Full write-up, all tables, all figures, limitations |
+| `reports/scalar_model_comparison.csv` | Every learner × target × route, with floors |
+| `reports/curve_bakeoff.csv` | Per-curve error for all three curve tracks |
+| `models/manifest.json` | What is saved, its learner, route, measured CV R², and a hash of the training table |
+| `notebooks/` | The same evidence, executed and narrated |
+
+---
 
 ## What is learned and what is physics
 
@@ -153,6 +352,23 @@ reachable envelope with the closest achievable properties named, not answered.
 
 Full evidence: §6 of `reports/final_report.md`, and `notebooks/05_inverse_design.ipynb`.
 
+## What the pipeline does
+
+| Stage | Module | Purpose |
+|---|---|---|
+| 0 | `src/curves/clean.py` | Condition 43 digitized curves: unify stress conventions, cut tracing artifacts, rebuild missing elastic branches, smooth onto a shared grid |
+| 0b | `src/curves/descriptors.py` | Measure scalar descriptors from the cleaned curves |
+| 1 | `src/models/scalar.py` | Predict mechanical properties. Decision Tree / Random Forest / XGBoost / LightGBM against a Ridge baseline, `GroupKFold` by paper |
+| 2 | `src/models/curve.py` | Reconstruct the curve from predicted anchors |
+| 3 | `src/models/nsga_refine.py` | NSGA-II refinement when predicted anchors are mutually inconsistent |
+| — | `src/models/predictor.py` | End-to-end: parameters in, curve out |
+| — | `app/dashboard.py` | Gradio front end, forward and inverse tabs |
+| — | `src/inverse/` | Inverse design: target properties in, welding recipe out, by NSGA-II search over the forward model |
+| — | `src/evaluate/final_report.py` | Regenerates `reports/final_report.md`, its tables and figures |
+| — | `src/evaluate/inverse_report.py` | §6 of the report: the inverse capability and its evaluation |
+| — | `src/evaluate/bibliography.py` | IEEE-numbered bibliography, derived from `data/references.csv` |
+| — | `notebooks/build.py` | Generates the five exploratory notebooks from the live dataset and models |
+
 ## Notebooks
 
 `notebooks/` holds five exploratory notebooks, generated rather than hand-authored:
@@ -175,7 +391,9 @@ after retraining or changing the data.
 python -m src.models.train              # retrain and save models
 python -m src.models.train --report     # show what is saved, and its provenance
 python -m src.evaluate.final_report     # regenerate reports and figures
+python -m src.evaluate.inverse_report   # regenerate just the inverse section
 python -m notebooks.build               # regenerate the five exploratory notebooks
+python -m notebooks.build 05            # regenerate one, by filename prefix
 python -m pytest tests -q               # run the test suite
 run_dashboard.bat --share               # dashboard with a public link
 run_dashboard.bat --no-browser          # do not auto-open a browser
@@ -193,6 +411,7 @@ data/curve_cleaning_log.csv        every transformation applied to every curve
 data/curve_descriptors.csv         scalars measured from the cleaned curves
 data/dataset.csv                   assembled specimen table
 src/                               extraction, feature building, models, curve reconstruction, evaluation
+src/inverse/                       inverse design: search space, search, identifiability, baseline
 app/                               Gradio dashboard
 notebooks/                         generated exploratory notebooks (see below)
 models/                            trained models plus a provenance manifest

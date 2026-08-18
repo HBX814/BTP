@@ -73,7 +73,7 @@ each model's cross-validated R2, read from ``models/manifest.json`` by
 DEFAULT_TARGET_WEIGHTS = {
     "yield_MPa": 0.934,
     "uts_MPa": 0.837,
-    "elongation_pct": 0.359,
+    "elongation_pct": 0.318,
 }
 
 # Which manifest entry supplies each target's weight. Elongation is the fracture
@@ -242,7 +242,7 @@ def target_weights(manifest: Optional[dict]) -> dict:
 
     Read from the manifest rather than written down, so retraining moves the weights
     with the scores. The effect is that a ductility target -- backed by a model
-    scoring 0.359 -- pulls the optimiser roughly a third as hard as a yield target
+    scoring 0.318 -- pulls the optimiser roughly a third as hard as a yield target
     backed by 0.934, which is the honest weighting given how differently those two
     are known.
     """
@@ -430,8 +430,18 @@ class InverseDesignProblem(Problem):
         # never reported one -- which produced 10.9 mm root gaps on 6 mm plate. The
         # limit is context-dependent, so it belongs here rather than in the space,
         # which knows the alloy family but not the joint.
+        # The cap can land below the family's observed low -- a family welded at 2.4 mm
+        # root gap, asked for on 0.89 mm plate, which the corpus does contain. Capping
+        # the upper bound alone then inverts the range and pymoo asserts, so the lower
+        # bound follows it down. A joint thinner than anything the family was welded at
+        # is an extrapolation either way, and the envelope constraint is what reports
+        # that; the bounds only have to stay a valid box.
         gap_low, gap_high = bounds["root_gap_mm"]
-        bounds["root_gap_mm"] = (gap_low, min(gap_high, float(context.thickness_mm)))
+        gap_high = min(gap_high, float(context.thickness_mm))
+        gap_low = min(gap_low, gap_high)
+        if gap_high <= gap_low:
+            gap_low = max(0.0, gap_high - max(0.1 * gap_high, 0.1))
+        bounds["root_gap_mm"] = (gap_low, gap_high)
 
         lower = [bounds[name][0] for name in SEARCHED_PARAMETERS] + [0.0]
         upper = [bounds[name][1] for name in SEARCHED_PARAMETERS] + [
@@ -527,8 +537,16 @@ def search_recipes(
         save_history=True,
     )
 
-    front = np.atleast_2d(result.F)
-    solutions = np.atleast_2d(result.X)
+    # Both are None when the constraint admitted nothing at all -- a target so far
+    # outside the alloy's envelope that no sampled candidate was ever feasible. The
+    # run still has a history full of near misses, and reporting the closest of those
+    # with the verdict that says why is more use than raising.
+    front = np.atleast_2d(result.F) if result.F is not None else np.empty((0, 2))
+    solutions = (
+        np.atleast_2d(result.X)
+        if result.X is not None
+        else np.empty((0, problem.n_var))
+    )
 
     # The knee is chosen from the non-dominated front, but the recipes offered are
     # drawn from the whole final population as well. NSGA-II converges tightly here --
@@ -537,7 +555,7 @@ def search_recipes(
     # still a perfectly good procedure that reaches the target. Selecting from the
     # front alone reported a family of two when the population held a dozen distinct
     # ways to weld the joint.
-    seen_rows: list[np.ndarray] = [solutions]
+    seen_rows: list[np.ndarray] = [solutions] if solutions.size else []
     for entry in getattr(result, "history", None) or []:
         population = getattr(entry, "pop", None)
         if population is not None and len(population) > 0:
@@ -551,11 +569,18 @@ def search_recipes(
     _, first_index = np.unique(stacked.round(6), axis=0, return_index=True)
     solutions = stacked[np.sort(first_index)]
 
+    if not seen_rows:
+        raise RuntimeError("the optimiser returned no candidates at all")
+
     candidates = _decode(solutions, space)
     scored = problem.evaluate_candidates(candidates)
-    # knee_point over the front only, then located by identity in the combined list --
-    # the front's rows come first, so its index carries over unchanged.
-    knee = knee_point(front)
+    # knee_point over the front only, then located by index in the combined list -- the
+    # front's rows come first, so its index carries over unchanged. With no feasible
+    # front there is no knee to take, and the closest candidate stands in so that
+    # exactly one recipe is always marked as the recommendation.
+    knee = knee_point(front) if front.shape[0] else int(
+        scored["property_error"].to_numpy(dtype=float).argmin()
+    )
 
     wanted = targets.specified()
     recipes = []

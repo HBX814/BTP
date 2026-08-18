@@ -85,7 +85,7 @@ eps_u inside the problem, so they already move exactly as far as their parents d
 bound of their own would be a bound on nothing.
 
 Strengths are predicted well (yield R2 0.934, UTS 0.837) so they are held tightly.
-Uniform strain is not (R2 0.359, and the fracture strain derived from it reaches only
+Uniform strain is not (R2 0.318, and the fracture strain derived from it reaches only
 0.387), so it is given room to move.
 """
 SEARCH_BOUNDS = {

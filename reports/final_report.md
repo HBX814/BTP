@@ -356,7 +356,7 @@ travel speed, root size, pass count, and an index into the alloy family's filler
 under two objectives and one constraint:
 
 1. **property error**, minimised: the weighted relative miss against the request, with
-   each weight read from `models/manifest.json`'s cross-validated R² (yield_MPa 0.934, uts_MPa 0.837, elongation_pct 0.359) so the
+   each weight read from `models/manifest.json`'s cross-validated R² (yield_MPa 0.934, uts_MPa 0.837, elongation_pct 0.318) so the
    least reliable model pulls least. A ductility target is therefore honoured about a
    third as hard as a yield target, which is the honest weighting given how differently
    the two are known.
@@ -419,16 +419,16 @@ R0, at room temperature:
 
 |   Current (A) |   Voltage (V) |   Travel speed (mm/min) |   Heat input (kJ/mm) |   Root size (mm) |   Passes | Filler   |   Yield (MPa) |   UTS (MPa) |   Elongation (%) |   Miss (%) | In envelope   |
 |--------------:|--------------:|------------------------:|---------------------:|-----------------:|---------:|:---------|--------------:|------------:|-----------------:|-----------:|:--------------|
-|        153.70 |         32.34 |                  337.50 |                 0.53 |             1.79 |        3 | ER310    |        329.40 |      559.40 |            34.03 |       2.40 | yes           |
-|        165.80 |         32.61 |                  330.40 |                 0.59 |             1.30 |        2 | 308      |        329.20 |      565.90 |            34.05 |       2.80 | yes           |
-|        162.20 |         32.62 |                  325.70 |                 0.58 |             3.42 |        7 | ER310    |        328.40 |      580.30 |            34.01 |       3.90 | yes           |
-|        152.60 |         34.33 |                  337.30 |                 0.56 |             0.78 |        5 | 308      |        326.00 |      539.60 |            33.86 |       4.10 | yes           |
-|        163.30 |         32.61 |                  330.40 |                 0.58 |             3.49 |        2 | ER310    |        331.40 |      573.80 |            34.19 |       3.50 | yes           |
-|        152.50 |         35.01 |                  338.40 |                 0.57 |             1.42 |        1 | 308      |        328.80 |      559.70 |            34.06 |       2.50 | yes           |
-|        163.80 |         32.61 |                  330.40 |                 0.58 |             1.38 |        2 | ER310    |        329.20 |      542.40 |            34.05 |       3.60 | yes           |
-|        153.70 |         32.34 |                  337.50 |                 0.53 |             1.44 |        2 | ER308L   |        328.80 |      565.80 |            34.06 |       2.90 | yes           |
+|        153.40 |         32.96 |                  343.50 |                 0.53 |             1.58 |        1 | 308      |        328.80 |      562.30 |            34.06 |       2.40 | yes           |
+|        150.00 |         33.60 |                  325.90 |                 0.56 |             1.25 |        7 | ER310    |        326.40 |      583.00 |            33.86 |       4.10 | yes           |
+|        163.70 |         33.90 |                  341.10 |                 0.59 |             1.42 |        3 | ER310    |        328.20 |      541.90 |            33.86 |       3.50 | yes           |
+|        163.30 |         31.22 |                  342.10 |                 0.54 |             1.42 |        5 | 308      |        326.40 |      581.30 |            33.85 |       4.00 | yes           |
+|        150.00 |         33.15 |                  327.00 |                 0.55 |             1.23 |        5 | 308      |        326.00 |      578.90 |            33.86 |       3.90 | yes           |
+|        163.90 |         33.32 |                  337.90 |                 0.58 |             1.30 |        1 | ER308L   |        329.20 |      553.10 |            34.05 |       2.70 | yes           |
+|        153.40 |         32.96 |                  343.50 |                 0.53 |             1.70 |        3 | ER308L   |        327.80 |      581.70 |            33.88 |       3.80 | yes           |
+|        163.30 |         32.00 |                  337.20 |                 0.56 |             1.42 |        2 | 308      |        329.20 |      571.30 |            34.05 |       3.00 | yes           |
 
-Reachable. The best recipe misses the requested properties by 2.4 % on average and delivers yield 329 MPa, UTS 559 MPa, elongation 34.0 %. 8 distinct procedures are offered, all inside the settings this alloy was welded at, chosen for spread across every candidate the search evaluated rather than from its 2-point Pareto front alone - by the last generation that front has converged onto one process recipe and understates how many different procedures reach the target.
+Reachable. The best recipe misses the requested properties by 2.4 % on average and delivers yield 329 MPa, UTS 562 MPa, elongation 34.1 %. 8 distinct procedures are offered, all inside the settings this alloy was welded at, chosen for spread across every candidate the search evaluated rather than from its 9-point Pareto front alone - by the last generation that front has converged onto one process recipe and understates how many different procedures reach the target.
 
 The spread down that table is the point. Those recipes reach comparable properties by
 different routes — a higher current run faster deposits similar energy to a lower
@@ -442,7 +442,74 @@ The refusal matters as much as the answer. Asked for 900 MPa from Al6061:
 
 > Not reachable for Al6061. The closest the forward model can get is yield 173 MPa, UTS 228 MPa, elongation 9.5 %, still missing by 74.7 % on average. The request is outside what this alloy family can deliver at any settings the corpus covers - change the alloy, or relax the target.
 
-### 6.5 Limitations of the inverse path
+### 6.5 How well does it actually work?
+
+The worked example shows the tool reaching a target chosen to be reachable. The
+harder question is what happens on real specimens, so this asks the tool for the
+measured properties of 13 specimens — one per paper, spanning
+12 alloy families — and compares what comes back with
+what that paper actually did.
+
+| paper            | alloy_family                    |   search_miss_pct |   forward_miss_pct | reachable   | in_envelope   |   current_error_A |
+|:-----------------|:--------------------------------|------------------:|-------------------:|:------------|:--------------|------------------:|
+| nascimento2011   | AISI_4130                       |            131.52 |             144.15 | False       | True          |             19.99 |
+| dak2022          | P92_SS304L_dissimilar           |              8.54 |             nan    | True        | True          |            nan    |
+| mani2021         | Monel400_SS316L_dissimilar      |             12.80 |              17.16 | False       | True          |             47.08 |
+| yelamasetti2024  | SDSS2507_SS316L_dissimilar      |             15.23 |             nan    | False       | True          |             70.72 |
+| alzahrani2025    | Al6082                          |             21.16 |              14.61 | False       | True          |             72.07 |
+| dak2025b         | P92_SS304L_dissimilar           |              5.44 |             nan    | True        | True          |            nan    |
+| rhode2024        | HEA_CoCrFeMnNi_SS304_dissimilar |              9.97 |             nan    | True        | True          |            nan    |
+| casanueva2023    | SS316                           |             22.39 |             nan    | False       | False         |             14.38 |
+| tolvanen2024     | Ti6Al4V                         |             29.18 |             nan    | False       | True          |            nan    |
+| sakai2015        | maraging_18Ni300                |             43.45 |              46.32 | False       | True          |              4.85 |
+| sauraw2021       | P91_P22_dissimilar              |             11.22 |             nan    | True        | True          |             21.91 |
+| moradi2025       | Inconel600                      |             36.94 |              42.42 | False       | True          |             17.36 |
+| yelamasetti2024b | Al5083_Al7075_dissimilar        |             16.43 |             nan    | False       | True          |              1.04 |
+
+Two columns, because they answer different questions and are easy to conflate.
+`search_miss_pct` is how far the recommended recipe's predicted properties sit from
+the request. `forward_miss_pct` is how far the **forward model** sits from the same
+request when handed the exact recipe the paper used — the floor the search is working
+against, computable only for the 5 specimens whose paper reported a full
+process recipe.
+
+| measure | value |
+|---|---|
+| median search miss | 16.4 % |
+| median forward-model miss on the paper's own recipe | 42.4 % (n = 5) |
+| specimens where the search matched or beat the real recipe | 4 of 5 |
+| requests judged reachable | 4 of 13 |
+| median miss among those | 9.3 % |
+| top recipe inside the observed envelope | 12 of 13 |
+| median distance from the paper's actual current | 20 A (n = 9) |
+
+**The search is not the bottleneck.** On 4 of the 5
+specimens where the comparison is possible, the recipe the search recommends matches
+the requested properties *at least as well as the recipe the paper actually used*,
+scored by the same forward model. The residual is the forward model's error, not the
+optimiser's — which is what §2's held-out MAE of 101 MPa on UTS predicts, and no
+search over a model can be more accurate than the model.
+
+**That is also why 9 of 13 requests are refused.**
+Reproducing one specific lab's measured triple demands the forward model land within
+12 % of that specimen, which for most rows it
+cannot. The tool says so instead of returning a recipe that looks confident. Among the
+requests it does accept, the median miss is 9.3 %.
+
+**The recommended recipe is not the paper's recipe**, and is not meant to be. The
+median recommended current sits 20 A from what the paper
+used. The inverse problem is one-to-many: the search finds *a* procedure reaching the
+requested properties, and §6.4's table is the evidence that several do. Recovering the
+particular procedure one lab chose is not something it attempts, and §6.1 is the
+measurement showing nothing on this corpus could.
+
+Two caveats on the table. It runs at a reduced search budget
+(30 population, 20 generations) because it
+runs one search per specimen, so it is a floor on the shipped budget rather than a
+description of it. And the specimens are the ones carrying all three properties, which
+is the better-reported end of the corpus.
+
+### 6.6 Limitations of the inverse path
 
 - **The reachable envelope per alloy is narrow.** Within-alloy UTS sensitivity runs to
   roughly 10–20 % of the level. This tunes a weld; it does not turn aluminium into
@@ -450,14 +517,14 @@ The refusal matters as much as the answer. Asked for 900 MPa from Al6061:
   reported as outside the reachable envelope, with the closest achievable properties
   named, rather than answered.
 - **Every recipe inherits the forward model's error.** The top recipe above is predicted
-  to deliver 559 MPa UTS, and that prediction carries the
+  to deliver 562 MPa UTS, and that prediction carries the
   model's own held-out MAE of 101 MPa. The search cannot be more accurate than the model
   it searches.
 - **The spread across returned recipes is a lower bound on non-uniqueness, not a
   confidence interval.** It reflects what NSGA-II found inside the envelope at the
   shipped budget, not the full set of procedures that would work in a shop.
 - **Ductility targets are honoured most loosely.** The uniform-strain model behind
-  elongation scores R² 0.359 against 0.934 for yield, and the manifest-derived weights
+  elongation scores R² 0.318 against 0.934 for yield, and the manifest-derived weights
   make that explicit rather than hiding it.
 - **An envelope built from one observation is a tolerance band, not evidence.** Where a
   family was only ever welded at a single value of a parameter — SS304's root gap,

@@ -119,8 +119,15 @@ class TestInverseDesignClaims:
     @pytest.fixture(scope="class")
     @classmethod
     def section(cls, readme):
-        assert "## Inverse design" in readme
-        return readme.split("## Inverse design", 1)[1].split("\n## ", 1)[0]
+        """Anchored on the whole heading line, not the substring.
+
+        Splitting on ``"## Inverse design"`` matched inside the later
+        ``"### Inverse design round-trip"`` subheading and returned the wrong section,
+        so every claim below was checked against text that never contained it.
+        """
+        marker = "\n## Inverse design\n"
+        assert marker in readme
+        return readme.split(marker, 1)[1].split("\n## ", 1)[0]
 
     def test_the_readme_quotes_the_counts_the_baseline_measures(
         self, section, inverse_baseline
@@ -183,3 +190,85 @@ class TestInverseDesignClaims:
         """It was an objective and produced lack-of-fusion welds; the README must not
         describe the version that was replaced."""
         assert "constraint" in section
+
+
+class TestResultsSection:
+    """The README's Results tables, held against the artifacts they summarise.
+
+    These are the numbers a reader will quote back, so each is checked against the
+    file that produced it rather than against a second copy of the claim.
+    """
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def manifest(cls):
+        import json
+
+        with open("models/manifest.json", encoding="utf-8") as handle:
+            return json.load(handle)
+
+    @pytest.fixture(scope="class")
+    @classmethod
+    def bakeoff(cls):
+        return pd.read_csv("reports/curve_bakeoff.csv")
+
+    def test_the_anchor_scores_match_the_manifest(self, readme, manifest):
+        """The manifest is what the shipped models actually achieve."""
+        scores = {
+            entry["target"]: entry.get("cv_r2")
+            for entry in manifest["models"]
+            if entry.get("cv_r2") is not None
+        }
+        for target in ("yield_MPa", "uts_MPa", "uniform_strain_pct"):
+            assert f"{scores[target]:.3f}" in readme, (
+                f"README does not quote {target}'s measured {scores[target]:.3f}"
+            )
+
+    def test_the_elongation_score_is_not_the_stale_one(self, readme, manifest):
+        """models/manifest.json recorded 0.359 for a model measuring 0.318, and the
+        README would have inherited it. The manifest is measured now; this stops the
+        old figure reappearing in prose."""
+        scores = {e["target"]: e.get("cv_r2") for e in manifest["models"]}
+        assert scores["uniform_strain_pct"] != 0.359
+        assert "0.359" not in readme
+
+    def test_the_quoted_maes_match_the_model_comparison(self, readme, comparison):
+        shipped = [("yield_MPa", "LightGBM", "indirect"), ("uts_MPa", "LightGBM", "indirect")]
+        for target, model, route in shipped:
+            row = comparison[
+                (comparison.target == target)
+                & (comparison.model == model)
+                & (comparison.route == route)
+            ]
+            assert not row.empty
+            assert f"{row['mae'].iloc[0]:.0f} MPa" in readme
+
+    def test_the_curve_table_matches_the_bakeoff(self, readme, bakeoff):
+        medians = bakeoff.groupby(["anchors", "track"])["rmse_pct_of_peak"].median()
+        for (anchors, track), value in medians.items():
+            if track in {"analytic_RO", "fPCA", "mean_shape"}:
+                assert f"{value:.2f} %" in readme, (
+                    f"README does not quote {anchors}/{track} = {value:.2f} %"
+                )
+
+    def test_the_shape_to_end_to_end_ratio_is_the_measured_one(self, readme, bakeoff):
+        """The README rounds this itself rather than quoting the report, which
+        computes it over a different denominator and prints 3.2x."""
+        medians = bakeoff.groupby(["anchors", "track"])["rmse_pct_of_peak"].median()
+        ratio = medians[("predicted", "analytic_RO")] / medians[("oracle", "analytic_RO")]
+        assert f"{ratio:.1f}× larger" in readme
+
+    def test_the_round_trip_figures_agree_with_the_generated_report(self, readme):
+        """The round trip is expensive to recompute, so the README is checked against
+        the report, which is regenerated from the data. If they disagree, one is
+        stale."""
+        with open("reports/final_report.md", encoding="utf-8") as handle:
+            report = handle.read()
+        section = readme.split("### Inverse design round-trip", 1)[1].split("\n## ", 1)[0]
+        for claim in ("16.4 %", "42.4 %", "4 of 5", "4 of 13", "9.3 %", "12 of 13"):
+            assert claim in section, f"README round-trip lost {claim}"
+            assert claim in report, f"report no longer supports {claim}"
+
+    def test_the_readme_says_which_direction_dominates_end_to_end_error(self, readme):
+        """The single most useful sentence for anyone extending this project."""
+        assert "dominated by anchor prediction" in readme

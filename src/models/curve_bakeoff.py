@@ -44,11 +44,11 @@ CLEAN_CURVE_DIR = "data/curves_clean"
 # better under grouped CV.
 #
 # uniform_strain_pct uses RandomForest even though a single DecisionTree scored
-# marginally higher in cross-validation (0.469 vs 0.359). A lone tree fitted to 43
+# marginally higher in cross-validation (0.469 vs 0.318). A lone tree fitted to 43
 # rows is piecewise-constant over a handful of leaves, so it cannot interpolate: it
 # returned exactly 7.70 percent for Al6061, P92/304L at 650 C and Ti6Al4V alike,
 # which is useless in a dashboard where the user varies inputs and expects the
-# output to respond. At n=43 a 0.11 R-squared gap is well inside the noise band,
+# output to respond. At n=43 a 0.15 R-squared gap is well inside the noise band,
 # whereas the degeneracy is systematic. The DecisionTree result stays in the
 # comparison table as the cross-validation winner.
 #

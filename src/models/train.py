@@ -31,6 +31,7 @@ from src.models.curve_bakeoff import ANCHOR_MODELS, FITTED_ANCHORS
 from src.models.predictor import POST_UTS_DROP_RATIO, UNIFORM_TO_FRACTURE_STRAIN_RATIO
 from src.models.scalar import (
     INDIRECT_ROUTES,
+    evaluate_absolute_target,
     evaluate_constant_ratio_route,
     make_pipeline,
     paper_group,
@@ -53,15 +54,30 @@ def manifest_path(model_dir: str = MODEL_DIR) -> str:
     """
     return os.path.join(model_dir, MANIFEST_NAME)
 
-# Scores measured by the Stage-1 grouped cross-validation, recorded here so the
-# manifest states each model's accuracy without having to rerun the whole comparison.
-# fracture_MPa is absent because it is no longer fitted; its derived score is recorded
-# on the manifest entry itself, together with the caveat that it uses measured UTS.
-CROSS_VALIDATED_R2 = {
-    "yield_MPa": 0.934,
-    "uts_MPa": 0.837,
-    "uniform_strain_pct": 0.359,
-}
+def measured_cv_r2(frame: pd.DataFrame, target: str, model_name: str) -> float | None:
+    """Grouped-CV R-squared of the learner and route this anchor actually ships with.
+
+    Measured rather than quoted. These three used to be a hardcoded dict, on the
+    reasoning that the manifest could state each model's accuracy without rerunning
+    the comparison -- and the number for ``uniform_strain_pct`` then drifted. The
+    manifest recorded 0.359 while the shipped RandomForest scored 0.318, so an
+    artifact whose stated purpose is letting a saved model be traced to its accuracy
+    was misstating it, and ``src.inverse.search`` reads these values as objective
+    weights.
+
+    Scored on the shipped route specifically, not on the best route: ``yield_MPa`` and
+    ``uts_MPa`` ship indirect, through joint efficiency times the parent metal, and
+    their direct-route numbers are much worse. Taking whichever route scored highest
+    would report an accuracy no user could obtain.
+    """
+    route = "indirect" if target in INDIRECT_ROUTES else "direct"
+    comparison = evaluate_absolute_target(frame, target, models=[model_name])
+    row = comparison[
+        (comparison["model"] == model_name) & (comparison["route"] == route)
+    ]
+    if row.empty or pd.isna(row["r2"].iloc[0]):
+        return None
+    return round(float(row["r2"].iloc[0]), 3)
 
 def derived_anchor_entries(frame: pd.DataFrame) -> dict:
     """Anchors computed from other anchors rather than fitted, with their scores.
@@ -152,7 +168,7 @@ def train_and_save(
                 "artifact": artifact,
                 "n_rows": int(len(usable)),
                 "n_papers": int(paper_group(usable).nunique()),
-                "cv_r2": CROSS_VALIDATED_R2.get(target),
+                "cv_r2": measured_cv_r2(frame, target, model_name),
             }
         )
 
