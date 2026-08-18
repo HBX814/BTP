@@ -200,9 +200,7 @@ Decision variables: `current_A`, `voltage_V`, `travel_speed_mm_min`, `root_gap_m
 the family's choice set. Six, not nine: heat input is derived, and bevel angle and
 repair condition are fixed context.
 
-Three objectives, all minimised, chosen because they genuinely conflict — a recipe
-that hits the target most exactly is often the one furthest outside the observed
-envelope, and reaching high strength generally costs heat:
+**Two objectives and one hard constraint**, both minimised:
 
 1. **`property_error`** — weighted mean relative distance between the forward model's
    predicted `(sigma_y, sigma_u, eps_f)` and the requested targets. Weights are read
@@ -210,13 +208,39 @@ envelope, and reaching high strength generally costs heat:
    0.359) rather than hardcoded, so the least reliable model pulls least and
    retraining updates the weights automatically. A target left unspecified drops out
    of the average.
-2. **`envelope_distance`** — normalised distance outside the recipe hull observed for
-   that alloy family; zero inside it. Soft rather than a hard constraint, so a user
-   can see that a target is reachable only by going somewhere no paper went, instead
-   of being told simply "infeasible".
-3. **`heat_input_kJ_mm`** — minimised. Lower heat input means less distortion, a
-   narrower HAZ and less grain growth, so among recipes that hit the target the
-   cooler one is preferred. It is also one of the requested outputs.
+2. **`heat_input_kJ_mm`** — minimised. Within what is proven, lower heat input means
+   less distortion, a narrower HAZ and less grain growth, so among recipes that hit
+   the target the cooler one is preferred. It is also one of the requested outputs.
+3. **Constraint: `envelope_distance <= 0`** — the recipe stays inside the settings that
+   alloy family was actually welded at.
+
+The envelope was specified as a third *objective* and had to become a constraint.
+Recorded here rather than quietly amended, because the failure was invisible until the
+search's output was read rather than its tests. As an objective it competes directly
+with minimising heat input — using less heat *means* leaving the proven band from below
+— so NSGA-II spread its front along exactly that conflict and **every** recipe came back
+outside the envelope. SS304's observed heat input runs 0.53–0.65 kJ/mm; the search
+recommended 0.065, which on 6 mm plate is not an efficient weld but a lack-of-fusion
+defect. Two objectives under a feasibility constraint give what was actually wanted:
+among the procedures this alloy is known to survive, the one that hits the target
+coolest.
+
+Two further physical groundings came from the same reading:
+
+* **A point envelope is not evidence.** A family observed at exactly one root gap has a
+  zero-width envelope, which a real-valued optimiser can never land inside — so every
+  recipe was labelled an extrapolation on the strength of a parameter the corpus holds
+  no spread information about at all. Single-valued parameters get a tolerance band
+  (`SearchSpace.envelope_band`), and this is the common case rather than the corner
+  case: SS304 reports one root gap and Al6061 one voltage across all 35 papers.
+* **A root opening cannot exceed the plate.** Families with no root-gap data inherit
+  the corpus-wide 0–12 mm range, which produced 10.9 mm root gaps on 6 mm plate. The
+  bound is narrowed to the thickness, which is context-dependent and so lives on the
+  problem rather than the space.
+
+Recipes are then deduplicated and chosen for spread by farthest-point selection. A
+converged population holds many copies of one good solution, and printing them as
+separate rows claims several ways to reach the target where there is one.
 
 Selection reuses `knee_point` from `nsga_refine.py` — the same documented,
 reproducible rule already used in the forward pipeline — with `seed=42` to match the
@@ -238,7 +262,7 @@ Data structures:
 * `FixedContext` — `alloy_family`, `thickness_mm`, `test_temp_C`,
   `post_weld_condition`, `tig_variant`, `bevel_angle_deg`, `repair_condition`.
 * `Recipe` — the six searched values, the derived heat input, the achieved
-  properties, per-property error, `in_envelope`, and the three objective values.
+  properties, per-property error, `in_envelope`, and the objective values.
 * `RecipeSet` — recipes ranked knee-point first, the Pareto size, a reachability
   verdict, and the identifiability notes.
 

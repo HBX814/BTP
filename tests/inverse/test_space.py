@@ -9,6 +9,7 @@ import pytest
 
 from src.features.targets import build_modeling_table
 from src.inverse.space import (
+    ENVELOPE_ONLY_PARAMETERS,
     ENVELOPE_WIDENING,
     GLOBAL_LIMITS,
     SEARCHED_PARAMETERS,
@@ -58,8 +59,19 @@ class TestBounds:
     def test_an_unknown_family_falls_back_to_the_global_range(self, frame):
         space = build_search_space(frame, "not_a_real_alloy")
         assert space.n_family_rows == 0
-        assert set(space.fallbacks) == set(SEARCHED_PARAMETERS)
+        assert set(space.fallbacks) == set(
+            SEARCHED_PARAMETERS + ENVELOPE_ONLY_PARAMETERS
+        )
         assert space.bounds["current_A"][1] > space.bounds["current_A"][0]
+
+    def test_derived_quantities_get_an_envelope_but_no_bounds(self, frame):
+        """Heat input is judged against what was observed without being searched:
+        it is a function of three searched parameters, so it cannot be a decision
+        variable, but with no floor the search drove it to a lack-of-fusion weld."""
+        space = build_search_space(frame, "SS304")
+        for name in ENVELOPE_ONLY_PARAMETERS:
+            assert name in space.envelope
+            assert name not in space.bounds
 
 
 class TestFillers:
@@ -77,6 +89,52 @@ class TestFillers:
     def test_the_filler_list_is_never_empty(self, frame):
         for family in frame["alloy_family"].dropna().unique():
             assert build_search_space(frame, family).fillers
+
+
+class TestSingleValuedParameters:
+    """A family observed at exactly one setting for a parameter.
+
+    This is the common case, not the corner case: SS304 reports one root gap and
+    Al6061 one voltage across the whole corpus. Treating those as a zero-width
+    envelope made ``in_envelope`` unreachable for a continuous search, so every recipe
+    the tool produced was labelled an extrapolation -- on the strength of a parameter
+    the corpus holds no spread evidence for at all.
+    """
+
+    def test_a_single_observed_value_is_recorded_as_such(self, frame):
+        space = build_search_space(frame, "SS304")
+        rows = frame[frame["alloy_family"] == "SS304"]
+        for name in SEARCHED_PARAMETERS:
+            observed = rows[name].dropna()
+            if len(observed) and observed.nunique() == 1:
+                assert name in space.single_valued
+                assert space.tolerance[name] > 0
+
+    def test_a_point_envelope_becomes_a_band_a_search_can_land_in(self, frame):
+        space = build_search_space(frame, "SS304")
+        for name in space.single_valued:
+            low, high = space.envelope_band(name)
+            assert high > low
+
+    def test_a_recipe_inside_the_bounds_is_not_charged_for_a_point_envelope(
+        self, frame
+    ):
+        """The bug: SS304's one 2.4 mm root gap made every recipe out-of-envelope."""
+        space = build_search_space(frame, "SS304")
+        midpoints = {}
+        for name in SEARCHED_PARAMETERS:
+            low, high = space.bounds[name] if name in space.single_valued else space.envelope[name]
+            midpoints[name] = (low + high) / 2.0
+        assert envelope_distance(space, midpoints) == pytest.approx(0.0)
+
+    def test_a_family_that_varied_a_parameter_gets_no_tolerance_for_it(self, frame):
+        space = build_search_space(frame, "Al6061")
+        rows = frame[frame["alloy_family"] == "Al6061"]
+        for name in SEARCHED_PARAMETERS:
+            observed = rows[name].dropna()
+            if len(observed) and observed.nunique() > 1:
+                assert space.tolerance[name] == 0.0
+                assert name not in space.single_valued
 
 
 class TestEnvelopeDistance:
