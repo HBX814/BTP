@@ -137,13 +137,22 @@ class TestRepairAndMaragingCounts:
         assert f"{len(maraging)} rows from {maraging_papers} papers" in report_text
 
     def test_no_R0_repair_condition_exists_or_is_claimed(self, frame, report_text):
+        """§5 must not claim an R0 row exists, because none does.
+
+        The slice is bounded at §6 rather than running to the end of the file. It used
+        to run to EOF, which was the same thing while §5 was last; §6 then appended the
+        inverse-design section, where `R0` is correct and deliberate -- it is the
+        schema's name for the unrepaired condition, presented to users in place of the
+        dataset's `none`. Scoping the check to §5 keeps it testing what it was written
+        to test rather than tripping over a section it predates.
+        """
         repaired = frame[
             frame["repair_condition"].notna() & (frame["repair_condition"] != "none")
         ]
         conditions = set(repaired["repair_condition"].unique())
         assert conditions == {"R1", "R2"}
 
-        limitations = report_text.split("## 5. Limitations", 1)[1]
+        limitations = report_text.split("## 5. Limitations", 1)[1].split("\n## 6.", 1)[0]
         assert "R0" not in limitations
 
     def test_sakai2015_is_named_as_the_paper_supplying_both_slices(

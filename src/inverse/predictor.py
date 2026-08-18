@@ -135,8 +135,9 @@ class InverseDesigner:
         if space.single_valued:
             result.warnings.append(
                 f"{context.alloy_family} was only ever welded at one value of "
-                f"{', '.join(space.single_valued)}, so the envelope for those is a "
-                "tolerance band around that value rather than an observed range."
+                f"{', '.join(space.single_valued)}, so 'in envelope' there means "
+                "'near the single value on record' rather than inside an observed "
+                "range."
             )
         if not best.in_envelope:
             result.warnings.append(
@@ -162,9 +163,12 @@ class InverseDesigner:
             return (
                 f"Reachable. The best recipe misses the requested properties by "
                 f"{100 * best.property_error:.1f} % on average and delivers {achieved}. "
-                f"{len(result.recipes)} distinct procedures were kept from a "
-                f"{result.n_pareto}-point Pareto front; they reach comparable "
-                "properties by different routes."
+                f"{len(result.recipes)} distinct procedures are offered, all inside "
+                "the settings this alloy was welded at, chosen for spread across every "
+                "candidate the search evaluated rather than from its "
+                f"{result.n_pareto}-point Pareto front alone - by the last generation "
+                "that front has converged onto one process recipe and understates how "
+                "many different procedures reach the target."
             )
         return (
             f"Not reachable for {result.context.alloy_family}. The closest the forward "

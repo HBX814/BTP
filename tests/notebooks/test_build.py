@@ -34,12 +34,13 @@ class TestAssemble:
 
 
 class TestContentRegistry:
-    def test_registers_the_four_promised_notebooks(self):
+    def test_registers_the_five_promised_notebooks(self):
         assert set(NOTEBOOKS) == {
             "01_dataset_exploration",
             "02_curve_conditioning",
             "03_model_diagnostics",
             "04_prediction_demo",
+            "05_inverse_design",
         }
 
     @pytest.mark.parametrize("stem", sorted(NOTEBOOKS))

@@ -99,6 +99,22 @@ spread instead.
 ACCEPTABLE_ERROR_MULTIPLE = 1.5
 ACCEPTABLE_ERROR_FLOOR = 0.02
 
+"""Decimal places the objectives are rounded to before the optimiser sees them.
+
+The forward model's prediction is not bit-reproducible: LightGBM backs two of the
+three anchors and predicts with ``n_jobs=-1``, so the order floating-point
+contributions are accumulated in depends on thread scheduling. The differences are
+around 1e-13 relative -- the summed predictions agree to ten decimal places across
+processes while the raw bytes do not.
+
+That is far below anything the model means, but NSGA-II does not know it. A pairwise
+comparison decided by the fifteenth digit sends the whole search down a different path,
+and identical runs returned recipes differing by 3 A of current. Quantising here means
+two candidates the forward model cannot actually distinguish are treated as equal,
+which is what makes ``seed`` mean what it claims to.
+"""
+OBJECTIVE_DECIMALS = 9
+
 
 @dataclass
 class DesignTargets:
@@ -435,7 +451,9 @@ class InverseDesignProblem(Problem):
     def evaluate_candidates(self, candidates: list[dict]) -> pd.DataFrame:
         """Forward properties plus the three objectives, one row per candidate."""
         batch = build_batch(self.predictor, self.context_kwargs, candidates)
-        properties = predict_properties(self.predictor, batch)
+        # Rounded before anything reads them, so the thread-scheduling noise in
+        # LightGBM's prediction cannot decide a comparison. See OBJECTIVE_DECIMALS.
+        properties = predict_properties(self.predictor, batch).round(OBJECTIVE_DECIMALS)
 
         errors = [
             property_error(properties.iloc[index].to_dict(), self.targets, self.weights)
@@ -453,9 +471,11 @@ class InverseDesignProblem(Problem):
         ]
 
         result = properties.copy()
-        result["property_error"] = errors
-        result["envelope_distance"] = distances
-        result["heat_input_kJ_mm"] = batch["heat_input_kJ_mm"].to_numpy(dtype=float)
+        result["property_error"] = np.round(errors, OBJECTIVE_DECIMALS)
+        result["envelope_distance"] = np.round(distances, OBJECTIVE_DECIMALS)
+        result["heat_input_kJ_mm"] = np.round(
+            batch["heat_input_kJ_mm"].to_numpy(dtype=float), OBJECTIVE_DECIMALS
+        )
         return result
 
     def _evaluate(self, x, out, *args, **kwargs):
@@ -498,12 +518,43 @@ def search_recipes(
         get_termination("n_gen", generations),
         seed=seed,
         verbose=False,
+        # Kept because the *converged* population is a poor description of the feasible
+        # set. By the last generation every member shares one process recipe and
+        # differs only in geometry, so a family drawn from it understates how many
+        # genuinely different procedures reach the target. Earlier generations hold
+        # feasible candidates at quite different currents and travel speeds, and those
+        # are real answers, not failed ones.
+        save_history=True,
     )
 
     front = np.atleast_2d(result.F)
     solutions = np.atleast_2d(result.X)
+
+    # The knee is chosen from the non-dominated front, but the recipes offered are
+    # drawn from the whole final population as well. NSGA-II converges tightly here --
+    # a two-objective problem under a feasibility constraint often ends with a front of
+    # two -- and a recipe that is dominated only by carrying fractionally more heat is
+    # still a perfectly good procedure that reaches the target. Selecting from the
+    # front alone reported a family of two when the population held a dozen distinct
+    # ways to weld the joint.
+    seen_rows: list[np.ndarray] = [solutions]
+    for entry in getattr(result, "history", None) or []:
+        population = getattr(entry, "pop", None)
+        if population is not None and len(population) > 0:
+            seen_rows.append(np.atleast_2d(population.get("X")))
+    population = getattr(result, "pop", None)
+    if population is not None and len(population) > 0:
+        seen_rows.append(np.atleast_2d(population.get("X")))
+    # Unique rows, in first-seen order so the front stays at the top and the result
+    # does not depend on numpy's sort tie-breaking.
+    stacked = np.vstack(seen_rows)
+    _, first_index = np.unique(stacked.round(6), axis=0, return_index=True)
+    solutions = stacked[np.sort(first_index)]
+
     candidates = _decode(solutions, space)
     scored = problem.evaluate_candidates(candidates)
+    # knee_point over the front only, then located by identity in the combined list --
+    # the front's rows come first, so its index carries over unchanged.
     knee = knee_point(front)
 
     wanted = targets.specified()
@@ -544,10 +595,13 @@ def search_recipes(
     # Knee first as the balanced recommendation, then the recipes most unlike it that
     # still reach the target about as well -- so the table shows the range of
     # procedures that work rather than variations on one of them.
-    ordered = _select_diverse(_deduplicate(recipes), space, max_recipes)
+    # Only feasible procedures are offered when any exist; an infeasible candidate from
+    # the population is an extrapolation, and the constraint exists to keep those out.
+    feasible = [recipe for recipe in recipes if recipe.in_envelope]
+    ordered = _select_diverse(_deduplicate(feasible or recipes), space, max_recipes)
 
     warnings: list[str] = []
-    if not any(recipe.in_envelope for recipe in recipes):
+    if not feasible:
         # pymoo returns the least-infeasible population when nothing satisfies the
         # constraint, so this is reachable and must be said rather than shown as a
         # normal result.

@@ -7,7 +7,7 @@ numbers. Regenerating is one command, so the same rule the report follows applie
 here: nothing is typed in that could be computed.
 
 Usage:
-    python -m notebooks.build             # build and execute all four
+    python -m notebooks.build             # build and execute every notebook
     python -m notebooks.build --no-exec   # assemble only, for a fast syntax check
     python -m notebooks.build 03          # build one, matched by filename prefix
 """

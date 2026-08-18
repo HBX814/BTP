@@ -13,6 +13,7 @@ NOTEBOOKS = {
     "02_curve_conditioning": "curve_conditioning",
     "03_model_diagnostics": "model_diagnostics",
     "04_prediction_demo": "prediction_demo",
+    "05_inverse_design": "inverse_design",
 }
 
 

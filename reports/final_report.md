@@ -417,13 +417,18 @@ module quietly continuing to call it unrecoverable.
 Asking for yield 330 MPa, UTS 560 MPa and 30 % elongation on SS304, 6 mm, as-welded,
 R0, at room temperature:
 
-|   Current (A) |   Voltage (V) |   Travel speed (mm/min) |   Heat input (kJ/mm) |   Root size (mm) |   Passes |   Filler |   Yield (MPa) |   UTS (MPa) |   Elongation (%) |   Miss (%) | In envelope   |
-|--------------:|--------------:|------------------------:|---------------------:|-----------------:|---------:|---------:|--------------:|------------:|-----------------:|-----------:|:--------------|
-|        151.30 |         32.84 |                  337.50 |                 0.53 |             1.49 |        3 |      308 |        327.80 |      563.80 |            33.88 |       2.70 | yes           |
-|        165.90 |         31.99 |                  360.50 |                 0.53 |             1.77 |        3 |      308 |        329.80 |      564.00 |            34.01 |       2.60 | yes           |
-|        151.30 |         32.84 |                  337.50 |                 0.53 |             1.62 |        3 |      308 |        327.80 |      580.90 |            33.88 |       3.90 | yes           |
+|   Current (A) |   Voltage (V) |   Travel speed (mm/min) |   Heat input (kJ/mm) |   Root size (mm) |   Passes | Filler   |   Yield (MPa) |   UTS (MPa) |   Elongation (%) |   Miss (%) | In envelope   |
+|--------------:|--------------:|------------------------:|---------------------:|-----------------:|---------:|:---------|--------------:|------------:|-----------------:|-----------:|:--------------|
+|        153.70 |         32.34 |                  337.50 |                 0.53 |             1.79 |        3 | ER310    |        329.40 |      559.40 |            34.03 |       2.40 | yes           |
+|        165.80 |         32.61 |                  330.40 |                 0.59 |             1.30 |        2 | 308      |        329.20 |      565.90 |            34.05 |       2.80 | yes           |
+|        162.20 |         32.62 |                  325.70 |                 0.58 |             3.42 |        7 | ER310    |        328.40 |      580.30 |            34.01 |       3.90 | yes           |
+|        152.60 |         34.33 |                  337.30 |                 0.56 |             0.78 |        5 | 308      |        326.00 |      539.60 |            33.86 |       4.10 | yes           |
+|        163.30 |         32.61 |                  330.40 |                 0.58 |             3.49 |        2 | ER310    |        331.40 |      573.80 |            34.19 |       3.50 | yes           |
+|        152.50 |         35.01 |                  338.40 |                 0.57 |             1.42 |        1 | 308      |        328.80 |      559.70 |            34.06 |       2.50 | yes           |
+|        163.80 |         32.61 |                  330.40 |                 0.58 |             1.38 |        2 | ER310    |        329.20 |      542.40 |            34.05 |       3.60 | yes           |
+|        153.70 |         32.34 |                  337.50 |                 0.53 |             1.44 |        2 | ER308L   |        328.80 |      565.80 |            34.06 |       2.90 | yes           |
 
-Reachable. The best recipe misses the requested properties by 2.7 % on average and delivers yield 328 MPa, UTS 564 MPa, elongation 33.9 %. 3 distinct procedures were kept from a 6-point Pareto front; they reach comparable properties by different routes.
+Reachable. The best recipe misses the requested properties by 2.4 % on average and delivers yield 329 MPa, UTS 559 MPa, elongation 34.0 %. 8 distinct procedures are offered, all inside the settings this alloy was welded at, chosen for spread across every candidate the search evaluated rather than from its 2-point Pareto front alone - by the last generation that front has converged onto one process recipe and understates how many different procedures reach the target.
 
 The spread down that table is the point. Those recipes reach comparable properties by
 different routes — a higher current run faster deposits similar energy to a lower
@@ -445,7 +450,7 @@ The refusal matters as much as the answer. Asked for 900 MPa from Al6061:
   reported as outside the reachable envelope, with the closest achievable properties
   named, rather than answered.
 - **Every recipe inherits the forward model's error.** The top recipe above is predicted
-  to deliver 564 MPa UTS, and that prediction carries the
+  to deliver 559 MPa UTS, and that prediction carries the
   model's own held-out MAE of 101 MPa. The search cannot be more accurate than the model
   it searches.
 - **The spread across returned recipes is a lower bound on non-uniqueness, not a
