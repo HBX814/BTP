@@ -256,3 +256,208 @@ Both couplings were adopted on measured evidence, not for tidiness:
   7 rows from 2 papers respectively —
   one paper (`sakai2015`) supplies both. Conclusions on these slices carry wide
   uncertainty.
+
+## 6. Inverse design — target properties to welding recipe
+
+The forward pipeline answers *"I welded it this way, what will it do?"*. This section
+covers the second capability: *"I need it to do this, how do I weld it?"* — the
+reference architecture's input block read backwards. It reuses the same dataset and the
+same saved models; nothing in §1–§4 changes.
+
+### 6.1 Why the direct regression does not work
+
+The obvious construction is to swap the roles — mechanical properties as features,
+welding parameters as targets — and fit. Measured on the protocol used throughout this
+report (`yield_MPa`, `uts_MPa`, `elongation_pct` required as inputs, `GroupKFold`
+by paper, out-of-fold predictions pooled, best of the same five-learner zoo as §2,
+scored against a mean or most-frequent floor):
+
+| target              | kind           | model        | score   | floor   |   n |   n_papers | beats_floor   |
+|:--------------------|:---------------|:-------------|:--------|:--------|----:|-----------:|:--------------|
+| current_A           | regression     | RandomForest | −1.302  | −0.448  |  44 |          9 | False         |
+| voltage_V           | regression     | RandomForest | −0.482  | −0.953  |  15 |          6 | True          |
+| travel_speed_mm_min | regression     | DecisionTree | 0.055   | −0.484  |  15 |          6 | True          |
+| heat_input_kJ_mm    | regression     | RandomForest | −0.120  | −0.452  |  39 |          9 | True          |
+| bevel_angle_deg     | regression     | RandomForest | −0.584  | −0.325  |  40 |          8 | False         |
+| root_gap_mm         | regression     | DecisionTree | −0.160  | −0.563  |  31 |          6 | True          |
+| haz_width_mm        | regression     | (skipped)    | —       | —       |   8 |          4 | False         |
+| filler              | classification | DecisionTree | 0.019   | 0.019   |  52 |          9 | False         |
+| repair_condition    | classification | DecisionTree | 1.000   | 0.933   |  60 |         13 | True          |
+
+5 of the 6 scored regression targets fall below R² = 0, so they
+do worse than predicting the mean. The remaining one is worth stating precisely rather
+than rounding away: **`travel_speed_mm_min` reaches R² 0.055**
+with a DecisionTree on 15 rows from 6
+papers, clearing its −0.484 floor. It explains
+5 % of the variance. That is not a number to set a welding
+parameter from — the module's declared bar is `USABLE_R2 = 0.5`, generous since
+it still leaves half the variance unexplained, and nothing here approaches it — but it
+is not "below a mean predictor" either.
+
+4 of the 6 do beat their own floors while sitting far below zero:
+better than a constant, still worse than useless in absolute terms. Both halves are
+reported rather than whichever flatters the argument, the same care §2 takes with
+`hollomon_K`.
+
+The two classification rows look healthier than they are. `repair_condition` reaches
+its accuracy by answering `none` for every row, which is why its floor is printed
+beside it, and `filler` sits on its floor across 25 classes.
+
+The cause is structural rather than a matter of tuning. Welding parameters in this
+corpus are **paper-level constants** — the fraction of each parameter's variance lying
+between papers rather than within them, and the number of papers that ever varied it:
+
+| parameter           |   n_rows |   n_papers |   between_paper_share |   papers_that_vary_it |
+|:--------------------|---------:|-----------:|----------------------:|----------------------:|
+| bevel_angle_deg     |       59 |         13 |                 1.000 |                     0 |
+| voltage_V           |       64 |         18 |                 0.995 |                     4 |
+| current_A           |      125 |         25 |                 0.970 |                    11 |
+| heat_input_kJ_mm    |      142 |         19 |                 0.970 |                    11 |
+| root_gap_mm         |      106 |         13 |                 0.953 |                     3 |
+| travel_speed_mm_min |      163 |         21 |                 0.914 |                     7 |
+| haz_width_mm        |       16 |          7 |                 0.891 |                     3 |
+
+Each paper is essentially one welding recipe. Grouping by paper — which this project
+does everywhere, precisely so a score answers "how does this generalise to a lab it has
+never seen?" — therefore asks the model to reproduce an unseen lab's recipe from its
+results, and only 60 rows across 13 papers carry all
+three input properties at once. There are on the order of a dozen recipes to generalise
+from. Widening the corpus would address this, but that is a data-collection project
+rather than a modelling one.
+
+This regressor ships in `src/inverse/baseline.py` and is never used to predict
+anything. It exists so the claim above is reproducible rather than asserted — the same
+treatment σ_f, `hollomon_K` and `hollomon_n` receive in §2.
+
+### 6.2 What is buildable: searching the forward model
+
+The forward model *is* sensitive to the parameters it was trained on. Sweeping the
+saved models one parameter at a time around an SS304 baseline:
+
+| parameter           |   n_values_swept |   uts_swing_MPa |   yield_swing_MPa |   elongation_swing_pct |
+|:--------------------|-----------------:|----------------:|------------------:|-----------------------:|
+| root_gap_mm         |                7 |          119.41 |              0.61 |                   0.14 |
+| travel_speed_mm_min |                7 |           71.81 |             23.37 |                   0.67 |
+| haz_width_mm        |                4 |           65.46 |              0.00 |                   1.13 |
+| current_A           |                7 |           49.13 |             20.73 |                   0.38 |
+| voltage_V           |                7 |           48.97 |             14.32 |                   0.28 |
+| n_passes            |                5 |           44.99 |              2.77 |                   0.20 |
+| bevel_angle_deg     |                6 |            0.36 |              4.11 |                   0.08 |
+| repair_condition    |                3 |            0.00 |              0.00 |                   0.00 |
+
+So rather than learning the inverse map, the shipped module searches the forward map
+for parameter sets whose predicted properties match the request. This reuses the
+dataset and the trained models unchanged, needs no new data, and — because the inverse
+problem is genuinely one-to-many — returns the family of recipes that reach a target
+instead of inventing a single answer.
+
+`src/inverse/search.py` runs NSGA-II over six decision variables — current, voltage,
+travel speed, root size, pass count, and an index into the alloy family's filler set —
+under two objectives and one constraint:
+
+1. **property error**, minimised: the weighted relative miss against the request, with
+   each weight read from `models/manifest.json`'s cross-validated R² (yield_MPa 0.934, uts_MPa 0.837, elongation_pct 0.359) so the
+   least reliable model pulls least. A ductility target is therefore honoured about a
+   third as hard as a yield target, which is the honest weighting given how differently
+   the two are known.
+2. **heat input**, minimised: within what is proven, less heat means less distortion, a
+   narrower HAZ and less grain growth.
+3. **constraint**, `envelope_distance ≤ 0`: the recipe stays inside the settings that
+   alloy family was actually welded at.
+
+Heat input is derived from voltage, current and travel speed rather than searched, so
+the identity holds by construction — the same device §2 uses for σ_f and ε_f.
+
+The envelope began as a third objective and had to become a constraint, which is
+recorded here because the failure was invisible until the output was read rather than
+its tests. As an objective it competes directly with minimising heat input — using less
+heat *means* leaving the proven band from below — so NSGA-II spread its front along
+that conflict and every recipe came back an extrapolation. SS304's observed heat input
+runs 0.53–0.65 kJ/mm; the search recommended 0.065, which on 6 mm
+plate is not an efficient weld but a lack-of-fusion defect.
+
+### 6.3 What can and cannot be recovered
+
+| parameter           | role             |   uts_swing_MPa |   n_rows |   n_papers | basis                                                                                                                                                   |
+|:--------------------|:-----------------|----------------:|---------:|-----------:|:--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| current_A           | searched         |            49.1 |      125 |         25 | moves predicted strength across its range                                                                                                               |
+| voltage_V           | searched         |            49.0 |       64 |         18 | moves predicted strength across its range                                                                                                               |
+| travel_speed_mm_min | searched         |            71.8 |      163 |         21 | moves predicted strength across its range                                                                                                               |
+| root_gap_mm         | searched         |           119.4 |      106 |         13 | moves predicted strength across its range                                                                                                               |
+| n_passes            | searched         |            45.0 |      126 |         18 | moves predicted strength across its range                                                                                                               |
+| heat_input_kJ_mm    | derived          |           nan   |      142 |         19 | eta x 0.06 x V x I / v, computed from the searched three so the identity holds                                                                          |
+| filler              | lookup           |           nan   |      130 |         25 | constrained to the fillers observed with that alloy family                                                                                              |
+| bevel_angle_deg     | user_set         |             0.4 |       59 |         13 | no paper varies it within itself, and the forward model barely responds                                                                                 |
+| repair_condition    | user_set         |             0.0 |      227 |         35 | 3 R1 and 3 R2 rows from 2 papers; the forward model does not respond at all                                                                             |
+| haz_width_mm        | not_determinable |            65.5 |       16 |          7 | an outcome measured after welding, not a setting; reported by 16 rows from 7 papers, so the forward model's response to it rests on a near-empty column |
+
+A parameter is searched only if sweeping it moves predicted strength by at least
+10 MPa, roughly a tenth of the UTS model's own held-out MAE.
+Three of the reference architecture's boxes fail that test, and are handled honestly
+rather than fabricated:
+
+- **Bevel angle** moves the forward model by 0.4 MPa, and no
+  paper in the corpus varies it within itself. The user sets it.
+- **Repair condition** moves it by 0.0 MPa: with 3 R1
+  and 3 R2 rows, no tree ever splits on it. The user sets it.
+- **HAZ width** is excluded for a different reason, and the distinction matters. The
+  model *does* respond to it — 65 MPa — but that response rests
+  on 16 rows from 7 papers, leaving most of the corpus median-imputed
+  for that column, and a HAZ width is measured on a section after welding rather than
+  dialled in beforehand. The search leaves it unset and lets the model impute, exactly
+  as the forward path does.
+
+`src/inverse/identifiability.py` measures all of this when this section is generated,
+and the test suite asserts that the declared roles still agree with the measurements —
+so if the corpus later supports searching one of these, a test fails rather than the
+module quietly continuing to call it unrecoverable.
+
+### 6.4 Worked example
+
+Asking for yield 330 MPa, UTS 560 MPa and 30 % elongation on SS304, 6 mm, as-welded,
+R0, at room temperature:
+
+|   Current (A) |   Voltage (V) |   Travel speed (mm/min) |   Heat input (kJ/mm) |   Root size (mm) |   Passes |   Filler |   Yield (MPa) |   UTS (MPa) |   Elongation (%) |   Miss (%) | In envelope   |
+|--------------:|--------------:|------------------------:|---------------------:|-----------------:|---------:|---------:|--------------:|------------:|-----------------:|-----------:|:--------------|
+|        151.30 |         32.84 |                  337.50 |                 0.53 |             1.49 |        3 |      308 |        327.80 |      563.80 |            33.88 |       2.70 | yes           |
+|        165.90 |         31.99 |                  360.50 |                 0.53 |             1.77 |        3 |      308 |        329.80 |      564.00 |            34.01 |       2.60 | yes           |
+|        151.30 |         32.84 |                  337.50 |                 0.53 |             1.62 |        3 |      308 |        327.80 |      580.90 |            33.88 |       3.90 | yes           |
+
+Reachable. The best recipe misses the requested properties by 2.7 % on average and delivers yield 328 MPa, UTS 564 MPa, elongation 33.9 %. 3 distinct procedures were kept from a 6-point Pareto front; they reach comparable properties by different routes.
+
+The spread down that table is the point. Those recipes reach comparable properties by
+different routes — a higher current run faster deposits similar energy to a lower
+current run slowly — which is a real property of welding rather than optimiser noise,
+and a tool returning only the first row would be hiding it. They are deduplicated and
+chosen by farthest-point selection for exactly that reason: ranking the front by
+accuracy alone returned copies of one point differing in the second decimal of the
+voltage.
+
+The refusal matters as much as the answer. Asked for 900 MPa from Al6061:
+
+> Not reachable for Al6061. The closest the forward model can get is yield 173 MPa, UTS 228 MPa, elongation 9.5 %, still missing by 74.7 % on average. The request is outside what this alloy family can deliver at any settings the corpus covers - change the alloy, or relax the target.
+
+### 6.5 Limitations of the inverse path
+
+- **The reachable envelope per alloy is narrow.** Within-alloy UTS sensitivity runs to
+  roughly 10–20 % of the level. This tunes a weld; it does not turn aluminium into
+  steel. A request missing by more than 12 % is
+  reported as outside the reachable envelope, with the closest achievable properties
+  named, rather than answered.
+- **Every recipe inherits the forward model's error.** The top recipe above is predicted
+  to deliver 564 MPa UTS, and that prediction carries the
+  model's own held-out MAE of 101 MPa. The search cannot be more accurate than the model
+  it searches.
+- **The spread across returned recipes is a lower bound on non-uniqueness, not a
+  confidence interval.** It reflects what NSGA-II found inside the envelope at the
+  shipped budget, not the full set of procedures that would work in a shop.
+- **Ductility targets are honoured most loosely.** The uniform-strain model behind
+  elongation scores R² 0.359 against 0.934 for yield, and the manifest-derived weights
+  make that explicit rather than hiding it.
+- **An envelope built from one observation is a tolerance band, not evidence.** Where a
+  family was only ever welded at a single value of a parameter — SS304's root gap,
+  Al6061's voltage — `in_envelope` means "near the one setting on record", which is a
+  weaker statement than it is for a parameter the corpus actually varied. The recipe
+  set says which parameters those were.
+- **The search inherits every limitation in §5**, since it optimises against the same
+  models those limitations describe.

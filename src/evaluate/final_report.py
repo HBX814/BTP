@@ -523,6 +523,14 @@ Both couplings were adopted on measured evidence, not for tidiness:
   uncertainty.
 """
 
+    # Section 6 lives in its own module. This function is already ~380 lines of one
+    # f-string, and the inverse capability's figures come from an entirely different
+    # set of tables; appending keeps the two apart without renumbering anything, which
+    # matters because the README and several docstrings cite this report by section.
+    from src.evaluate.inverse_report import inverse_section
+
+    report += inverse_section(CurvePredictor(), frame)
+
     with open(report_path, "w", encoding="utf-8") as handle:
         handle.write(report)
     return report_path
