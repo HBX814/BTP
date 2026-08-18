@@ -17,7 +17,7 @@
 - **Numbers are measured, never hardcoded.** Any figure that could be computed from the data or the saved models must be computed. This is the project's standing rule (`train.derived_anchor_entries` measures `fracture_MPa`'s score rather than quoting it, and `tests/test_readme.py` exists because a hand-written number drifted).
 - **Grouped CV by paper.** Any score reported by the baseline uses `GroupKFold` on `src.models.scalar.paper_group`, pooled out-of-fold, against a mean/most-frequent floor, with `MIN_GROUPS_FOR_CV = 6`.
 - **`seed=42`** everywhere the optimiser or a learner takes a seed, matching `RANDOM_STATE` and `refine_anchors`.
-- **Heat input is derived, never searched:** `heat_input_kJ_mm = 0.06·V·I/v` via `src.features.heat_input.compute_heat_input_kj_mm`.
+- **Heat input is derived, never searched:** `heat_input_kJ_mm` via `src.features.heat_input.compute_heat_input_kj_mm`, which is `η·0.06·V·I/v` and so `0.036·V·I/v` at its shipped η = 0.6.
 - **"Elongation" means fracture strain ε_f** = `uniform_strain_pct / UNIFORM_TO_FRACTURE_STRAIN_RATIO` (0.811), not uniform strain.
 - **Repair condition is presented as `R0`/`R1`/`R2`** and mapped to the dataset's `none`/`R1`/`R2` at the model boundary.
 - **Tests run with** `python -m pytest tests -q` from the repo root (`pytest.ini` sets `pythonpath = .`).
@@ -426,10 +426,10 @@ class TestBatchShape:
         assert batch["filler"].tolist() == ["ER308L", "ER316L", "ER310"]
 
     def test_heat_input_is_derived_not_carried(self, predictor):
-        """HI = 0.06 V I / v must hold by construction for every candidate."""
+        """HI = eta x 0.06 x V I / v must hold by construction for every candidate."""
         batch = build_batch(predictor, CONTEXT, CANDIDATES)
         expected = (
-            0.06 * batch["voltage_V"] * batch["current_A"] / batch["travel_speed_mm_min"]
+            0.036 * batch["voltage_V"] * batch["current_A"] / batch["travel_speed_mm_min"]
         )
         assert np.allclose(batch["heat_input_kJ_mm"], expected)
 
@@ -800,7 +800,7 @@ PARAMETER_ROLES = {
     "n_passes": ("searched", "moves predicted strength across its range"),
     "heat_input_kJ_mm": (
         "derived",
-        "0.06 x V x I / v, computed from the searched three so the identity holds",
+        "eta x 0.06 x V x I / v, computed from the searched three so the identity holds",
     ),
     "filler": (
         "lookup",
@@ -1462,7 +1462,7 @@ class TestRecipes:
         """Derived, not searched -- so it cannot disagree with its own parameters."""
         for recipe in result.recipes:
             expected = (
-                0.06 * recipe.voltage_V * recipe.current_A / recipe.travel_speed_mm_min
+                0.036 * recipe.voltage_V * recipe.current_A / recipe.travel_speed_mm_min
             )
             assert recipe.heat_input_kJ_mm == pytest.approx(expected)
 

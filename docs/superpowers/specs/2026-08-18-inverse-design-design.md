@@ -105,7 +105,7 @@ do.
 | `current_A`, `voltage_V`, `travel_speed_mm_min` | **searched** | 49 / 49 / 72 MPa UTS swing |
 | `root_gap_mm` ("root size") | **searched** | 119 MPa swing |
 | `n_passes` | **searched** | 45 MPa swing |
-| `heat_input_kJ_mm` | **derived exactly** | `0.06·V·I/v` from the searched three |
+| `heat_input_kJ_mm` | **derived exactly** | `0.036·V·I/v` from the searched three (0.6 arc efficiency) |
 | `filler` ("filler composition") | **constrained lookup** | 21 MPa swing; 13 of 19 alloy families have exactly one observed filler |
 | `bevel_angle_deg` | **user-set** | 0.4 MPa swing; no paper varies it |
 | `repair_condition` (R0/R1/R2) | **user-set** | 0.0 MPa swing; 3 R1 and 3 R2 rows from 2 papers, of which only 4 carry any property |
@@ -122,7 +122,8 @@ how it was obtained.
 `R0` is the schema's name (`src/extraction/schema.py`) for what the dataset stores as
 `none`; the module presents `R0` and maps it to `none` at the model boundary.
 
-Heat input is derived and never searched, so `HI = 0.06·V·I/v` holds by construction.
+Heat input is derived and never searched, so `HI = η·0.06·V·I/v` — 0.036·V·I/v at the
+shipped η = 0.6 — holds by construction.
 This is the same device the forward pipeline uses for `sigma_f` and `eps_f`: a
 quantity that is a function of others is computed, not optimised, so it cannot drift
 out of agreement with its parents.
